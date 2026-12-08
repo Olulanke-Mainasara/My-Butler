@@ -2,21 +2,23 @@
 
 import CollectionCard from "@/components/Custom-UI/Cards/CollectionCard";
 import Image from "next/image";
-import { getCollections } from "@/lib/fetches";
+import { getCatalogLead } from "@/lib/catalog";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
+import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import { Link } from "next-view-transitions";
 import { ArrowRight } from "lucide-react";
 import { buildItemSlugId } from "@/lib/utils";
 
 const Collections = () => {
+  // The newest collections feed the featured slot and the grid under it;
+  // the full catalog loads in batches in the grid at the end of the page.
   const {
     data: collections,
     isLoading,
     isError,
-  } = useQuery(getCollections());
-  const hasCollections = (collections?.length ?? 0) > 0;
+  } = useQuery(getCatalogLead("collections"));
 
   // Lead with one featured collection, then keep it out of the grid
   // directly beneath it so it isn't shown twice in a row.
@@ -71,8 +73,8 @@ const Collections = () => {
           <LoadingSkeleton length={4} height="md:h-96" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 xl:gap-8">
-            {rest.slice(0, 12).map((collection, index) => (
-              <CollectionCard item={collection} key={index} />
+            {rest.slice(0, 6).map((collection) => (
+              <CollectionCard item={collection} key={collection.id} />
             ))}
           </div>
         )}
@@ -107,20 +109,6 @@ const Collections = () => {
             className="w-full h-full object-cover object-top"
           />
         </div>
-      </section>
-
-      <section className="px-4 md:px-5 pt-5">
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : (
-          hasCollections && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 xl:gap-8">
-              {collections?.slice(0, 12).map((collection, index) => (
-                <CollectionCard item={collection} key={index} />
-              ))}
-            </div>
-          )
-        )}
       </section>
 
       <section className="space-y-4 pb-14 px-4 xl:px-5">
@@ -168,17 +156,14 @@ const Collections = () => {
       </section>
 
       <section className="px-4 md:px-5">
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : (
-          hasCollections && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 xl:gap-8">
-              {collections?.slice(0, 12).map((collection, index) => (
-                <CollectionCard item={collection} key={index} />
-              ))}
-            </div>
-          )
-        )}
+        <CatalogGrid
+          table="collections"
+          heading="All collections"
+          itemLabel="collections"
+          gridClassName="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 xl:gap-8"
+          renderItem={(collection) => <CollectionCard item={collection} />}
+          skeleton={<LoadingSkeleton />}
+        />
       </section>
     </main>
   );

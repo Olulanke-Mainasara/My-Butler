@@ -1,7 +1,8 @@
 "use client";
 import CarouselWithSlideTracker from "@/components/Custom-UI/Carousel/CarouselWithSlideTracker";
 import ArticleCard from "@/components/Custom-UI/Cards/ArticleCard";
-import { getArticles } from "@/lib/fetches";
+import { getCatalogLead } from "@/lib/catalog";
+import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import Image from "next/image";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
@@ -11,10 +12,13 @@ import { ArrowRight, CalendarDays } from "lucide-react";
 import { buildItemSlugId, convertRawDateToReadableDate } from "@/lib/utils";
 
 const News = () => {
-  const { data: articles, isLoading, isError } = useQuery(getArticles());
-  const hasArticles = (articles?.length ?? 0) > 0;
+  // The newest stories feed the featured slot and the carousel; every story
+  // loads in batches in the "Latest" grid at the end of the page.
+  const { data: articles, isLoading, isError } = useQuery(
+    getCatalogLead("news"),
+  );
 
-  // Feature the newest article up top, then keep it out of the carousel/grid
+  // Feature the newest article up top, then keep it out of the carousel
   // directly below so the same headline doesn't repeat immediately.
   const [featured, ...rest] = articles ?? [];
 
@@ -91,22 +95,6 @@ const News = () => {
         <CarouselWithSlideTracker items={rest} isLoading={isLoading}>
           <ArticleCard />
         </CarouselWithSlideTracker>
-        <section className="space-y-4 px-4 md:px-5 pt-5">
-          <div className="flex items-center justify-between">
-            <p className="text-3xl md:text-4xl">Latest</p>
-          </div>
-          {isLoading ? (
-            <LoadingSkeleton />
-          ) : !hasArticles ? (
-            <ListPlaceholder label="articles" isError={isError} />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-              {rest.map((article, index) => (
-                <ArticleCard key={index} item={article} />
-              ))}
-            </div>
-          )}
-        </section>
         <section className="space-y-4 px-4 md:px-5">
           <p className="text-center text-3xl md:text-4xl">The Fit Files</p>
           <div className="grid md:grid-cols-3 gap-4 md:gap-5 mx-auto xl:w-full">
@@ -116,22 +104,19 @@ const News = () => {
             <div className="hidden md:block border rounded-xl row-start-1 col-start-3 row-span-2"></div>
           </div>
         </section>
-        {(isLoading || hasArticles) && (
-          <section className="space-y-4 px-4 md:px-5">
-            <div className="flex items-center justify-between">
-              <p className="text-3xl md:text-4xl">Recommended</p>
-            </div>
-            {isLoading ? (
-              <LoadingSkeleton />
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-                {articles?.map((article, index) => (
-                  <ArticleCard key={index} item={article} />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+        <section className="space-y-4 px-4 md:px-5">
+          <div className="flex items-center justify-between">
+            <p className="text-3xl md:text-4xl">Latest</p>
+          </div>
+          <CatalogGrid
+            table="news"
+            itemLabel="stories"
+            gridClassName="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8"
+            renderItem={(article) => <ArticleCard item={article} />}
+            skeleton={<LoadingSkeleton />}
+            emptyState={<ListPlaceholder label="articles" isError={isError} />}
+          />
+        </section>
       </section>
     </main>
   );

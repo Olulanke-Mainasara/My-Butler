@@ -2,9 +2,10 @@
 
 import CarouselWithSlideTracker from "@/components/Custom-UI/Carousel/CarouselWithSlideTracker";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
-import { getProducts } from "@/lib/fetches";
+import { getCatalogLead } from "@/lib/catalog";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
+import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
@@ -12,11 +13,14 @@ import { ArrowRight, Star, Truck } from "lucide-react";
 import { buildItemSlugId } from "@/lib/utils";
 
 const Shop = () => {
-  const { data: products, isLoading, isError } = useQuery(getProducts());
-  const hasProducts = (products?.length ?? 0) > 0;
+  // The newest products feed the featured slot and the carousel; the full
+  // catalog loads in batches in the grid at the end of the page.
+  const { data: products, isLoading, isError } = useQuery(
+    getCatalogLead("products"),
+  );
 
-  // Lead with one featured product, then keep it out of the carousel and
-  // the grid directly beneath it so it isn't shown twice in a row.
+  // Lead with one featured product, then keep it out of the carousel so it
+  // isn't shown twice in a row.
   const [featured, ...rest] = products ?? [];
   const gallery = featured?.product_images?.slice(1, 4) ?? [];
   const lowStock =
@@ -117,21 +121,9 @@ const Shop = () => {
         )}
       </div>
 
-      <CarouselWithSlideTracker items={rest.slice(0, 10)} isLoading={isLoading}>
+      <CarouselWithSlideTracker items={rest} isLoading={isLoading}>
         <ProductCard />
       </CarouselWithSlideTracker>
-
-      <section className="px-4 md:px-5 pt-5">
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-            {rest.slice(0, 32).map((product, index) => (
-              <ProductCard item={product} key={index} />
-            ))}
-          </div>
-        )}
-      </section>
 
       <section className="py-14 px-4 md:px-5 relative flex flex-col gap-4 md:gap-8 items-center">
         <div className="w-full xl:w-1/2 text-center">
@@ -188,20 +180,6 @@ const Shop = () => {
         </div>
       </section>
 
-      <section className="px-4 md:px-5">
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : (
-          hasProducts && (
-            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-              {products?.slice(0, 32).map((product, index) => (
-                <ProductCard item={product} key={index} />
-              ))}
-            </div>
-          )
-        )}
-      </section>
-
       <section className="space-y-4 px-4 md:px-5">
         <p className="text-center text-3xl md:text-4xl">Style your wardrobe</p>
         <div className="grid md:grid-cols-3 gap-4 md:gap-5 mx-auto xl:w-full">
@@ -213,17 +191,14 @@ const Shop = () => {
       </section>
 
       <section className="px-4 md:px-5">
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : (
-          hasProducts && (
-            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-              {products?.map((product, index) => (
-                <ProductCard item={product} key={index} />
-              ))}
-            </div>
-          )
-        )}
+        <CatalogGrid
+          table="products"
+          heading="All products"
+          itemLabel="products"
+          gridClassName="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8"
+          renderItem={(product) => <ProductCard item={product} />}
+          skeleton={<LoadingSkeleton />}
+        />
       </section>
     </section>
   );

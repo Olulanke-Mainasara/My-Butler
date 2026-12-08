@@ -108,6 +108,12 @@ export const getBrandsCount = () => {
     .select("*", { count: "estimated", head: true });
 };
 
+// Exact (not estimated): an estimate comes from table statistics, which
+// ignore RLS and would count brands still waiting for approval.
+export const getPublicBrandsCount = () => {
+  return supabase.from("brands").select("*", { count: "exact", head: true });
+};
+
 export const getBrand = (brandId: string) => {
   return supabase.from("brands").select("*").eq("id", brandId).single();
 };

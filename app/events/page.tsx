@@ -1,7 +1,8 @@
 "use client";
 
 import EventCard from "@/components/Custom-UI/Cards/EventCard";
-import { getEvents } from "@/lib/fetches";
+import { getCatalogLead } from "@/lib/catalog";
+import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import Image from "next/image";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
@@ -23,8 +24,11 @@ import {
 } from "@/lib/utils";
 
 const Events = () => {
-  const { data: events, isLoading, isError } = useQuery(getEvents());
-  const hasEvents = (events?.length ?? 0) > 0;
+  // The soonest events feed the featured slot and the carousel; every event
+  // loads in batches in the grid at the end of the page.
+  const { data: events, isLoading, isError } = useQuery(
+    getCatalogLead("events"),
+  );
 
   const [featured, ...rest] = events ?? [];
 
@@ -108,18 +112,6 @@ const Events = () => {
         )}
       </section>
 
-      <section className="space-y-4 px-4 md:px-5 pt-5">
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-            {rest.map((event) => (
-              <EventCard key={event.id} item={event} />
-            ))}
-          </div>
-        )}
-      </section>
-
       <section className="py-14 px-4 md:px-5 relative flex flex-col gap-4 xl:flex-row xl:gap-8 items-center">
         <div className="w-full xl:w-1/2 text-center">
           <p className="text-2xl md:text-4xl">Individual scenes, same</p>
@@ -175,20 +167,6 @@ const Events = () => {
         </div>
       </section>
 
-      <section className="space-y-4 px-4 md:px-5">
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : (
-          hasEvents && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-              {events?.map((event) => (
-                <EventCard key={event.id} item={event} />
-              ))}
-            </div>
-          )
-        )}
-      </section>
-
       <section className="space-y-4 px-4 md:px-5 py-12">
         <p className="text-center text-3xl md:text-4xl">
           What&apos;s Your Scene?
@@ -202,17 +180,14 @@ const Events = () => {
       </section>
 
       <section className="space-y-4 px-4 md:px-5">
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : (
-          hasEvents && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-              {events?.map((event) => (
-                <EventCard key={event.id} item={event} />
-              ))}
-            </div>
-          )
-        )}
+        <CatalogGrid
+          table="events"
+          heading="All events"
+          itemLabel="events"
+          gridClassName="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8"
+          renderItem={(event) => <EventCard item={event} />}
+          skeleton={<LoadingSkeleton />}
+        />
       </section>
     </main>
   );
