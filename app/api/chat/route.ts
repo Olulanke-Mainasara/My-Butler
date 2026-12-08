@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat-limits";
 
-const SYSTEM_PROMPT = `You are Butler, the AI shopping assistant for My Butler - a
+const SYSTEM_PROMPT = `You are Butler, the AI shopping assistant for Drape - a
 fashion discovery and shopping platform where independent brands sell
 products, run collections, and host events.
 

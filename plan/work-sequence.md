@@ -1,4 +1,4 @@
-# My Butler — Work Sequence
+# Drape — Work Sequence
 
 Living plan tracking the priority order for hardening the app before onboarding
 real brands and customers. Created 2026-07-29 from an architecture review of

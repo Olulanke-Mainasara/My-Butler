@@ -103,7 +103,7 @@ const VerifyEmail = ({
 
           <div className="flex flex-col items-center">
             <p className="max-w-md">
-              Thanks for applying to sell on My Butler. First, verify your
+              Thanks for applying to sell on Drape. First, verify your
               email - check your inbox and click the link we sent.
             </p>
             <p className="max-w-md">

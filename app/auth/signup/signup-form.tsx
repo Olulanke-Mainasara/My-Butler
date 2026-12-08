@@ -175,7 +175,7 @@ export function SignupForm({ ...props }: React.ComponentProps<"div">) {
                       Let&apos;s get cooking
                     </h1>
                     <p className="text-balance text-neutral-500 dark:text-neutral-400">
-                      Create a new My Butler account
+                      Create a new Drape account
                     </p>
                   </div>
 

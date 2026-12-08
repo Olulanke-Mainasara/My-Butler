@@ -104,7 +104,7 @@ export function LoginForm({
                 <div className="flex flex-col items-center text-center">
                   <h1 className="text-2xl font-bold">Welcome back</h1>
                   <p className="text-balance text-neutral-500 dark:text-neutral-400">
-                    Login to your My Butler account
+                    Log in to your Drape account
                   </p>
                 </div>
                 {emailConfirmed && (

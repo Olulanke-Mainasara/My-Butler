@@ -17,12 +17,12 @@ const SlideTracker = ({
       {Array.from({ length: length }).map((_, index) => (
         <motion.div
           key={index}
-          animate={
+          animate={{ width: current === index + 1 ? 20 : 8 }}
+          className={`h-2 rounded-full transition-colors ${
             current === index + 1
-              ? { width: 20, backgroundColor: "#65d1fd" }
-              : { width: 8 }
-          }
-          className="h-2 bg-darkBackground dark:bg-white rounded-full transition"
+              ? "bg-brandLight dark:bg-brandDark"
+              : "bg-darkBackground dark:bg-white"
+          }`}
         ></motion.div>
       ))}
     </div>

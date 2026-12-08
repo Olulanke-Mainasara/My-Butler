@@ -1,8 +1,8 @@
-# My Butler
+# Drape
 
-A fashion discovery and shopping platform for independent Nigerian brands,
-with **Butler**, an AI shopping assistant that searches the live catalog for
-you.
+Drape is a fashion discovery and shopping platform for independent Nigerian
+brands. It comes with **Butler**, an AI shopping assistant that searches the
+live catalog for you.
 
 ## What's in it
 

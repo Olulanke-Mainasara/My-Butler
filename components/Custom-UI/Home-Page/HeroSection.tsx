@@ -94,12 +94,10 @@ const HeroSection = ({ collections }: { collections: Collection[] }) => {
             (_, index) => (
               <motion.div
                 key={index}
-                animate={
-                  current === index + 1
-                    ? { width: 20, backgroundColor: "#65d1fd" }
-                    : { width: 8 }
-                }
-                className="h-2 bg-white/40 rounded-full transition"
+                animate={{ width: current === index + 1 ? 20 : 8 }}
+                className={`h-2 rounded-full transition-colors ${
+                  current === index + 1 ? "bg-brandDark" : "bg-white/40"
+                }`}
               ></motion.div>
             ),
           )}

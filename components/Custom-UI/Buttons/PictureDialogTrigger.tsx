@@ -80,7 +80,7 @@ const PictureDialogTrigger = ({
         try {
           await navigator.share({
             title: "Check out this image!",
-            text: "Here's an image I captured on My Butler.",
+            text: "Here's an image I captured on Drape.",
             files: [file],
           });
           return;

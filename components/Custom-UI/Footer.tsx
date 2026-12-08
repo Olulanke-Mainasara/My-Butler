@@ -78,7 +78,7 @@ const Footer = () => {
         <Separator className="my-10 bg-neutral-800" />
 
         <div className="flex flex-col items-center justify-between gap-4 text-sm text-neutral-500 md:flex-row">
-          <p>&copy; {new Date().getFullYear()} My Butler. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Drape. All rights reserved.</p>
           <p>Made for people who&rsquo;d rather let Butler decide.</p>
         </div>
       </div>
