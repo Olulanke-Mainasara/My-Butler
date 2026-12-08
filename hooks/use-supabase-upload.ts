@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 import { buildStorageObjectName } from "@/lib/utils";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   type FileError,
   type FileRejection,
@@ -77,10 +77,33 @@ const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
     upsert = false,
   } = options;
 
-  const [files, setFiles] = useState<FileWithPreview[]>([]);
+  const [files, setFilesState] = useState<FileWithPreview[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [errors, setErrors] = useState<{ name: string; message: string }[]>([]);
   const [successes, setSuccesses] = useState<string[]>([]);
+
+  // Every change to the file list goes through here. Once the list is back
+  // within maxFiles, the "too many files" errors no longer apply; an empty
+  // list also clears upload errors.
+  const setFiles = useCallback(
+    (next: FileWithPreview[]) => {
+      const cleaned =
+        next.length <= maxFiles
+          ? next.map((file) =>
+              file.errors.some((e) => e.code === "too-many-files")
+                ? Object.assign(file, {
+                    errors: file.errors.filter(
+                      (e) => e.code !== "too-many-files",
+                    ),
+                  })
+                : file,
+            )
+          : next;
+      setFilesState(cleaned);
+      if (next.length === 0) setErrors([]);
+    },
+    [maxFiles],
+  );
 
   const isSuccess = useMemo(() => {
     if (errors.length === 0 && successes.length === 0) {
@@ -171,27 +194,6 @@ const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
 
     setLoading(false);
   }, [files, path, bucketName, successes, cacheControl, upsert]);
-
-  useEffect(() => {
-    if (files.length === 0) {
-      setErrors([]);
-    }
-
-    // If the number of files doesn't exceed the maxFiles parameter, remove the error 'Too many files' from each file
-    if (files.length <= maxFiles) {
-      let changed = false;
-      const newFiles = files.map((file) => {
-        if (file.errors.some((e) => e.code === "too-many-files")) {
-          file.errors = file.errors.filter((e) => e.code !== "too-many-files");
-          changed = true;
-        }
-        return file;
-      });
-      if (changed) {
-        setFiles(newFiles);
-      }
-    }
-  }, [files.length, setFiles, maxFiles]);
 
   return {
     files,

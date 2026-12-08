@@ -24,19 +24,20 @@ const CarouselWithSlideTracker = ({
   children: ReactElement<{ item: object; form: "static" | "carousel" }>;
 }) => {
   const [api, setApi] = React.useState<CarouselApi>();
-  const [current, setCurrent] = React.useState(0);
 
-  React.useEffect(() => {
-    if (!api) {
-      return;
-    }
-
-    setCurrent(api.selectedScrollSnap() + 1);
-
-    api.on("select", () => {
-      setCurrent(api.selectedScrollSnap() + 1);
-    });
-  }, [api]);
+  // The selected slide (1-based; 0 before the carousel mounts), read
+  // straight from the carousel API instead of mirrored into state.
+  const current = React.useSyncExternalStore(
+    (onStoreChange) => {
+      if (!api) return () => {};
+      api.on("select", onStoreChange);
+      return () => {
+        api.off("select", onStoreChange);
+      };
+    },
+    () => (api ? api.selectedScrollSnap() + 1 : 0),
+    () => 0,
+  );
 
   // Nothing to show once loaded: render nothing rather than a fixed-height
   // empty band. The page decides where to explain that the list is empty.
