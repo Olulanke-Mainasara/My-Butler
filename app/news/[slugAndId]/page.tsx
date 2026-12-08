@@ -75,7 +75,7 @@ export default function ArticlePage() {
           fill
           className="object-cover transition-transform duration-500 hover:scale-105"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-black via-black/70 to-transparent" />
+        <div className="absolute inset-0 bg-black/55" />
       </div>
 
       {/* Article Content */}
@@ -142,15 +142,15 @@ export default function ArticlePage() {
             <Separator className="my-12" />
 
             {/* Author Bio */}
-            <div className="flex items-start gap-4 p-6 bg-linear-to-r from-gray-50 to-blue-50 rounded-xl transition-all duration-300 hover:shadow-md hover:scale-[1.02]">
-              <div className="w-16 h-16 bg-linear-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xl transition-transform duration-300 hover:scale-110">
+            <div className="flex items-start gap-4 p-6 bg-neutral-100 dark:bg-neutral-900 rounded-xl transition-all duration-300 hover:shadow-md hover:scale-[1.02]">
+              <div className="w-16 h-16 bg-neutral-200 dark:bg-neutral-800 rounded-full flex items-center justify-center font-bold text-xl transition-transform duration-300 hover:scale-110">
                 {article.author?.charAt(0)}
               </div>
               <div>
-                <h4 className="font-semibold text-gray-900 mb-2 transition-colors duration-300 hover:text-blue-600">
+                <h4 className="font-semibold mb-2">
                   {article.author}
                 </h4>
-                <p className="text-gray-600 text-sm leading-relaxed">
+                <p className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed">
                   {article.author_bio || "No bio available"}
                 </p>
               </div>

@@ -29,14 +29,12 @@ export default function EventSliderCard({ item }: { item: Event }) {
         alt={item.title}
       />
 
-      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
-
       <div className="absolute inset-0 flex flex-col justify-between p-5">
         <Badge className="w-fit bg-white/10 text-white backdrop-blur-sm hover:bg-white/10">
           {convertRawDateToReadableDate(item.start_date)}
         </Badge>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 rounded-lg bg-black/70 p-4">
           <p className="line-clamp-2 text-2xl md:line-clamp-3 md:text-3xl">
             {item.title}
           </p>

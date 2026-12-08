@@ -1,5 +1,5 @@
 import React from "react";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import ButlerAIImage from "@/public/Pages/Home/butler-ai.jpg";
 import CollectionsImage from "@/public/Pages/Home/collections.jpg";
@@ -17,104 +17,117 @@ import {
   GiPhotoCamera,
 } from "react-icons/gi";
 import DrapeMark from "@/components/Custom-UI/Brand/DrapeMark";
+import { cn } from "@/lib/utils";
+
+// Where the photo sits in a tile; the text takes the rest on the plain page
+// background, with a hard edge between them.
+type PhotoSide = "left" | "top" | "bottom";
+
+const PHOTO_POSITION: Record<PhotoSide, string> = {
+  left: "inset-y-0 left-0 w-1/2",
+  top: "inset-x-0 top-0 h-3/5",
+  bottom: "inset-x-0 bottom-0 h-1/2",
+};
+
+const TEXT_POSITION: Record<PhotoSide, string> = {
+  left: "inset-y-0 right-0 w-1/2",
+  top: "inset-x-0 bottom-0 h-2/5",
+  bottom: "inset-x-0 top-0 h-1/2",
+};
+
+const TILE =
+  "rounded-md border border-neutral-500 relative overflow-hidden hover:border-brandLight dark:hover:border-brandDark duration-150 group md:h-56 lg:h-72 h-48 xl:h-full";
+
+function BentoTile({
+  href,
+  image,
+  photoSide,
+  imageClassName,
+  icon,
+  title,
+  description,
+  className,
+}: {
+  href: string;
+  image: StaticImageData;
+  photoSide: PhotoSide;
+  imageClassName?: string;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  className: string;
+}) {
+  return (
+    <Link href={href} className={cn(TILE, className)}>
+      <div className={cn("absolute overflow-hidden", PHOTO_POSITION[photoSide])}>
+        {/* Decorative: the tile's own text names the page. */}
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes="(max-width: 768px) 50vw, 25vw"
+          className={cn("object-cover", imageClassName)}
+        />
+      </div>
+      <div
+        className={cn(
+          "absolute flex flex-col justify-center gap-1 px-4 bg-lightBackground dark:bg-darkBackground",
+          TEXT_POSITION[photoSide],
+        )}
+      >
+        <p className="text-2xl flex items-center gap-2">
+          {icon}
+          {title}
+        </p>
+        <p className="dark:text-neutral-300 dark:opacity-50 group-hover:opacity-100 duration-150 hidden lg:block">
+          {description}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+const ICON = "text-brandLight dark:text-brandDark size-7 shrink-0";
 
 const PagesBentoSection = () => {
   return (
     <section className="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-8 xl:grid-rows-9 gap-5 px-5 xl:max-h-screen w-full">
-      <Link
-        href={"/butler"}
-        className="col-span-2 md:col-span-4 xl:row-span-3 rounded-md flex border border-neutral-500 relative overflow-hidden hover:border-brandLight dark:hover:border-brandDark duration-150 group md:h-56 lg:h-72 h-48 xl:h-full"
-      >
-        <div>
-          <Image
-            src={ButlerAIImage}
-            alt="Butler A.I"
-            className="h-full object-cover scale-150"
-          />
-        </div>
-        <div className="absolute inset-0 h-full bg-linear-to-r from-transparent via-lightBackground to-lightBackground dark:via-darkBackground dark:to-darkBackground">
-          <div className="absolute top-0 right-0 w-1/2 flex flex-col justify-center px-4 h-full gap-1">
-            <p className="text-2xl flex items-center gap-2">
-              <Stars className="text-brandLight dark:text-brandDark size-7" />
-              Butler A.I
-            </p>
-            <p className="dark:text-neutral-300 dark:opacity-50 group-hover:opacity-100 duration-150 hidden lg:block">
-              Your intelligent virtual assistant, ready to help with scheduling,
-              recommendations, and daily tasks.
-            </p>
-          </div>
-        </div>
-      </Link>
-      <Link
-        href={"/collections"}
-        className="md:col-span-2 xl:row-span-3 rounded-md flex border border-neutral-500 relative overflow-hidden hover:border-brandLight dark:hover:border-brandDark duration-150 group md:h-56 lg:h-72 h-48 xl:h-full"
-      >
-        <div>
-          <Image
-            src={CollectionsImage}
-            alt="Butler A.I"
-            className="h-full object-cover scale-150"
-          />
-        </div>
-        <div className="absolute inset-0 h-full bg-linear-to-b from-transparent via-lightBackground to-lightBackground dark:via-darkBackground dark:to-darkBackground">
-          <div className="absolute bottom-0 right-0 h-1/2 flex flex-col justify-center px-4 gap-1">
-            <p className="text-2xl flex items-center gap-2">
-              <GiShirt className="text-brandLight dark:text-brandDark size-7" />
-              Collections
-            </p>
-            <p className="dark:text-neutral-300 dark:opacity-50 group-hover:opacity-100 duration-150 hidden lg:block">
-              Explore curated fashion collections handpicked by our style
-              experts.
-            </p>
-          </div>
-        </div>
-      </Link>
-      <Link
-        href={"/brands"}
-        className="md:col-span-2 xl:row-span-4 rounded-md flex flex-col-reverse border border-neutral-500 relative overflow-hidden hover:border-brandLight dark:hover:border-brandDark duration-150 group md:h-56 lg:h-72 h-48 xl:h-full"
-      >
-        <div>
-          <Image
-            src={BrandsImage}
-            alt="Butler A.I"
-            className="h-full object-cover scale-150"
-          />
-        </div>
-        <div className="absolute inset-0 h-full bg-linear-to-t from-transparent via-lightBackground to-lightBackground dark:via-darkBackground dark:to-darkBackground">
-          <div className="absolute top-0 right-0 py-4 flex flex-col justify-center px-4 gap-1">
-            <p className="text-2xl flex items-center gap-2">
-              <Factory className="text-brandLight dark:text-brandDark size-7" />
-              Brands
-            </p>
-            <p className="dark:text-neutral-300 dark:opacity-50 group-hover:opacity-100 duration-150 hidden lg:block">
-              Browse premium brands from around the world, curated just for you.
-            </p>
-          </div>
-        </div>
-      </Link>
-      <Link
-        href={"/news"}
-        className="md:col-span-3 md:row-start-3 xl:col-span-2 xl:row-start-4 xl:row-span-3 rounded-md flex border border-neutral-500 relative overflow-hidden hover:border-brandLight dark:hover:border-brandDark duration-150 group md:h-56 lg:h-72 h-48 xl:h-full"
-      >
-        <div>
-          <Image
-            src={NewsImage}
-            alt="Butler A.I"
-            className="h-full object-cover scale-150"
-          />
-        </div>
-        <div className="absolute inset-0 h-full bg-linear-to-b from-transparent via-lightBackground to-lightBackground dark:via-darkBackground dark:to-darkBackground">
-          <div className="absolute bottom-0 left-0 h-1/2 flex flex-col justify-center px-4 gap-1">
-            <p className="text-2xl flex items-center gap-2">
-              <GiNewspaper className="text-brandLight dark:text-brandDark size-7" />
-              Latest
-            </p>
-            <p className="dark:text-neutral-300 dark:opacity-50 group-hover:opacity-100 duration-150 hidden lg:block">
-              Stay updated with the newest arrivals and fashion trends.
-            </p>
-          </div>
-        </div>
-      </Link>
+      <BentoTile
+        href="/butler"
+        image={ButlerAIImage}
+        photoSide="left"
+        icon={<Stars className={ICON} />}
+        title="Butler A.I"
+        description="Your AI shopping assistant. Ask it for outfits, gift ideas or what's new."
+        className="col-span-2 md:col-span-4 xl:row-span-3"
+      />
+      <BentoTile
+        href="/collections"
+        image={CollectionsImage}
+        photoSide="top"
+        icon={<GiShirt className={ICON} />}
+        title="Collections"
+        description="Explore collections put together by independent brands."
+        className="md:col-span-2 xl:row-span-3"
+      />
+      <BentoTile
+        href="/brands"
+        image={BrandsImage}
+        photoSide="bottom"
+        icon={<Factory className={ICON} />}
+        title="Brands"
+        description="Browse independent Nigerian labels, from streetwear to aso-oke."
+        className="md:col-span-2 xl:row-span-4"
+      />
+      <BentoTile
+        href="/news"
+        image={NewsImage}
+        photoSide="top"
+        icon={<GiNewspaper className={ICON} />}
+        title="Latest"
+        description="Stay updated with the newest arrivals and fashion trends."
+        className="md:col-span-3 md:row-start-3 xl:col-span-2 xl:row-start-4 xl:row-span-3"
+      />
       <div className="md:col-span-4 xl:col-span-4 xl:row-span-3 bg-darkBackground dark:bg-lightBackground/50 rounded-md flex items-center justify-center lg:gap-6 hover:dark:bg-white duration-150">
         <div className="md:scale-75 lg:scale-100">
           <DrapeMark
@@ -127,76 +140,35 @@ const PagesBentoSection = () => {
           Discover, rock!
         </span>
       </div>
-      <Link
-        href={"/shop"}
-        className="col-span-2 md:col-span-3 xl:row-span-3 rounded-md flex border border-neutral-500 relative overflow-hidden hover:border-brandLight dark:hover:border-brandDark duration-150 group md:h-56 lg:h-72 h-48 xl:h-full"
-      >
-        <div>
-          <Image
-            src={ShopImage}
-            alt="Butler A.I"
-            className="h-full object-cover scale-150"
-          />
-        </div>
-        <div className="absolute inset-0 h-full bg-linear-to-r from-transparent via-lightBackground to-lightBackground dark:via-darkBackground dark:to-darkBackground">
-          <div className="absolute top-0 right-0 w-1/2 flex flex-col justify-center px-4 h-full gap-1">
-            <p className="text-2xl flex items-center gap-2">
-              <GiShoppingCart className="text-brandLight dark:text-brandDark size-7" />
-              Shop
-            </p>
-            <p className="dark:text-neutral-300 dark:opacity-50 group-hover:opacity-100 duration-150 hidden lg:block">
-              Browse our exclusive selection of premium products.
-            </p>
-          </div>
-        </div>
-      </Link>
-      <Link
-        href={"/events"}
-        className="md:col-span-4 xl:col-span-3 xl:row-span-3 rounded-md flex border border-neutral-500 relative overflow-hidden hover:border-brandLight dark:hover:border-brandDark duration-150 group md:h-56 lg:h-72 h-48 xl:h-full"
-      >
-        <div>
-          <Image
-            src={EventsImage}
-            alt="Butler A.I"
-            className="h-full object-cover scale-105 object-left"
-          />
-        </div>
-        <div className="absolute inset-0 h-full bg-linear-to-r from-transparent via-lightBackground to-lightBackground dark:via-darkBackground dark:to-darkBackground">
-          <div className="absolute top-0 right-0 md:w-1/2 flex flex-col justify-center px-4 h-full gap-1">
-            <p className="text-2xl flex items-center gap-2">
-              <GiTicket className="text-brandLight dark:text-brandDark size-7" />
-              Events
-            </p>
-            <p className="dark:text-neutral-300 dark:opacity-50 group-hover:opacity-100 duration-150 hidden lg:block">
-              Discover exclusive fashion events, trunk shows, and private
-              shopping experiences.
-            </p>
-          </div>
-        </div>
-      </Link>
-      <Link
-        href={"/camera"}
-        className="md:col-span-2 xl:col-start-7 xl:row-start-5 xl:row-span-5 rounded-md flex flex-col border border-neutral-500 relative overflow-hidden hover:border-brandLight dark:hover:border-brandDark duration-150 group md:h-56 lg:h-72 h-48 xl:h-full"
-      >
-        <div className="h-full">
-          <Image
-            src={CameraImage}
-            alt="Butler A.I"
-            className="h-full w-full object-cover object-right"
-          />
-        </div>
-        <div className="absolute inset-0 h-full bg-linear-to-b from-transparent via-lightBackground dark:via-darkBackground via-70% to-lightBackground dark:to-darkBackground">
-          <div className="absolute bottom-0 right-0 py-4 flex flex-col justify-center px-4 gap-1">
-            <p className="text-2xl flex items-center gap-2">
-              <GiPhotoCamera className="text-brandLight dark:text-brandDark size-7" />
-              Camera
-            </p>
-            <p className="dark:text-neutral-300 dark:opacity-50 group-hover:opacity-100 duration-150 hidden lg:block">
-              Upload photos to get instant style recommendations.
-            </p>
-          </div>
-        </div>
-      </Link>
+      <BentoTile
+        href="/shop"
+        image={ShopImage}
+        photoSide="left"
+        icon={<GiShoppingCart className={ICON} />}
+        title="Shop"
+        description="Browse our exclusive selection of premium products."
+        className="col-span-2 md:col-span-3 xl:row-span-3"
+      />
+      <BentoTile
+        href="/events"
+        image={EventsImage}
+        photoSide="left"
+        imageClassName="object-left"
+        icon={<GiTicket className={ICON} />}
+        title="Events"
+        description="Discover exclusive fashion events, trunk shows, and private shopping experiences."
+        className="md:col-span-4 xl:col-span-3 xl:row-span-3"
+      />
+      <BentoTile
+        href="/camera"
+        image={CameraImage}
+        photoSide="top"
+        imageClassName="object-right"
+        icon={<GiPhotoCamera className={ICON} />}
+        title="Camera"
+        description="Upload photos to get instant style recommendations."
+        className="md:col-span-2 xl:col-start-7 xl:row-start-5 xl:row-span-5"
+      />
     </section>
   );
 };

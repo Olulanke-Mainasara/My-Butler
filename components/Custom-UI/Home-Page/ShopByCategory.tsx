@@ -69,8 +69,7 @@ function ProductTypeCard({ name, image }: ProductType) {
         sizes="(max-width: 767px) 50vw, 25vw"
         className="object-cover"
       />
-      <div className="absolute inset-0 bg-linear-to-t from-black/95 via-black/25 to-transparent" />
-      <p className="absolute bottom-4 left-4 text-xl text-white md:text-2xl">
+      <p className="absolute bottom-4 left-4 rounded-lg bg-black/70 px-3 py-1.5 text-xl text-white md:text-2xl">
         {name}
       </p>
     </Link>

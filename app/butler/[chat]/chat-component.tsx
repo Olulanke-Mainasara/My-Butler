@@ -230,7 +230,7 @@ export default function ChatComponent() {
   }
 
   return (
-    <div className="flex flex-col bg-linear-to-br h-screen pt-16 overflow-hidden w-full">
+    <div className="flex flex-col h-screen pt-16 overflow-hidden w-full">
       <div className="flex-1 overflow-y-auto px-4 space-y-4 bg-background scrollbar-none w-full max-w-(--breakpoint-md) mx-auto">
         {messages.map((message, index) => (
           <div

@@ -175,7 +175,7 @@ const Brand = () => {
                 className="object-cover"
               />
             ) : (
-              <div className="w-full h-full bg-linear-to-br from-darkBackground/10 via-darkBackground/5 to-transparent dark:from-lightBackground/15 dark:via-lightBackground/5" />
+              <div className="w-full h-full bg-neutral-100 dark:bg-neutral-900" />
             )}
           </div>
 

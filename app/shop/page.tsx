@@ -45,7 +45,7 @@ const Shop = () => {
               priority
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
+            <div className="absolute inset-0 bg-black/55" />
 
             {gallery.length > 0 && (
               <div className="absolute top-4 right-4 md:top-6 md:right-6 hidden sm:flex">

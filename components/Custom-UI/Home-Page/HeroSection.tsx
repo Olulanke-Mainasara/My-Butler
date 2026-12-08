@@ -92,7 +92,7 @@ const HeroSection = ({
                     priority
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-black/55" />
                   <div className="absolute bottom-16 left-8 md:left-12 flex max-w-xl flex-col justify-end text-left text-white">
                     <p className="text-4xl md:text-7xl font-semibold">
                       {collection.name}

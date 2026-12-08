@@ -49,7 +49,7 @@ const Events = () => {
               priority
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/25 to-transparent" />
+            <div className="absolute inset-0 bg-black/55" />
 
             <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 xl:p-14 max-w-3xl flex flex-col gap-3 text-white">
               <span className="w-fit text-xs font-medium uppercase tracking-wide px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
