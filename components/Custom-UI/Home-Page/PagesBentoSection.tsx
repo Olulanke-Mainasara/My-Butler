@@ -16,7 +16,7 @@ import {
   GiTicket,
   GiPhotoCamera,
 } from "react-icons/gi";
-import Logo from "@/components/Custom-UI/logo";
+import DrapeMark from "@/components/Custom-UI/Brand/DrapeMark";
 
 const PagesBentoSection = () => {
   return (
@@ -117,7 +117,11 @@ const PagesBentoSection = () => {
       </Link>
       <div className="md:col-span-4 xl:col-span-4 xl:row-span-3 bg-darkBackground dark:bg-lightBackground/50 rounded-md flex items-center justify-center lg:gap-6 hover:dark:bg-white duration-150">
         <div className="md:scale-75 lg:scale-100">
-          <Logo mode="normal" />
+          <DrapeMark
+            size={112}
+            className="text-white dark:text-black"
+            threadClassName="stroke-brandDark dark:stroke-brandLight"
+          />
         </div>
         <span className="text-[40px] md:text-5xl lg:text-7xl text-white dark:text-black hidden md:block font-semibold tracking-tighter">
           Discover, rock!

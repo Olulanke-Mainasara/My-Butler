@@ -11,7 +11,7 @@ import { Link } from "next-view-transitions";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/Shad-UI/button";
 import Image from "next/image";
-import Logo from "@/components/Custom-UI/logo";
+import DrapeMark from "@/components/Custom-UI/Brand/DrapeMark";
 import { motion } from "framer-motion";
 import { Collection } from "@/types/system-types/Collection";
 
@@ -72,7 +72,11 @@ const HeroSection = ({ collections }: { collections: Collection[] }) => {
           ) : (
             <CarouselItem className="h-full pl-0">
               <div className="h-full w-full bg-darkBackground dark:bg-lightBackground/50 flex flex-col items-center justify-center gap-6 text-center px-4">
-                <Logo mode="normal" />
+                <DrapeMark
+                  size={112}
+                  className="text-white dark:text-black"
+                  threadClassName="stroke-brandDark dark:stroke-brandLight"
+                />
                 <p className="text-4xl md:text-6xl text-white dark:text-black">
                   Discover, rock!
                 </p>

@@ -8,6 +8,7 @@ import {
 } from "react-icons/gi";
 import { Factory, ShoppingBag, User, ShoppingCart, LogIn } from "lucide-react";
 import { Separator } from "@/components/Shad-UI/separator";
+import DrapeLogo from "@/components/Custom-UI/Brand/DrapeLogo";
 
 const columns = [
   {
@@ -43,8 +44,8 @@ const Footer = () => {
       <div className="mx-auto max-w-(--breakpoint-xl) px-5 py-16 md:px-8">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
           <div className="col-span-2 space-y-3 md:col-span-2">
-            <Link href="/" className="text-2xl text-white">
-              My <span className="text-brandDark">Butler</span>
+            <Link href="/" aria-label="Drape home" className="inline-block text-white">
+              <DrapeLogo size={32} threadClassName="stroke-brandDark" />
             </Link>
             <p className="max-w-xs text-sm text-neutral-400">
               Fashion, curated by people and sharpened by your AI stylist.

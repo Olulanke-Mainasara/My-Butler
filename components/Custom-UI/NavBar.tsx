@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useCustomerProfile } from "../Providers/UserProvider";
 import Image from "next/image";
 import { User } from "lucide-react";
+import DrapeLogo from "@/components/Custom-UI/Brand/DrapeLogo";
 
 const links = [
   {
@@ -60,10 +61,10 @@ const NavBar = () => {
             href={
               pathname.startsWith("/brand-dashboard") ? "/brand-dashboard" : "/"
             }
-            className={`text-2xl ${pathname === "/camera" ? "hidden" : ""}`}
+            aria-label="Drape home"
+            className={pathname === "/camera" ? "hidden" : ""}
           >
-            My{" "}
-            <span className="text-brandLight dark:text-brandDark ">Butler</span>
+            <DrapeLogo size={28} />
           </Link>
         </div>
 

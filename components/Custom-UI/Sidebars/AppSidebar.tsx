@@ -26,8 +26,7 @@ import { useTransitionRouter } from "next-view-transitions";
 import { Link } from "next-view-transitions";
 import { supabase } from "@/lib/supabase/client";
 import Image from "next/image";
-import logoDark from "@/public/Logo/logoDark.png";
-import logoLight from "@/public/Logo/logoLight.png";
+import DrapeLogo from "@/components/Custom-UI/Brand/DrapeLogo";
 import {
   BellIcon,
   Calendar,
@@ -49,7 +48,6 @@ import {
   GiShoppingCart,
   GiTicket,
 } from "react-icons/gi";
-import { useTheme } from "next-themes";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { useAuth } from "@/components/Providers/AllProviders";
 import { usePathname } from "next/navigation";
@@ -116,7 +114,6 @@ export function AppSidebar() {
   const user = useAuth();
   const router = useTransitionRouter();
   const pathname = usePathname();
-  const { theme } = useTheme();
   const { toggleSidebar } = useSidebar();
   const queryClient = useQueryClient();
 
@@ -146,14 +143,7 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="flex flex-row items-center justify-between pt-4">
-        <div className="flex items-center gap-2">
-          <Image
-            src={theme === "dark" ? logoDark : logoLight}
-            className="w-10 h-10"
-            alt="logo"
-          />
-          <p className="text-2xl">My Butler</p>
-        </div>
+        <DrapeLogo size={32} />
         <div className="flex gap-5 items-center">
           <ThemeToggler />
         </div>
