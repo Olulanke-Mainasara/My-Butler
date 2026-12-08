@@ -28,14 +28,88 @@ import { supabase } from "@/lib/supabase/client";
 import Image from "next/image";
 import logoDark from "@/public/Logo/logoDark.png";
 import logoLight from "@/public/Logo/logoLight.png";
-import { groupedNavigation } from "@/static-data/navigation";
-import { ChevronUp, LogIn, LogOut, ShieldCheck, User } from "lucide-react";
+import {
+  BellIcon,
+  Calendar,
+  ChevronUp,
+  Factory,
+  Home,
+  LogIn,
+  LogOut,
+  ShieldCheck,
+  ShoppingCart,
+  Stars,
+  User,
+  UserCircle,
+} from "lucide-react";
+import {
+  GiNewspaper,
+  GiPhotoCamera,
+  GiShirt,
+  GiShoppingCart,
+  GiTicket,
+} from "react-icons/gi";
 import { useTheme } from "next-themes";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { useAuth } from "@/components/Providers/AllProviders";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsAdmin } from "@/hooks/use-user-info";
+
+// The sidebar's links, grouped into its sections. Only this component uses
+// them, so they live here rather than in a shared data folder.
+const groupedNavigation = [
+  {
+    id: "1",
+    title: "Create & Explore",
+    links: [
+      { id: "1-1", url: "/", icon: <Home />, title: "Home" },
+      { id: "1-2", url: "/butler", icon: <Stars />, title: "Butler A.I" },
+      {
+        id: "1-4",
+        url: "/camera",
+        icon: <GiPhotoCamera />,
+        title: "Take a Photo",
+      },
+    ],
+  },
+  {
+    id: "2",
+    title: "Stay Active",
+    links: [
+      { id: "3-1", url: "/brands", icon: <Factory />, title: "Brands" },
+      { id: "3-2", url: "/shop", icon: <GiShoppingCart />, title: "Shop Now" },
+      { id: "3-3", url: "/news", icon: <GiNewspaper />, title: "Latest News" },
+      {
+        id: "3-4",
+        url: "/events",
+        icon: <GiTicket />,
+        title: "Upcoming Events",
+      },
+      {
+        id: "3-5",
+        url: "/collections",
+        icon: <GiShirt />,
+        title: "Collection Gallery",
+      },
+    ],
+  },
+  {
+    id: "4",
+    title: "Dashboard",
+    links: [
+      { id: "4-1", title: "Profile", url: "/profile", icon: <UserCircle /> },
+      { id: "4-2", title: "Your Cart", url: "/cart", icon: <ShoppingCart /> },
+      { id: "4-3", title: "Calendar", url: "/calendar", icon: <Calendar /> },
+      {
+        id: "4-4",
+        title: "Notifications",
+        url: "/notifications",
+        icon: <BellIcon />,
+      },
+    ],
+  },
+];
 
 export function AppSidebar() {
   const customerProfile = useCustomerProfile();
