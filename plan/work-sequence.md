@@ -29,10 +29,18 @@ Last updated 2026-12-08, after a full-project audit (fixes in commits
 - [ ] Paystack checkout (item 4). The Stripe flow described there was
       removed; the cart shows "Checkout coming soon".
 - [ ] Before launch: custom SMTP in Supabase (the built-in sender only
-      delivers to project team members), and remove the homepage's mock-data
-      fallback (item 5).
-- [ ] Restore pagination on `/shop`, `/collections`, `/events`, `/news`
-      (item 5).
+      delivers to project team members).
+- [x] Homepage mock-data fallback removed; sections show launch panels
+      until they have real items (item 5, done 2026-12-08).
+- [x] Batch loading on `/shop`, `/collections`, `/events`, `/news` and
+      `/brands` (item 5, done 2026-12-08).
+
+**Done 2026-12-08 (Drape):** site renamed to Drape (the assistant stays
+Butler), logo C (needle and thread) with an outlined "Drape" wordmark and new
+icons, every gradient replaced with flat colour, all lint errors and warnings
+fixed, and migration `20261208201434_catalog_created_at_and_keyset_indexes`
+applied to the live project. Design: `plan/2026-12-08-drape-design.md`;
+plan: `plan/2026-12-08-drape-plan.md`.
 
 ---
 
@@ -461,12 +469,15 @@ brand catalogs grow.
       never rendered as a list.
 - [x] **All five catalog-consuming pages now use the pattern** — `/shop`,
       `/collections`, `/events`, `/news`, and the homepage.
-- [ ] **Regressed (found 2026-12-08):** the later visual redesign
+- [x] **Regressed (found 2026-12-08), fixed the same day:** the later visual redesign
       (`5985407`, `b52302e`) removed "Load more" from `/shop`,
       `/collections`, `/events` and `/news`, which fetch whole tables again.
-      Only the homepage still passes `pageSize`. Restore pagination (or
-      infinite scroll) on those four pages.
-- [ ] **Homepage shows mock data when a query comes back empty**
+      Only the homepage still passes `pageSize`. Now each page feeds its
+      editorial sections from a 12-item lead query and ends with a
+      cursor-paginated grid (`lib/catalog.ts`, `CatalogGrid`) that auto-loads
+      batches 2–3 and then shows a "Show more" button.
+- [x] **Homepage shows mock data when a query comes back empty** (fixed
+      2026-12-08: `lib/mock-data.ts` deleted; launch panels instead)
       (`lib/mock-data.ts`, fallbacks in `app/page.tsx`). On a fresh launch
       with no approved brands, visitors would see made-up brands and
       products whose links go to items that don't exist. Remove or limit

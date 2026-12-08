@@ -78,6 +78,10 @@ supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 
+Apply every migration before deploying: the catalog pages load in batches
+ordered by `created_at`, and the migrations make that column required and
+add the indexes the batches use.
+
 A few things aren't in the migrations yet:
 
 - **Storage buckets.** Create these public buckets: `avatars`,
