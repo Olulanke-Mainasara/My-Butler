@@ -1,11 +1,4 @@
-import { GiShirt } from "react-icons/gi";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "../../Shad-UI/empty";
+import LaunchPanel, { type LaunchContent } from "./LaunchPanel";
 import LoadingSkeleton from "../Skeletons/LoadingSkeleton";
 import { Product } from "@/types/system-types/Product";
 import ProductCard from "../Cards/ProductCard";
@@ -13,9 +6,11 @@ import ProductCard from "../Cards/ProductCard";
 const NewArrivalsSection = ({
   products,
   isLoadingProducts,
+  launch,
 }: {
   products: Product[];
   isLoadingProducts: boolean;
+  launch?: LaunchContent;
 }) => {
   return (
     <section className="space-y-6 px-4 md:px-5">
@@ -25,22 +20,12 @@ const NewArrivalsSection = ({
 
       {isLoadingProducts ? (
         <LoadingSkeleton length={4} height="md:h-[400px]" />
-      ) : !products || products.length === 0 ? (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <GiShirt />
-            </EmptyMedia>
-            <EmptyTitle>No products yet</EmptyTitle>
-            <EmptyDescription>
-              Brands are still putting out their products. Check back soon.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      ) : launch ? (
+        <LaunchPanel {...launch} />
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-          {products.slice(0, 8).map((product, index) => (
-            <ProductCard item={product} key={index} />
+          {products.slice(0, 8).map((product) => (
+            <ProductCard item={product} key={product.id} />
           ))}
         </div>
       )}

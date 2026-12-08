@@ -1,13 +1,6 @@
 import { Button } from "@/components/Shad-UI/button";
 import Link from "next/link";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "../../Shad-UI/empty";
-import { GiTicket } from "react-icons/gi";
+import LaunchPanel, { type LaunchContent } from "./LaunchPanel";
 import LoadingSkeleton from "../Skeletons/LoadingSkeleton";
 import {
   Carousel,
@@ -22,9 +15,11 @@ import { Event } from "@/types/system-types/Event";
 const AnticipatedEventsSection = ({
   events,
   isLoadingEvents,
+  launch,
 }: {
   events: Event[];
   isLoadingEvents: boolean;
+  launch?: LaunchContent;
 }) => {
   return (
     <section className="flex flex-col gap-8 dark:text-white">
@@ -32,9 +27,11 @@ const AnticipatedEventsSection = ({
         <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tighter">
           Anticipated Events.
         </h2>
-        <Button variant="outline" asChild>
-          <Link href="/events">View More</Link>
-        </Button>
+        {launch ? null : (
+          <Button variant="outline" asChild>
+            <Link href="/events">View More</Link>
+          </Button>
+        )}
       </div>
 
       {isLoadingEvents ? (
@@ -43,19 +40,10 @@ const AnticipatedEventsSection = ({
           height="h-[500px] md:h-[600px]"
           className="md:grid-cols-2 xl:grid-cols-2 px-4 md:px-5"
         />
-      ) : !events || events.length === 0 ? (
-        <Empty className="border dark:text-white px-4 md:px-5">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <GiTicket />
-            </EmptyMedia>
-            <EmptyTitle>Nothing on the calendar yet</EmptyTitle>
-            <EmptyDescription>
-              Trunk shows, launches, and private shopping experiences will show
-              up here as brands post them.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      ) : launch ? (
+        <div className="px-4 md:px-5">
+          <LaunchPanel {...launch} />
+        </div>
       ) : (
         <Carousel opts={{ align: "start" }} className="h-125 md:h-150">
           <CarouselContent className="h-full ml-0">

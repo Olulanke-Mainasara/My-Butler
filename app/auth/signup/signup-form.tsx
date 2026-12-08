@@ -41,8 +41,11 @@ type SignupFormValues = {
   password: string;
 };
 
-export function SignupForm({ ...props }: React.ComponentProps<"div">) {
-  const [role, setRole] = useState<"customer" | "brand">("customer");
+export function SignupForm({
+  initialRole = "customer",
+  ...props
+}: React.ComponentProps<"div"> & { initialRole?: "customer" | "brand" }) {
+  const [role, setRole] = useState<"customer" | "brand">(initialRole);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { theme } = useTheme();

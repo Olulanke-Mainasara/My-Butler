@@ -11,11 +11,46 @@ import { Link } from "next-view-transitions";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/Shad-UI/button";
 import Image from "next/image";
-import DrapeMark from "@/components/Custom-UI/Brand/DrapeMark";
 import { motion } from "framer-motion";
 import { Collection } from "@/types/system-types/Collection";
+import type { SectionState } from "@/lib/launch-state";
+import { LaunchActions } from "./LaunchPanel";
+import { LAUNCH } from "./launch-content";
 
-const HeroSection = ({ collections }: { collections: Collection[] }) => {
+const HERO_HEIGHT = "mt-16 h-[calc(100dvh-4rem)] w-full";
+
+// Shown until there's at least one real collection to feature.
+const HeroLaunchSlide = () => {
+  const { image, imageAlt, headline, body, actions } = LAUNCH.hero;
+  return (
+    <section className={`${HERO_HEIGHT} relative overflow-hidden`}>
+      <Image
+        src={image}
+        alt={imageAlt}
+        fill
+        sizes="100vw"
+        priority
+        className="object-cover"
+      />
+      <div className="absolute inset-0 bg-black/55" />
+      <div className="absolute bottom-16 left-8 right-8 md:left-12 flex max-w-xl flex-col gap-4 text-left text-white">
+        <h1 className="text-4xl md:text-7xl font-semibold tracking-tight">
+          {headline}
+        </h1>
+        <p className="max-w-sm text-neutral-200">{body}</p>
+        <LaunchActions actions={actions} tone="photo" />
+      </div>
+    </section>
+  );
+};
+
+const HeroSection = ({
+  collections,
+  state,
+}: {
+  collections: Collection[];
+  state: SectionState;
+}) => {
   const [api, setApi] = useState<CarouselApi>();
 
   const current = useSyncExternalStore(
@@ -30,15 +65,23 @@ const HeroSection = ({ collections }: { collections: Collection[] }) => {
     () => 0, // server snapshot
   );
 
-  const collectionsToDisplay =
-    collections && collections.length > 0 ? collections.slice(0, 4) : [];
+  if (state === "loading") {
+    return (
+      <section
+        aria-busy="true"
+        className={`${HERO_HEIGHT} bg-neutral-200 dark:bg-neutral-900`}
+      />
+    );
+  }
+  if (state === "launch") return <HeroLaunchSlide />;
+
+  const collectionsToDisplay = collections.slice(0, 4);
 
   return (
-    <section className="mt-16 h-[calc(100dvh-4rem)] w-full bg-white relative overflow-hidden">
+    <section className={`${HERO_HEIGHT} bg-white relative overflow-hidden`}>
       <Carousel opts={{ align: "start" }} setApi={setApi} className="h-full">
         <CarouselContent className="ml-0 h-full">
-          {collectionsToDisplay && collectionsToDisplay.length > 0 ? (
-            collectionsToDisplay.map((collection) => (
+          {collectionsToDisplay.map((collection) => (
               <CarouselItem key={collection.id} className="h-full pl-0">
                 <div className="relative h-full w-full overflow-hidden">
                   <Image
@@ -68,29 +111,10 @@ const HeroSection = ({ collections }: { collections: Collection[] }) => {
                   </div>
                 </div>
               </CarouselItem>
-            ))
-          ) : (
-            <CarouselItem className="h-full pl-0">
-              <div className="h-full w-full bg-darkBackground dark:bg-lightBackground/50 flex flex-col items-center justify-center gap-6 text-center px-4">
-                <DrapeMark
-                  size={112}
-                  className="text-white dark:text-black"
-                  threadClassName="stroke-brandDark dark:stroke-brandLight"
-                />
-                <p className="text-4xl md:text-6xl text-white dark:text-black">
-                  Discover, rock!
-                </p>
-                <Link href="/shop">
-                  <Button className="bg-white text-black hover:bg-neutral-300">
-                    Start Shopping <ArrowRight className="size-4" />
-                  </Button>
-                </Link>
-              </div>
-            </CarouselItem>
-          )}
+          ))}
         </CarouselContent>
         <div className="text-center w-full flex gap-1 items-center justify-center h-8 absolute bottom-6">
-          {Array.from({ length: collectionsToDisplay?.length || 1 }).map(
+          {Array.from({ length: collectionsToDisplay.length }).map(
             (_, index) => (
               <motion.div
                 key={index}
