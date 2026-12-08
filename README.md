@@ -1,36 +1,131 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Butler
 
-## Getting Started
+A fashion discovery and shopping platform for independent Nigerian brands,
+with **Butler**, an AI shopping assistant that searches the live catalog for
+you.
 
-First, run the development server:
+## What's in it
+
+- **Shop and discover:** products, collections, events and articles from
+  approved brands, plus brand pages, bookmarks, a cart, reviews and an events
+  calendar.
+- **Butler:** an AI chat assistant (Google Gemini through the AI SDK) that
+  calls tools to search real products, collections, events and brands, and
+  shows the results as cards. Conversations are saved for signed-in users.
+- **Camera:** take photos in the browser and save them to your gallery.
+- **Brand dashboard:** brands manage their products, collections, events and
+  articles, upload images, and see their orders.
+- **Brand review:** new brands can build their catalog straight away, but stay
+  hidden from customers until an admin approves them.
+- **Accounts:** email and Google sign-in, email confirmation, password reset
+  and live notifications.
+
+Checkout isn't available yet: payments are moving to Paystack. See
+[`plan/work-sequence.md`](plan/work-sequence.md) for what's done and what's
+next.
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack) and React 19, in
+  TypeScript
+- Tailwind CSS 4, [shadcn/ui](https://ui.shadcn.com) (Radix), Embla Carousel,
+  Framer Motion
+- [Supabase](https://supabase.com): Postgres with row-level security, Auth,
+  Storage and Realtime
+- TanStack Query with Supabase Cache Helpers for data fetching and caching
+- [AI SDK](https://ai-sdk.dev) 7 with Gemini 2.5 Flash
+- React Hook Form and Zod for forms and validation
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20.9 or later
+- A Supabase project, or the [Supabase CLI](https://supabase.com/docs/guides/local-development)
+  with Docker for a local one
+- A [Google AI Studio](https://aistudio.google.com) API key, for Butler
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set environment variables
+
+Create a `.env.local` file in the project root:
+
+| Variable | What it's for |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable (anon) key |
+| `NEXT_PUBLIC_SITE_URL` | The app's URL, used in auth email links (`http://localhost:3000` locally) |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key for Butler |
+
+### 3. Set up the database
+
+With a local Supabase stack:
+
+```bash
+supabase start
+supabase db reset   # applies supabase/migrations and loads supabase/seed.sql
+```
+
+With a hosted project, link it and push the migrations instead:
+
+```bash
+supabase link --project-ref <your-project-ref>
+supabase db push
+```
+
+A few things aren't in the migrations yet:
+
+- **Storage buckets.** Create these public buckets: `avatars`,
+  `camera-pictures`, `products`, `collections`, `events` and `news`. Uploads
+  are owner-scoped: avatar file names start with the user's id, and the other
+  buckets use the user's id as the first folder, so give each bucket policies
+  that only let users write under their own id.
+- **The first admin.** Admins can't be created from the app. Add one by
+  user id:
+
+  ```sql
+  insert into public.admins (id) values ('<auth-user-id>');
+  ```
+
+- **Auth email.** Before real users sign up, set up custom SMTP in the
+  Supabase dashboard: the built-in sender only delivers to your project's
+  team members.
+
+### 4. Run it
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command         | What it does                         |
+| --------------- | ------------------------------------ |
+| `npm run dev`   | Start the dev server with Turbopack  |
+| `npm run build` | Create a production build            |
+| `npm run start` | Serve the production build           |
+| `npm run lint`  | Run ESLint                           |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+app/                  Routes: storefront pages, /butler, /brand-dashboard,
+                      /admin, /auth and the /api/chat endpoint
+components/
+  Custom-UI/          App components: cards, carousels, sidebars, placeholders
+  Shad-UI/            shadcn/ui primitives
+  Providers/          Auth, profile, React Query and theme providers
+hooks/                Session and profile data, uploads
+lib/                  Supabase clients, queries (fetches.ts), mutations,
+                      roles, rate limiting and utilities
+supabase/             Migrations, seed data and local Supabase config
+plan/                 Roadmap and open work (work-sequence.md)
+proxy.ts              Session refresh and route protection
+```

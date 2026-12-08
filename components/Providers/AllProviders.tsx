@@ -7,7 +7,6 @@ import { AppSidebar } from "../Custom-UI/Sidebars/AppSidebar";
 import { ViewTransitions } from "next-view-transitions";
 import { User } from "@supabase/supabase-js";
 import { usePathname } from "next/navigation";
-import { Toaster } from "../Shad-UI/toaster";
 import { Sonner } from "../Shad-UI/sonner";
 import { Notification } from "@/types/system-types/Notification";
 import { CartItem } from "@/types/system-types/CartItem";
@@ -134,7 +133,6 @@ const AllProviders = ({ children }: React.PropsWithChildren) => {
                           <NavBar />
                           {children}
                         </main>
-                        <Toaster />
                         <Sonner />
                       </bookmarksContext.Provider>
                     </cartContext.Provider>
