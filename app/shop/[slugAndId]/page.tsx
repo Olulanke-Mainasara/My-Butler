@@ -20,12 +20,11 @@ import React, { useState } from "react";
 import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 import { usePathname } from "next/navigation";
 import { convertRawPriceToReadablePrice, getItemId } from "@/lib/utils";
-import { toast } from "sonner";
-import { useTransitionRouter } from "next-view-transitions";
 import AddToCart from "@/components/Custom-UI/Buttons/AddToCart";
 import { getProduct } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { ProductReviews } from "./product-reviews";
 
 export default function ProductPage() {
@@ -33,16 +32,22 @@ export default function ProductPage() {
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const productId = getItemId(pathname.split("/").pop() || "");
-  const router = useTransitionRouter();
 
   const { data: product, isError } = useQuery(getProduct(productId || ""), {
     enabled: !!productId,
   });
 
-  if (!productId) {
-    toast.error("Product ID is missing.");
-    router.push("/shop");
-    return;
+  // isError has to be checked before !product: a failed query (deleted
+  // product, brand not approved, bad link) leaves product undefined, so
+  // checking !product first would show "Loading" forever.
+  if (!productId || isError) {
+    return (
+      <ItemUnavailable
+        title="This product isn't available"
+        backHref="/shop"
+        backLabel="Back to shop"
+      />
+    );
   }
 
   if (!product) {
@@ -51,12 +56,6 @@ export default function ProductPage() {
         <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
       </div>
     );
-  }
-
-  if (isError) {
-    toast.error("Failed to load product");
-    router.push("/shop");
-    return;
   }
 
   return (

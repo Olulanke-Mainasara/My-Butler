@@ -12,10 +12,14 @@ import LoadingSkeleton from "../Skeletons/LoadingSkeleton";
 
 const CarouselWithSlideTracker = ({
   items,
+  isLoading = false,
   className,
   children,
 }: {
   items: object[];
+  // Callers pass [] both while loading and when there's genuinely nothing,
+  // so the skeleton needs to be driven by this rather than items.length.
+  isLoading?: boolean;
   className?: string;
   children: ReactElement<{ item: object; form: "static" | "carousel" }>;
 }) => {
@@ -34,9 +38,13 @@ const CarouselWithSlideTracker = ({
     });
   }, [api]);
 
+  // Nothing to show once loaded: render nothing rather than a fixed-height
+  // empty band. The page decides where to explain that the list is empty.
+  if (!isLoading && items.length === 0) return null;
+
   return (
     <section className={`w-full h-60 px-4 md:px-5 ${className}`}>
-      {items.length === 0 ? (
+      {isLoading ? (
         <LoadingSkeleton length={1} className="md:grid-cols-1 xl:grid-cols-1" />
       ) : (
         <Carousel

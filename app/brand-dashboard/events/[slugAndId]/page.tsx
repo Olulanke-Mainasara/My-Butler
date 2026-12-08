@@ -13,6 +13,7 @@ import {
 } from "@/lib/utils";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { supabase } from "@/lib/supabase/client";
 import { EventForm } from "../event-form";
 import {
@@ -40,10 +41,16 @@ export default function EditEventPage() {
     enabled: !!eventId,
   });
 
-  if (!eventId) {
-    toast.error("Event ID is missing.");
-    router.push("/brand-dashboard/events");
-    return;
+  // isError has to be checked before !event: a failed query leaves event
+  // undefined, so checking !event first would show "Loading" forever.
+  if (!eventId || isError) {
+    return (
+      <ItemUnavailable
+        title="This event isn't available"
+        backHref="/brand-dashboard/events"
+        backLabel="Back to events"
+      />
+    );
   }
 
   if (!event) {
@@ -54,16 +61,15 @@ export default function EditEventPage() {
     );
   }
 
-  if (isError) {
-    toast.error("Failed to load event");
-    router.push("/brand-dashboard/events");
-    return;
-  }
-
   if (brandProfile && event.brand_id !== brandProfile.id) {
-    toast.error("You don't have access to this event.");
-    router.push("/brand-dashboard/events");
-    return;
+    return (
+      <ItemUnavailable
+        title="You can't edit this event"
+        description="It belongs to another brand."
+        backHref="/brand-dashboard/events"
+        backLabel="Back to events"
+      />
+    );
   }
 
   const handleDelete = async () => {

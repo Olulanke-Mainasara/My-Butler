@@ -27,17 +27,28 @@ import { Provider } from "@supabase/supabase-js";
 import LightLoginImg from "@/public/AuthImgs/login-light.svg";
 import DarkLoginImg from "@/public/AuthImgs/login-dark.svg";
 import { useTheme } from "next-themes";
-import { ROLE_CUSTOMER } from "@/lib/roles";
+import { ROLE_BRAND, getUserRole } from "@/lib/roles";
 import { loginSchema } from "@/lib/schemas";
+import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { ResendConfirmationForm } from "@/components/Custom-UI/ResendConfirmationForm";
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export function LoginForm({
   className,
+  emailConfirmed = false,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  /** Arrived from a confirmation link that couldn't sign them in here. */
+  emailConfirmed?: boolean;
+}) {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState("");
+  // Set when login fails because the email was never confirmed, so we can
+  // offer a fresh confirmation link instead of a dead end.
+  const [unconfirmedEmail, setUnconfirmedEmail] = React.useState<
+    string | null
+  >(null);
   const router = useTransitionRouter();
   const { theme } = useTheme();
 
@@ -48,18 +59,22 @@ export function LoginForm({
 
   const onSubmit = async (values: LoginFormValues) => {
     setError("");
+    setUnconfirmedEmail(null);
     setLoading(true);
     const { data, error } = await supabase.auth.signInWithPassword(values);
     if (error) {
-      setError(error.message);
+      setError(getAuthErrorMessage(error));
+      if (error.code === "email_not_confirmed") {
+        setUnconfirmedEmail(values.email);
+      }
       setLoading(false);
       return;
     }
 
-    if (data.user.user_metadata.role_id === ROLE_CUSTOMER) {
-      router.replace("/");
-    } else {
+    if (getUserRole(data.user) === ROLE_BRAND) {
       router.replace("/brand-dashboard");
+    } else {
+      router.replace("/");
     }
   };
 
@@ -72,7 +87,7 @@ export function LoginForm({
       options: { redirectTo: getURL() },
     });
     if (error) {
-      setError(error.message);
+      setError(getAuthErrorMessage(error));
     }
   };
 
@@ -92,6 +107,11 @@ export function LoginForm({
                     Login to your My Butler account
                   </p>
                 </div>
+                {emailConfirmed && (
+                  <p className="rounded-md border border-neutral-200 dark:border-neutral-800 p-3 text-center text-sm">
+                    Your email is confirmed. Log in to continue.
+                  </p>
+                )}
                 <FormField
                   control={form.control}
                   name="email"
@@ -151,7 +171,13 @@ export function LoginForm({
 
                 {error && (
                   <div className="text-center text-red-600">
-                    <p>{`${error}, please try again`}</p>
+                    <p>{error}</p>
+                  </div>
+                )}
+
+                {unconfirmedEmail && (
+                  <div className="flex flex-col items-center gap-2">
+                    <ResendConfirmationForm defaultEmail={unconfirmedEmail} />
                   </div>
                 )}
 

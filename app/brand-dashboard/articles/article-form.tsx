@@ -34,7 +34,7 @@ import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { useState } from "react";
 import { useTransitionRouter } from "next-view-transitions";
-import { generateSlug, invalidateTable } from "@/lib/utils";
+import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
 import { Badge } from "@/components/Shad-UI/badge";
 import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -107,6 +107,10 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
             .getPublicUrl(uploadedImageName).data.publicUrl
         : (initialData?.display_image ?? "");
 
+      // New articles get their id here rather than from the DB default so
+      // the slug can include it (slugs are unique across all brands).
+      const articleId = initialData?.id ?? newId();
+
       const payload = {
         author: data.author,
         author_bio: data.author_bio,
@@ -114,14 +118,14 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
         description: data.description,
         display_image: displayImageUrl,
         reading_time_minutes: data.reading_time_minutes,
-        slug: generateSlug(data.title),
+        slug: generateItemSlug(data.title, articleId),
         tags: tags.length > 0 ? tags : null,
         title: data.title,
       };
 
       const { error } = isEditMode
         ? await supabase.from("news").update(payload).eq("id", initialData.id)
-        : await supabase.from("news").insert([payload]);
+        : await supabase.from("news").insert([{ id: articleId, ...payload }]);
 
       if (error) {
         toast.error(

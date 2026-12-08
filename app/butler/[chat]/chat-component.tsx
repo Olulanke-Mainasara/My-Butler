@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Json } from "@/types/database.types";
 import { Icons } from "@/components/Custom-UI/icons";
 import { generateTitleFromUserMessage } from "./action";
+import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat-limits";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function ChatComponent() {
@@ -33,62 +34,90 @@ export default function ChatComponent() {
   const queryClient = useQueryClient();
   const chatId = pathname.split("/")[2];
   const hasRendered = useRef(false);
+  // Whether this conversation has a row in `chats` yet, which decides insert
+  // vs update. Guessing from `messages.length === 2` broke whenever the first
+  // send failed and was retried: the count was off, so it "updated" a row
+  // that didn't exist (0 rows, no error) and the chat was never saved.
+  const isSavedRef = useRef(false);
 
   const { status, messages, sendMessage, setMessages } = useChat({
-    onFinish: async (message) => {
-      if (message.messages.length === 2) {
-        // If it's the first user message and assistant response, create new chat
-        const chatTitle = await generateTitleFromUserMessage(
-          message.messages[0],
+    onFinish: async ({ messages: allMessages, isError, isAbort }) => {
+      // onFinish also runs when a request fails (signed out, rate limited,
+      // network error) or is cancelled. Nothing new to save then; the next
+      // successful reply saves the whole conversation, retried message
+      // included.
+      if (isError || isAbort) return;
+
+      const savedMessages = allMessages as unknown as Json[];
+
+      if (!isSavedRef.current) {
+        const firstUserMessage = allMessages.find(
+          (message) => message.role === "user",
         );
+        const chatTitle = firstUserMessage
+          ? await generateTitleFromUserMessage(firstUserMessage)
+          : "New conversation";
 
         const { error } = await supabase.from("chats").insert({
           id: chatId,
           title: chatTitle,
-          messages: message.messages as unknown as Json[],
+          messages: savedMessages,
         });
 
-        console.log(error);
-
-        if (error && error.code === "42501") {
+        if (error?.code === "42501") {
           toast.info("This conversation is not being saved.");
           return;
         }
 
-        if (error) {
+        // 23505 (duplicate key): an earlier insert did land even though its
+        // response never came back, so the row exists. Fall through to the
+        // update below instead of failing.
+        if (error && error.code !== "23505") {
           toast.error("Failed to save conversation.");
           return;
         }
+
+        isSavedRef.current = true;
 
         queryClient.invalidateQueries({
           predicate: (query) =>
             Array.isArray(query.queryKey) && query.queryKey.includes("chats"),
         });
 
-        queryClient.setQueryData([`chat:${chatId}`], {
-          messages: message.messages,
-        });
-
-        return;
+        if (!error) {
+          queryClient.setQueryData([`chat:${chatId}`], {
+            messages: allMessages,
+          });
+          return;
+        }
       }
 
       const { error } = await supabase
         .from("chats")
-        .update({
-          messages: message.messages as unknown as Json[],
-        })
+        .update({ messages: savedMessages })
         .eq("id", chatId);
 
       if (error) {
         toast.error("Failed to save conversation.");
+        return;
       }
 
       queryClient.setQueryData([`chat:${chatId}`], {
-        messages: message.messages,
+        messages: allMessages,
       });
     },
-    onError: () => {
-      toast.error("Failed to send message. Please try again.");
+    onError: (error) => {
+      // /api/chat answers with a plain sentence for errors it expects
+      // (signed out, rate limited, message too long), which useChat passes
+      // through as error.message. Anything else - a network failure, an
+      // HTML error page - gets the generic message.
+      const message = error.message?.trim();
+      const isReadable =
+        !!message && message.length <= 200 && !message.startsWith("<");
+
+      toast.error(
+        isReadable ? message : "Failed to send message. Please try again.",
+      );
     },
   });
 
@@ -119,6 +148,7 @@ export default function ChatComponent() {
         ]);
 
         if (cachedChat && cachedChat.messages) {
+          isSavedRef.current = true;
           setMessages(cachedChat.messages as unknown as UIMessage[]);
           setIsLoadingConversation(false);
           return;
@@ -143,6 +173,7 @@ export default function ChatComponent() {
           Array.isArray(data.messages) &&
           data.messages.length > 0
         ) {
+          isSavedRef.current = true;
           setMessages(data.messages as unknown as UIMessage[]);
           queryClient.setQueryData([`chat:${chatId}`], {
             messages: data.messages,
@@ -299,6 +330,7 @@ export default function ChatComponent() {
             onKeyDown={handleKeyDown}
             placeholder="Ask Butler"
             disabled={status === "submitted"}
+            maxLength={MAX_CHAT_MESSAGE_CHARS}
             className="py-4 w-full outline-none bg-transparent placeholder:text-neutral-600 placeholder:dark:text-neutral-400 disabled:opacity-50"
           />
           <button

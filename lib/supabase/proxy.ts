@@ -1,6 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { ROLE_CUSTOMER, ROLE_BRAND } from "@/lib/roles";
+import { ROLE_CUSTOMER, ROLE_BRAND, getUserRole } from "@/lib/roles";
+
+// /auth pages a signed-in user still needs, exempt from the role redirects:
+// - /auth/confirm signs people in from their confirmation email;
+// - /auth/email-verified is where it sends customers afterwards;
+// - /auth/forgot-password shows signed-in users the change-password form
+//   (including right after they follow a reset link while still logged in).
+const AUTH_PAGES_FOR_SIGNED_IN_USERS = [
+  "/auth/confirm",
+  "/auth/email-verified",
+  "/auth/forgot-password",
+];
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -62,7 +73,11 @@ export async function updateSession(request: NextRequest) {
       return supabaseResponse;
     }
 
-    const role_id = user.user_metadata.role_id;
+    if (AUTH_PAGES_FOR_SIGNED_IN_USERS.some((path) => url.pathname.startsWith(path))) {
+      return supabaseResponse;
+    }
+
+    const role_id = getUserRole(user);
 
     if (
       (role_id === ROLE_CUSTOMER && url.pathname.startsWith("/auth")) ||

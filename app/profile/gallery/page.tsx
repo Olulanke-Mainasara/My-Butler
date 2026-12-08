@@ -1,7 +1,7 @@
 "use client";
 import { Dialog, DialogContent } from "@/components/Shad-UI/dialog";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
-import { LoginPlaceholder } from "@/components/Custom-UI/Placeholders/LoginPlaceholder";
+import { ProfileStatusFallback } from "@/components/Custom-UI/Placeholders/ProfileStatusFallback";
 import { GalleryPlaceholder } from "@/components/Custom-UI/Placeholders/GalleryPlaceholder";
 import PictureDialogTrigger from "@/components/Custom-UI/Buttons/PictureDialogTrigger";
 import { toast } from "sonner";
@@ -59,7 +59,7 @@ const GalleryPage = () => {
       </div>
 
       {!customerProfile ? (
-        <LoginPlaceholder info="your saved photos" />
+        <ProfileStatusFallback info="your saved photos" />
       ) : isLoading ? (
         <LoadingSkeleton />
       ) : isError ? (

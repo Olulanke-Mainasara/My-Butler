@@ -1,13 +1,14 @@
 "use client";
 import BrandCard from "@/components/Custom-UI/Cards/BrandCard";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
+import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { getBrands } from "@/lib/fetches";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 
 const Brands = () => {
-  const { data: brands } = useQuery(getBrands());
+  const { data: brands, isLoading, isError } = useQuery(getBrands());
 
   const heroBrands = (brands ?? []).slice(0, 3);
   const brandCount = brands?.length ?? 0;
@@ -126,17 +127,21 @@ const Brands = () => {
               )}
             </div>
           </>
-        ) : (
+        ) : isLoading ? (
           <div className="w-full h-72 md:h-96 xl:h-128 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+        ) : (
+          TextPanel
         )}
       </section>
 
       <section className="px-4 md:px-5 h-full">
-        {!brands || brands.length === 0 ? (
+        {isLoading ? (
           <LoadingSkeleton
             length={5}
             className="grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5"
           />
+        ) : !brands || brands.length === 0 ? (
+          <ListPlaceholder label="brands" isError={isError} />
         ) : (
           <section className="pb-4 h-full overflow-y-scroll">
             <section className="grid grid-cols-2 md:grid-cols-4 gap-4">

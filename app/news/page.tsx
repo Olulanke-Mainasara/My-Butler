@@ -4,13 +4,15 @@ import ArticleCard from "@/components/Custom-UI/Cards/ArticleCard";
 import { getArticles } from "@/lib/fetches";
 import Image from "next/image";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
+import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Link } from "next-view-transitions";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { buildItemSlugId, convertRawDateToReadableDate } from "@/lib/utils";
 
 const News = () => {
-  const { data: articles } = useQuery(getArticles());
+  const { data: articles, isLoading, isError } = useQuery(getArticles());
+  const hasArticles = (articles?.length ?? 0) > 0;
 
   // Feature the newest article up top, then keep it out of the carousel/grid
   // directly below so the same headline doesn't repeat immediately.
@@ -86,15 +88,17 @@ const News = () => {
       </section>
 
       <section className="space-y-10 xl:pt-10">
-        <CarouselWithSlideTracker items={rest}>
+        <CarouselWithSlideTracker items={rest} isLoading={isLoading}>
           <ArticleCard />
         </CarouselWithSlideTracker>
         <section className="space-y-4 px-4 md:px-5 pt-5">
           <div className="flex items-center justify-between">
             <p className="text-3xl md:text-4xl">Latest</p>
           </div>
-          {articles === undefined ? (
+          {isLoading ? (
             <LoadingSkeleton />
+          ) : !hasArticles ? (
+            <ListPlaceholder label="articles" isError={isError} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
               {rest.map((article, index) => (
@@ -112,20 +116,22 @@ const News = () => {
             <div className="hidden md:block border rounded-xl row-start-1 col-start-3 row-span-2"></div>
           </div>
         </section>
-        <section className="space-y-4 px-4 md:px-5">
-          <div className="flex items-center justify-between">
-            <p className="text-3xl md:text-4xl">Recommended</p>
-          </div>
-          {articles?.length === 0 ? (
-            <LoadingSkeleton />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-              {articles?.map((article, index) => (
-                <ArticleCard key={index} item={article} />
-              ))}
+        {(isLoading || hasArticles) && (
+          <section className="space-y-4 px-4 md:px-5">
+            <div className="flex items-center justify-between">
+              <p className="text-3xl md:text-4xl">Recommended</p>
             </div>
-          )}
-        </section>
+            {isLoading ? (
+              <LoadingSkeleton />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
+                {articles?.map((article, index) => (
+                  <ArticleCard key={index} item={article} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </section>
     </main>
   );

@@ -26,6 +26,8 @@ import { Link } from "next-view-transitions";
 import Image from "next/image";
 import { ROLE_CUSTOMER, ROLE_BRAND } from "@/lib/roles";
 import { signupSchema } from "@/lib/schemas";
+import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { getEmailConfirmRedirect } from "@/lib/mutations";
 
 type SignupFormValues = {
   fname?: string;
@@ -100,12 +102,10 @@ export function SignupForm({ ...props }: React.ComponentProps<"div">) {
     const { error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
-      phone: data.role === "brand" ? data.contactNumber : undefined,
       options: {
-        emailRedirectTo:
-          role_id === ROLE_CUSTOMER
-            ? `${getURL()}auth/email-verified`
-            : `${getURL()}brand-dashboard`,
+        // The confirm route signs them in on the server, then sends brands
+        // to their dashboard and customers to the "email verified" page.
+        emailRedirectTo: getEmailConfirmRedirect(),
         data:
           data.role === "customer"
             ? {
@@ -121,17 +121,28 @@ export function SignupForm({ ...props }: React.ComponentProps<"div">) {
                 brand_description: data.brandDescription,
                 brand_url: data.brandURL,
                 brand_location: data.brandLocation,
+                // Passing `phone` to signUp alongside an email is silently
+                // ignored, so the number has to travel in metadata.
+                // handle_new_user() still reads NEW.phone, so it needs a
+                // follow-up migration before this reaches brands.contact.
+                brand_contact: data.contactNumber,
               },
       },
     });
 
     if (error) {
-      setError(error.message);
+      setError(getAuthErrorMessage(error));
       setLoading(false);
       return;
     }
 
-    router.replace("/auth/verify-email");
+    // There's no session until the email is confirmed, so the role has to
+    // be passed along for the page to show the brand version.
+    router.replace(
+      data.role === "brand"
+        ? "/auth/verify-email?account=brand"
+        : "/auth/verify-email",
+    );
   };
 
   const handleOAuthLogin = async (provider: Provider) => {
@@ -143,7 +154,7 @@ export function SignupForm({ ...props }: React.ComponentProps<"div">) {
       options: { redirectTo: getURL() },
     });
     if (error) {
-      setError(error.message);
+      setError(getAuthErrorMessage(error));
     }
     setLoading(false);
   };
@@ -386,7 +397,7 @@ export function SignupForm({ ...props }: React.ComponentProps<"div">) {
 
                   {error && (
                     <div className="text-center text-red-600">
-                      <p>{`${error}, please try again`}</p>
+                      <p>{error}</p>
                     </div>
                   )}
 

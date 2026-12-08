@@ -1,4 +1,42 @@
 import { SupabaseClient } from "@supabase/supabase-js";
+import { getStoragePathFromPublicUrl, getURL } from "@/lib/utils";
+
+/**
+ * Where signup confirmation links send people. app/auth/confirm/route.ts
+ * creates the session on the server and then sends brands to their
+ * dashboard and customers to the "email verified" page.
+ */
+export function getEmailConfirmRedirect() {
+  return `${getURL()}auth/confirm`;
+}
+
+/** Sends a fresh signup confirmation email (e.g. after a link expired). */
+export async function resendSignupConfirmation(
+  client: SupabaseClient,
+  email: string,
+) {
+  return client.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: getEmailConfirmRedirect() },
+  });
+}
+
+/**
+ * Best-effort delete of a profile picture file, given its public URL.
+ * URLs outside the avatars bucket (a Google profile photo, a placeholder)
+ * are ignored. Failures are only logged: a stray file in storage is better
+ * than blocking the user on cleanup.
+ */
+export async function removeAvatar(client: SupabaseClient, publicUrl: string) {
+  const path = getStoragePathFromPublicUrl(publicUrl, "avatars");
+  if (!path) return;
+
+  const { error } = await client.storage.from("avatars").remove([path]);
+  if (error) {
+    console.error("Failed to delete old profile picture:", error);
+  }
+}
 
 export async function toggleBookmark(
   client: SupabaseClient,
@@ -92,11 +130,16 @@ export const deleteChat = async (client: SupabaseClient, chatId: string) => {
   return client.from("chats").delete().eq("id", chatId);
 };
 
+// Storage bucket for camera photos. Note the hyphen: the database table that
+// tracks them is `camera_pictures`, with an underscore, and mixing the two up
+// left orphaned files in storage.
+export const CAMERA_PICTURES_BUCKET = "camera-pictures";
+
 export const deleteImage = async (
   client: SupabaseClient,
   imagePath: string
 ) => {
-  return client.storage.from("camera-pictures").remove([imagePath]);
+  return client.storage.from(CAMERA_PICTURES_BUCKET).remove([imagePath]);
 };
 
 export async function submitReview(

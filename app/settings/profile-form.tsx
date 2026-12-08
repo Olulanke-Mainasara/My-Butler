@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateCustomerProfile } from "@/lib/mutations";
+import { removeAvatar, updateCustomerProfile } from "@/lib/mutations";
 import { toast } from "sonner";
 import { Button } from "@/components/Shad-UI/button";
 import {
@@ -26,23 +26,44 @@ import { compareTwoObjects } from "@/lib/utils";
 import { Icons } from "@/components/Custom-UI/icons";
 import { profileFormSchema } from "@/lib/schemas";
 import { ProfilePictureUpload } from "@/components/Custom-UI/Cards/ProfilePictureUpload";
+import { LoginEmailField } from "@/components/Custom-UI/LoginEmailField";
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export function ProfileForm() {
-  const [profilePicture, setProfilePicture] = React.useState<string>("");
+  // Only holds a picture uploaded during this visit. Saving falls back to the
+  // stored URL, so editing other fields never blanks out the avatar.
+  const [uploadedPicture, setUploadedPicture] = React.useState<string | null>(
+    null
+  );
   const router = useTransitionRouter();
   const customerProfile = useCustomerProfile();
+  const profilePicture =
+    uploadedPicture ?? customerProfile?.profile_picture ?? "";
   const queryClient = useQueryClient();
 
   const { mutate: updateProfile, isPending: loading } = useMutation({
-    mutationFn: (details: {
+    mutationFn: async ({
+      replacedPicture,
+      ...details
+    }: {
       supabase_user_id: string;
       display_name: string;
       profile_picture: string;
       email: string;
       location: string;
-    }) => updateCustomerProfile(supabase, details),
+      /** Saved picture URL this save replaces; its file is deleted after. */
+      replacedPicture: string | null;
+    }) => {
+      await updateCustomerProfile(supabase, details);
+
+      // Only now that the new picture is saved is the old file safe to
+      // delete; deleting it on upload broke the avatar if the save failed
+      // or the user left without saving.
+      if (replacedPicture) {
+        void removeAvatar(supabase, replacedPicture);
+      }
+    },
 
     onSuccess: () => {
       toast.success("Profile updated successfully");
@@ -76,7 +97,7 @@ export function ProfileForm() {
   });
 
   const handleProfilePictureUpload = (picture: string) => {
-    setProfilePicture(picture);
+    setUploadedPicture(picture);
   };
 
   async function onSubmit(data: ProfileFormValues) {
@@ -110,6 +131,10 @@ export function ProfileForm() {
       profile_picture: profilePicture,
       email: data.email === "N/A" ? "" : data.email ?? "",
       location: data.location === "N/A" ? "" : data.location ?? "",
+      replacedPicture:
+        uploadedPicture && customerProfile.profile_picture !== uploadedPicture
+          ? customerProfile.profile_picture
+          : null,
     });
   }
 
@@ -146,12 +171,13 @@ export function ProfileForm() {
             </FormItem>
           )}
         />
+        <LoginEmailField />
         <FormField
           control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Contact email</FormLabel>
               <FormControl>
                 <Input
                   placeholder={customerProfile?.email}
@@ -159,7 +185,10 @@ export function ProfileForm() {
                   disabled={loading}
                 />
               </FormControl>
-              <FormDescription>This is your contact email.</FormDescription>
+              <FormDescription>
+                Where we can reach you about your orders. Changing it
+                doesn&apos;t change your login email.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

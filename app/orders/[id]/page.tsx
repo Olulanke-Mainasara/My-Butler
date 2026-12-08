@@ -42,21 +42,23 @@ export default function OrderPage() {
     enabled: !!orderId,
   });
 
-  if (!order) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
-      </div>
-    );
-  }
-
-  if (isError) {
+  // isError has to be checked before !order: a failed query leaves order
+  // undefined, so checking !order first made this branch unreachable.
+  if (!orderId || isError) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4">
         <p className="text-2xl">Order not found</p>
         <Link href="/shop">
           <Button>Back to Shop</Button>
         </Link>
+      </div>
+    );
+  }
+
+  if (!order) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
       </div>
     );
   }

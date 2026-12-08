@@ -52,7 +52,8 @@ export function ResetPasswordForm({
     const { error } = await supabase.auth.resetPasswordForEmail(
       values.email,
       {
-        redirectTo: `${getURL()}/auth/forgot-password`,
+        // getURL() already ends with "/".
+        redirectTo: `${getURL()}auth/forgot-password`,
       }
     );
 

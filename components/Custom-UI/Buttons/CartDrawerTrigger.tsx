@@ -21,7 +21,7 @@ import { useCart } from "@/components/Providers/AllProviders";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { CartPlaceholder } from "../Placeholders/CartPlaceholder";
 import CartItemCard from "../Cards/CartItemCard";
-import { LoginPlaceholder } from "../Placeholders/LoginPlaceholder";
+import { ProfileStatusFallback } from "../Placeholders/ProfileStatusFallback";
 import { usePathname } from "next/navigation";
 import { getProductsByIds } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
@@ -58,7 +58,7 @@ export default function CartDrawerTrigger() {
               </DrawerDescription>
             </DrawerHeader>
             {!customerProfile ? (
-              <LoginPlaceholder
+              <ProfileStatusFallback
                 info="the items in your cart"
                 close={setOpenMobile}
               />
@@ -104,7 +104,7 @@ export default function CartDrawerTrigger() {
               </DialogDescription>
             </DialogHeader>
             {!customerProfile ? (
-              <LoginPlaceholder info="the items in your cart" close={setOpen} />
+              <ProfileStatusFallback info="the items in your cart" close={setOpen} />
             ) : (
               <section className="mt-3 h-full max-h-110 overflow-scroll">
                 {!cart || cart.length === 0 ? (

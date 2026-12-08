@@ -4,6 +4,7 @@ import CarouselWithSlideTracker from "@/components/Custom-UI/Carousel/CarouselWi
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import { getProducts } from "@/lib/fetches";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
+import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
@@ -11,7 +12,8 @@ import { ArrowRight, Star, Truck } from "lucide-react";
 import { buildItemSlugId } from "@/lib/utils";
 
 const Shop = () => {
-  const { data: products } = useQuery(getProducts());
+  const { data: products, isLoading, isError } = useQuery(getProducts());
+  const hasProducts = (products?.length ?? 0) > 0;
 
   // Lead with one featured product, then keep it out of the carousel and
   // the grid directly beneath it so it isn't shown twice in a row.
@@ -108,17 +110,19 @@ const Shop = () => {
               </span>
             </div>
           </Link>
-        ) : (
+        ) : isLoading ? (
           <div className="w-full h-96 md:h-128 xl:h-144 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+        ) : (
+          <ListPlaceholder label="products" isError={isError} />
         )}
       </div>
 
-      <CarouselWithSlideTracker items={rest.slice(0, 10)}>
+      <CarouselWithSlideTracker items={rest.slice(0, 10)} isLoading={isLoading}>
         <ProductCard />
       </CarouselWithSlideTracker>
 
       <section className="px-4 md:px-5 pt-5">
-        {products === undefined ? (
+        {isLoading ? (
           <LoadingSkeleton />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
@@ -185,14 +189,16 @@ const Shop = () => {
       </section>
 
       <section className="px-4 md:px-5">
-        {products?.length === 0 ? (
+        {isLoading ? (
           <LoadingSkeleton />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-            {products?.slice(0, 32).map((product, index) => (
-              <ProductCard item={product} key={index} />
-            ))}
-          </div>
+          hasProducts && (
+            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
+              {products?.slice(0, 32).map((product, index) => (
+                <ProductCard item={product} key={index} />
+              ))}
+            </div>
+          )
         )}
       </section>
 
@@ -207,14 +213,16 @@ const Shop = () => {
       </section>
 
       <section className="px-4 md:px-5">
-        {products?.length === 0 ? (
+        {isLoading ? (
           <LoadingSkeleton />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-            {products?.map((product, index) => (
-              <ProductCard item={product} key={index} />
-            ))}
-          </div>
+          hasProducts && (
+            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
+              {products?.map((product, index) => (
+                <ProductCard item={product} key={index} />
+              ))}
+            </div>
+          )
         )}
       </section>
     </section>

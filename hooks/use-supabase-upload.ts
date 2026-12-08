@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase/client";
+import { buildStorageObjectName } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   type FileError,
@@ -9,7 +10,18 @@ import {
 interface FileWithPreview extends File {
   preview?: string;
   errors: readonly FileError[];
+  /**
+   * Generated name the file is stored under (see buildStorageObjectName).
+   * Also its identity in this hook and the dropzone UI, since two different
+   * files can share an original name like "image.jpg".
+   */
+  objectName: string;
 }
+
+// Same file picked twice, as opposed to two different files that just
+// happen to share a name.
+const isSameFile = (a: File, b: File) =>
+  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
 
 type UseSupabaseUploadOptions = {
   /**
@@ -83,16 +95,19 @@ const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
   const onDrop = useCallback(
     (acceptedFiles: File[], fileRejections: FileRejection[]) => {
       const validFiles = acceptedFiles
-        .filter((file) => !files.find((x) => x.name === file.name))
+        .filter((file) => !files.some((x) => isSameFile(x, file)))
         .map((file) => {
           (file as FileWithPreview).preview = URL.createObjectURL(file);
           (file as FileWithPreview).errors = [];
+          (file as FileWithPreview).objectName = buildStorageObjectName(file);
           return file as FileWithPreview;
         });
 
       const invalidFiles = fileRejections.map(({ file, errors }) => {
         (file as unknown as FileWithPreview).preview = URL.createObjectURL(file);
         (file as unknown as FileWithPreview).errors = errors;
+        (file as unknown as FileWithPreview).objectName =
+          buildStorageObjectName(file);
         return file as unknown as FileWithPreview;
       });
 
@@ -118,29 +133,28 @@ const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
   const onUpload = useCallback(async () => {
     setLoading(true);
 
-    // [Joshen] This is to support handling partial successes
-    // If any files didn't upload for any reason, hitting "Upload" again will only upload the files that had errors
-    const filesWithErrors = errors.map((x) => x.name);
-    const filesToUpload =
-      filesWithErrors.length > 0
-        ? [
-            ...files.filter((f) => filesWithErrors.includes(f.name)),
-            ...files.filter((f) => !successes.includes(f.name)),
-          ]
-        : files;
+    // Supports partial successes: hitting "Upload" again only uploads the
+    // files that haven't succeeded yet (failed ones included), each once.
+    const filesToUpload = files.filter(
+      (f) => !successes.includes(f.objectName)
+    );
 
     const responses = await Promise.all(
       filesToUpload.map(async (file) => {
         const { error } = await supabase.storage
           .from(bucketName)
-          .upload(!!path ? `${path}/${file.name}` : file.name, file, {
-            cacheControl: cacheControl.toString(),
-            upsert,
-          });
+          .upload(
+            !!path ? `${path}/${file.objectName}` : file.objectName,
+            file,
+            {
+              cacheControl: cacheControl.toString(),
+              upsert,
+            }
+          );
         if (error) {
-          return { name: file.name, message: error.message };
+          return { name: file.objectName, message: error.message };
         } else {
-          return { name: file.name, message: undefined };
+          return { name: file.objectName, message: undefined };
         }
       })
     );
@@ -156,7 +170,7 @@ const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
     setSuccesses(newSuccesses);
 
     setLoading(false);
-  }, [files, path, bucketName, errors, successes]);
+  }, [files, path, bucketName, successes, cacheControl, upsert]);
 
   useEffect(() => {
     if (files.length === 0) {
@@ -167,8 +181,8 @@ const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
     if (files.length <= maxFiles) {
       let changed = false;
       const newFiles = files.map((file) => {
-        if (file.errors.some((e) => e.code === "too-many-files'")) {
-          file.errors = file.errors.filter((e) => e.code !== "too-many-files'");
+        if (file.errors.some((e) => e.code === "too-many-files")) {
+          file.errors = file.errors.filter((e) => e.code !== "too-many-files");
           changed = true;
         }
         return file;

@@ -6,21 +6,19 @@ import { Calendar, User, Clock, Tag, Share2 } from "lucide-react";
 import { Badge } from "@/components/Shad-UI/badge";
 import { Button } from "@/components/Shad-UI/button";
 import { Separator } from "@/components/Shad-UI/separator";
-import { toast } from "sonner";
 import { getArticle } from "@/lib/fetches";
 import { getItemId } from "@/lib/utils";
-import { useTransitionRouter } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 import { Markdown } from "@/app/butler/[chat]/markdown";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 
 export default function ArticlePage() {
   const pathname = usePathname();
   const [readingProgress, setReadingProgress] = useState(0);
   const articleId = getItemId(pathname.split("/").pop() || "");
-  const router = useTransitionRouter();
 
   const { data: article, isError } = useQuery(getArticle(articleId || ""), {
     enabled: !!articleId,
@@ -39,10 +37,16 @@ export default function ArticlePage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  if (!articleId) {
-    toast.error("Article ID is missing.");
-    router.push("/news");
-    return;
+  // isError has to be checked before !article: a failed query leaves it
+  // undefined, so checking !article first would show "Loading" forever.
+  if (!articleId || isError) {
+    return (
+      <ItemUnavailable
+        title="This article isn't available"
+        backHref="/news"
+        backLabel="Back to news"
+      />
+    );
   }
 
   if (!article) {
@@ -51,12 +55,6 @@ export default function ArticlePage() {
         <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
       </div>
     );
-  }
-
-  if (isError) {
-    toast.error("Failed to load article");
-    router.push("/news");
-    return;
   }
 
   return (

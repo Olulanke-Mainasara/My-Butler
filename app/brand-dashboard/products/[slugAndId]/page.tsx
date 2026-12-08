@@ -13,6 +13,7 @@ import {
 } from "@/lib/utils";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { supabase } from "@/lib/supabase/client";
 import { ProductForm } from "../product-form";
 import {
@@ -41,10 +42,16 @@ export default function EditProductPage() {
     { enabled: !!productId }
   );
 
-  if (!productId) {
-    toast.error("Product ID is missing.");
-    router.push("/brand-dashboard/products");
-    return;
+  // isError has to be checked before !product: a failed query leaves product
+  // undefined, so checking !product first would show "Loading" forever.
+  if (!productId || isError) {
+    return (
+      <ItemUnavailable
+        title="This product isn't available"
+        backHref="/brand-dashboard/products"
+        backLabel="Back to products"
+      />
+    );
   }
 
   if (!product) {
@@ -55,20 +62,18 @@ export default function EditProductPage() {
     );
   }
 
-  if (isError) {
-    toast.error("Failed to load product");
-    router.push("/brand-dashboard/products");
-    return;
-  }
-
   // Client-side guard against editing another brand's product. This is a
-  // convenience, not a security boundary - the real guarantee has to come
-  // from an RLS policy on `products` restricting UPDATE/DELETE to rows
-  // where brand_id = auth.uid(), which needs verifying separately.
+  // convenience, not a security boundary - RLS on `products` restricts
+  // UPDATE/DELETE to rows where brand_id = auth.uid().
   if (brandProfile && product.brand_id !== brandProfile.id) {
-    toast.error("You don't have access to this product.");
-    router.push("/brand-dashboard/products");
-    return;
+    return (
+      <ItemUnavailable
+        title="You can't edit this product"
+        description="It belongs to another brand."
+        backHref="/brand-dashboard/products"
+        backLabel="Back to products"
+      />
+    );
   }
 
   const handleDelete = async () => {

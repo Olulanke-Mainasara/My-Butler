@@ -4,6 +4,7 @@ import EventCard from "@/components/Custom-UI/Cards/EventCard";
 import { getEvents } from "@/lib/fetches";
 import Image from "next/image";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
+import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import {
   Carousel,
@@ -22,7 +23,8 @@ import {
 } from "@/lib/utils";
 
 const Events = () => {
-  const { data: events } = useQuery(getEvents());
+  const { data: events, isLoading, isError } = useQuery(getEvents());
+  const hasEvents = (events?.length ?? 0) > 0;
 
   const [featured, ...rest] = events ?? [];
 
@@ -76,28 +78,38 @@ const Events = () => {
               </span>
             </div>
           </Link>
-        ) : (
+        ) : isLoading ? (
           <div className="w-full h-96 md:h-128 xl:h-144 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+        ) : (
+          <ListPlaceholder label="events" isError={isError} />
         )}
       </section>
 
-      <Carousel opts={{ align: "start" }} className="h-125 md:h-150">
-        <CarouselContent className="h-full ml-0">
-          {rest.slice(0, 8).map((event) => (
-            <CarouselItem
-              key={event.id}
-              className="h-full basis-[85%] md:basis-[40%] last:pr-4 md:first:pl-5 md:last:pr-5"
-            >
-              <EventSliderCard item={event} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious className="hidden md:flex left-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
-        <CarouselNext className="hidden md:flex right-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
-      </Carousel>
+      <section className="space-y-4 px-4 md:px-5 pt-5">
+        {isLoading ? (
+          <LoadingSkeleton />
+        ) : (
+          rest.length > 0 && (
+            <Carousel opts={{ align: "start" }} className="h-125 md:h-150">
+              <CarouselContent className="h-full ml-0">
+                {rest.slice(0, 8).map((event) => (
+                  <CarouselItem
+                    key={event.id}
+                    className="h-full basis-[85%] md:basis-[40%] last:pr-4 md:first:pl-5 md:last:pr-5"
+                  >
+                    <EventSliderCard item={event} />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="hidden md:flex left-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
+              <CarouselNext className="hidden md:flex right-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
+            </Carousel>
+          )
+        )}
+      </section>
 
       <section className="space-y-4 px-4 md:px-5 pt-5">
-        {events === undefined ? (
+        {isLoading ? (
           <LoadingSkeleton />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
@@ -164,14 +176,16 @@ const Events = () => {
       </section>
 
       <section className="space-y-4 px-4 md:px-5">
-        {events?.length === 0 ? (
+        {isLoading ? (
           <LoadingSkeleton />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-            {events?.map((event) => (
-              <EventCard key={event.id} item={event} />
-            ))}
-          </div>
+          hasEvents && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
+              {events?.map((event) => (
+                <EventCard key={event.id} item={event} />
+              ))}
+            </div>
+          )
         )}
       </section>
 
@@ -188,14 +202,16 @@ const Events = () => {
       </section>
 
       <section className="space-y-4 px-4 md:px-5">
-        {events?.length === 0 ? (
+        {isLoading ? (
           <LoadingSkeleton />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-            {events?.map((event) => (
-              <EventCard key={event.id} item={event} />
-            ))}
-          </div>
+          hasEvents && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
+              {events?.map((event) => (
+                <EventCard key={event.id} item={event} />
+              ))}
+            </div>
+          )
         )}
       </section>
     </main>

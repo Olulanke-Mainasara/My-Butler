@@ -1,20 +1,70 @@
 "use client";
 
-import React from "react";
+import React, { use } from "react";
 import { Button } from "@/components/Shad-UI/button";
 import { Link } from "next-view-transitions";
-import { MailCheck, MailPlus, ClipboardCheck } from "lucide-react";
+import { MailCheck, MailPlus, MailX, ClipboardCheck } from "lucide-react";
 import { useAuth } from "@/components/Providers/AllProviders";
-import { ROLE_BRAND } from "@/lib/roles";
+import { ROLE_BRAND, getUserRole } from "@/lib/roles";
+import { ResendConfirmationForm } from "@/components/Custom-UI/ResendConfirmationForm";
 
-const VerifyEmail = () => {
+const cardClassName =
+  "space-y-4 border border-darkBackground dark:border-lightBackground p-4 rounded-lg dark:text-white text-center";
+
+function ResendSection() {
+  return (
+    <div className="flex flex-col items-center gap-2 pt-2">
+      <p className="text-sm opacity-70">
+        Didn&apos;t get it? Check your spam folder, or send a new link.
+      </p>
+      <ResendConfirmationForm />
+    </div>
+  );
+}
+
+const VerifyEmail = ({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) => {
+  const { account, error } = use(searchParams);
   const userSession = useAuth();
-  const isBrandSignup = userSession?.user_metadata?.role_id === ROLE_BRAND;
+  // Right after signup there's no session (it only exists once the email is
+  // confirmed), so the signup form says which account type this was.
+  const isBrandSignup =
+    account === "brand" || getUserRole(userSession) === ROLE_BRAND;
+  // Set by /auth/confirm when a confirmation link was expired or used.
+  const linkFailed = typeof error === "string";
 
   return (
-    <div className="h-screen flex items-center justify-center px-4">
-      {userSession?.confirmed_at ? (
-        <div className="space-y-4 border border-darkBackground dark:border-lightBackground p-4 rounded-lg dark:text-white text-center">
+    <div className="min-h-screen flex items-center justify-center px-4 py-20">
+      {linkFailed ? (
+        <div className={cardClassName}>
+          <div className="flex flex-col items-center gap-3">
+            <MailX size={70} className="text-brandLight dark:text-brandDark" />
+            <h1 className="text-4xl">This link has expired</h1>
+          </div>
+
+          <div className="flex flex-col items-center">
+            <p className="max-w-md">
+              Confirmation links only work once and expire after a while.
+              Enter your email and we&apos;ll send you a fresh one.
+            </p>
+          </div>
+
+          <div className="flex justify-center">
+            <ResendConfirmationForm />
+          </div>
+
+          <p className="text-sm opacity-70">
+            Already confirmed?{" "}
+            <Link href="/auth/login" className="underline underline-offset-4">
+              Log in
+            </Link>
+          </p>
+        </div>
+      ) : userSession?.confirmed_at ? (
+        <div className={cardClassName}>
           <div className="flex flex-col items-center gap-3">
             <MailCheck
               size={70}
@@ -42,7 +92,7 @@ const VerifyEmail = () => {
           </Button>
         </div>
       ) : isBrandSignup ? (
-        <div className="space-y-4 border border-darkBackground dark:border-lightBackground p-4 rounded-lg dark:text-white text-center">
+        <div className={cardClassName}>
           <div className="flex flex-col items-center gap-3">
             <ClipboardCheck
               size={70}
@@ -64,12 +114,14 @@ const VerifyEmail = () => {
             </p>
           </div>
 
+          <ResendSection />
+
           <Button size={"lg"} asChild>
             <Link href={"/"}>Home</Link>
           </Button>
         </div>
       ) : (
-        <div className="space-y-4 border border-darkBackground dark:border-lightBackground p-4 rounded-lg dark:text-white text-center">
+        <div className={cardClassName}>
           <div className="flex flex-col items-center gap-3">
             <MailPlus
               size={70}
@@ -84,6 +136,8 @@ const VerifyEmail = () => {
               Please check your email and click the verification link.
             </p>
           </div>
+
+          <ResendSection />
 
           <Button size={"lg"} asChild>
             <Link href={"/"}>Home</Link>

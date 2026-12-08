@@ -32,7 +32,7 @@ import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { Checkbox } from "@/components/Shad-UI/checkbox";
 import { supabase } from "@/lib/supabase/client";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
-import { generateSlug, invalidateTable } from "@/lib/utils";
+import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
 import { FeaturesInput } from "./features-input";
 import { SpecificationsInput } from "./specifications-input";
 import { Icons } from "@/components/Custom-UI/icons";
@@ -115,9 +115,13 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
           })
         : (initialData?.product_images ?? []);
 
+      // New products get their id here rather than from the DB default so
+      // the slug can include it (slugs are unique across all brands).
+      const productId = initialData?.id ?? newId();
+
       const payload = {
         name: data.name,
-        slug: generateSlug(data.name),
+        slug: generateItemSlug(data.name, productId),
         description: data.description,
         product_images: productImageUrls,
         price: data.price,
@@ -136,7 +140,10 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
             .from("products")
             .update(payload)
             .eq("id", initialData.id)
-        : await supabase.from("products").insert([payload]).select();
+        : await supabase
+            .from("products")
+            .insert([{ id: productId, ...payload }])
+            .select();
 
       if (error) {
         toast.error(

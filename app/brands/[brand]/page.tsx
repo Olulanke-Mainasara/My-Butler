@@ -5,6 +5,7 @@ import CollectionCard from "@/components/Custom-UI/Cards/CollectionCard";
 import EventCard from "@/components/Custom-UI/Cards/EventCard";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import BrandLoadingSkeleton from "@/components/Custom-UI/Skeletons/BrandLoadingSkeleton";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { getBrand } from "@/lib/fetches";
 import { normalizeAndFormatPhoneNumber } from "@/lib/utils";
 import {
@@ -17,11 +18,9 @@ import {
   Newspaper,
   CalendarDays,
 } from "lucide-react";
-import { useTransitionRouter } from "next-view-transitions";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { toast } from "sonner";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { supabase } from "@/lib/supabase/client";
 import { Product } from "@/types/system-types/Product";
@@ -75,12 +74,12 @@ const SectionGrid = <T,>({
 const Brand = () => {
   const pathname = usePathname();
   const brandId = pathname.split("/").pop() || "";
-  const router = useTransitionRouter();
   const [activeSection, setActiveSection] = useState<SectionKey>("products");
 
-  const { data: brand } = useQuery(getBrand(brandId || ""), {
-    enabled: !!brandId,
-  });
+  const { data: brand, isError: brandError } = useQuery(
+    getBrand(brandId || ""),
+    { enabled: !!brandId },
+  );
 
   const { data: products } = useQuery(
     supabase
@@ -114,10 +113,16 @@ const Brand = () => {
     { enabled: !!brandId },
   );
 
-  if (!brandId) {
-    toast.error("Brand ID is missing in the URL.");
-    router.push("/brands");
-    return;
+  // A brand that's pending, rejected, or doesn't exist comes back as an
+  // error (RLS hides it), which previously left the skeleton up forever.
+  if (!brandId || brandError) {
+    return (
+      <ItemUnavailable
+        title="This brand isn't available"
+        backHref="/brands"
+        backLabel="Back to brands"
+      />
+    );
   }
 
   const sections: {

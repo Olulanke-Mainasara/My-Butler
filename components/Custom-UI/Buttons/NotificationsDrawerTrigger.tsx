@@ -22,7 +22,7 @@ import { useNotifications } from "@/components/Providers/AllProviders";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { NotificationsPlaceholder } from "../Placeholders/NotificationsPlaceholder";
 import { usePathname } from "next/navigation";
-import { LoginPlaceholder } from "../Placeholders/LoginPlaceholder";
+import { ProfileStatusFallback } from "../Placeholders/ProfileStatusFallback";
 export default function NotificationsDrawerTrigger() {
   const [open, setOpen] = React.useState(false);
   const [openMobile, setOpenMobile] = React.useState(false);
@@ -52,7 +52,7 @@ export default function NotificationsDrawerTrigger() {
               </DrawerDescription>
             </DrawerHeader>
             {!customerProfile ? (
-              <LoginPlaceholder
+              <ProfileStatusFallback
                 info="your recent notifications"
                 close={setOpenMobile}
               />
@@ -90,7 +90,7 @@ export default function NotificationsDrawerTrigger() {
               </DialogDescription>
             </DialogHeader>
             {!customerProfile ? (
-              <LoginPlaceholder
+              <ProfileStatusFallback
                 info="your recent notifications"
                 close={setOpen}
               />

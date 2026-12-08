@@ -16,10 +16,9 @@ import { Badge } from "@/components/Shad-UI/badge";
 import { Card, CardContent } from "@/components/Shad-UI/card";
 import { usePathname } from "next/navigation";
 import { getItemId } from "@/lib/utils";
-import { useTransitionRouter } from "next-view-transitions";
-import { toast } from "sonner";
 import { getEvent } from "@/lib/fetches";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 
@@ -30,16 +29,21 @@ export default function EventPage() {
   const [isRegistered, setIsRegistered] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const eventId = getItemId(pathname.split("/").pop() || "");
-  const router = useTransitionRouter();
 
   const { data: event, isError } = useQuery(getEvent(eventId || ""), {
     enabled: !!eventId,
   });
 
-  if (!eventId) {
-    toast.error("Event ID is missing.");
-    router.push("/events");
-    return;
+  // isError has to be checked before !event: a failed query leaves event
+  // undefined, so checking !event first would show "Loading" forever.
+  if (!eventId || isError) {
+    return (
+      <ItemUnavailable
+        title="This event isn't available"
+        backHref="/events"
+        backLabel="Back to events"
+      />
+    );
   }
 
   if (!event) {
@@ -48,12 +52,6 @@ export default function EventPage() {
         <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
       </div>
     );
-  }
-
-  if (isError) {
-    toast.error("Failed to load event");
-    router.push("/events");
-    return;
   }
 
   const handleRegister = async () => {

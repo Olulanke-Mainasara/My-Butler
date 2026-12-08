@@ -35,8 +35,8 @@ const CalendarPage = () => {
   );
 
   return (
-    <div className="mt-19 pb-4 xl:pb-5 flex flex-col lg:flex-row gap-4 lg:gap-5 grow px-4 xl:px-5 h-full">
-      <div className="w-full lg:basis-8/12 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-2 md:p-4 flex items-center justify-center">
+    <div className="mt-19 pb-4 xl:pb-5 flex flex-col lg:flex-row gap-4 lg:gap-5 px-4 xl:px-5 lg:h-125 xl:h-[calc(100vh-4.75rem)]">
+      <div className="w-full lg:basis-8/12 lg:h-full rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-2 md:p-4 lg:overflow-y-auto">
         <Calendar
           mode="single"
           selected={date}
@@ -46,12 +46,12 @@ const CalendarPage = () => {
             hasEvent:
               "relative after:content-[''] after:absolute after:bottom-1.5 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:rounded-full after:bg-brandLight dark:after:bg-brandDark",
           }}
-          className="w-full h-full px-0 py-0 overflow-hidden"
+          className="w-full px-0 py-0"
         />
       </div>
 
-      <div className="w-full lg:basis-4/12 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4 md:p-5 flex flex-col gap-4">
-        <div>
+      <div className="w-full lg:basis-4/12 lg:h-full min-h-0 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4 md:p-5 flex flex-col gap-4">
+        <div className="shrink-0">
           <p className="text-xl md:text-2xl font-semibold">
             {date
               ? convertRawDateToReadableDate(date.toISOString())
@@ -64,7 +64,7 @@ const CalendarPage = () => {
         </div>
 
         {selectedDateEvents.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
+          <ul className="flex-1 min-h-0 overflow-y-auto flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
             {selectedDateEvents.map((event) => (
               <Link
                 key={event.id}
@@ -94,7 +94,7 @@ const CalendarPage = () => {
             ))}
           </ul>
         ) : (
-          <div className="min-h-40 flex-1 flex flex-col items-center justify-center gap-2 opacity-60">
+          <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2 opacity-60">
             <CalendarX size={28} />
             <p className="text-sm">No events on this day</p>
           </div>

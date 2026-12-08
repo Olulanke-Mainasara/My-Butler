@@ -91,9 +91,11 @@ const DropzoneContent = ({ className }: { className?: string }) => {
 
   const exceedMaxFiles = files.length > maxFiles;
 
+  // Files are identified by their generated objectName, not file.name: two
+  // different photos can both be called "image.jpg".
   const handleRemoveFile = useCallback(
-    (fileName: string) => {
-      setFiles(files.filter((file) => file.name !== fileName));
+    (objectName: string) => {
+      setFiles(files.filter((file) => file.objectName !== objectName));
     },
     [files, setFiles]
   );
@@ -120,13 +122,13 @@ const DropzoneContent = ({ className }: { className?: string }) => {
 
   return (
     <div className={cn("flex flex-col", className)}>
-      {files.map((file, idx) => {
-        const fileError = errors.find((e) => e.name === file.name);
-        const isSuccessfullyUploaded = !!successes.find((e) => e === file.name);
+      {files.map((file) => {
+        const fileError = errors.find((e) => e.name === file.objectName);
+        const isSuccessfullyUploaded = successes.includes(file.objectName);
 
         return (
           <div
-            key={`${file.name}-${idx}`}
+            key={file.objectName}
             className="flex items-center gap-x-2 border-b py-2 first:mt-4 last:mb-4"
           >
             {file.type.startsWith("image/") ? (
@@ -186,7 +188,7 @@ const DropzoneContent = ({ className }: { className?: string }) => {
                 size="icon"
                 variant="link"
                 className="shrink-0 justify-self-end text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-50"
-                onClick={() => handleRemoveFile(file.name)}
+                onClick={() => handleRemoveFile(file.objectName)}
               >
                 <X />
               </Button>

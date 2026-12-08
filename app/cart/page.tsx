@@ -1,22 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { CartPlaceholder } from "@/components/Custom-UI/Placeholders/CartPlaceholder";
 import { useCart } from "@/components/Providers/AllProviders";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import CartItemCard from "@/components/Custom-UI/Cards/CartItemCard";
-import { LoginPlaceholder } from "@/components/Custom-UI/Placeholders/LoginPlaceholder";
+import { ProfileStatusFallback } from "@/components/Custom-UI/Placeholders/ProfileStatusFallback";
 import { getProductsByIds } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Button } from "@/components/Shad-UI/button";
-import { Icons } from "@/components/Custom-UI/icons";
-import { toast } from "sonner";
 import { convertRawPriceToReadablePrice } from "@/lib/utils";
 
 const Cart = () => {
   const customerProfile = useCustomerProfile();
   const cart = useCart();
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const productIds = (cart ?? [])
     .filter((item) => item.item_type === "product" && item.item_id)
@@ -33,25 +29,6 @@ const Cart = () => {
     return product ? sum + product.price * item.quantity : sum;
   }, 0);
 
-  const handleCheckout = async () => {
-    setIsCheckingOut(true);
-    try {
-      const res = await fetch("/api/checkout", { method: "POST" });
-      const data = await res.json();
-
-      if (!res.ok || !data.url) {
-        toast.error(data.error || "Failed to start checkout.");
-        setIsCheckingOut(false);
-        return;
-      }
-
-      window.location.href = data.url;
-    } catch {
-      toast.error("Failed to start checkout.");
-      setIsCheckingOut(false);
-    }
-  };
-
   return (
     <div className="pt-16 flex flex-col h-full">
       <h1 className="px-3 text-4xl">Your cart</h1>
@@ -60,7 +37,7 @@ const Cart = () => {
 
       <section className="px-4 xl:px-3 h-full">
         {!customerProfile ? (
-          <LoginPlaceholder info="the items in your cart" />
+          <ProfileStatusFallback info="the items in your cart" />
         ) : (
           <section className="px-4 py-4 h-full overflow-y-scroll">
             {!cart || cart.length === 0 ? (
@@ -86,23 +63,16 @@ const Cart = () => {
                     <span>Subtotal</span>
                     <span>{convertRawPriceToReadablePrice(subtotal)}</span>
                   </div>
-                  <p className="text-sm opacity-70">
-                    Shipping and taxes calculated at checkout.
-                  </p>
-                  <Button
-                    className="w-full py-6 text-lg"
-                    disabled={isCheckingOut || subtotal === 0}
-                    onClick={handleCheckout}
-                  >
-                    {isCheckingOut ? (
-                      <>
-                        <Icons.spinner className="animate-spin" />
-                        Redirecting...
-                      </>
-                    ) : (
-                      "Checkout"
-                    )}
+                  {/* There's no checkout backend yet (no /api/checkout or
+                      Paystack integration), so the button used to fail with
+                      a generic error. Disabled until payments are built. */}
+                  <Button className="w-full py-6 text-lg" disabled>
+                    Checkout coming soon
                   </Button>
+                  <p className="text-sm opacity-70">
+                    Online payment isn&apos;t available yet. Your cart is saved,
+                    so everything will still be here when it is.
+                  </p>
                 </div>
               </div>
             )}

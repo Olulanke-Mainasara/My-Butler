@@ -32,7 +32,12 @@ import { Icons } from "@/components/Custom-UI/icons";
 import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { supabase } from "@/lib/supabase/client";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
-import { generateSlug, invalidateTable } from "@/lib/utils";
+import {
+  generateItemSlug,
+  generateSlug,
+  invalidateTable,
+  newId,
+} from "@/lib/utils";
 import { collectionFormSchema } from "@/lib/schemas";
 import { getCategories } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
@@ -83,9 +88,13 @@ export function CollectionForm({ initialData }: { initialData?: Collection }) {
             .getPublicUrl(uploadedImageName).data.publicUrl
         : (initialData?.display_image ?? "");
 
+      // New collections get their id here rather than from the DB default
+      // so the slug can include it, matching products, events, and articles.
+      const collectionId = initialData?.id ?? newId();
+
       const payload = {
         name: data.name,
-        slug: generateSlug(data.name),
+        slug: generateItemSlug(data.name, collectionId),
         description: data.description,
         category_id: data.category_id,
         display_image: displayImageUrl,
@@ -101,7 +110,13 @@ export function CollectionForm({ initialData }: { initialData?: Collection }) {
             .single()
         : await supabase
             .from("collections")
-            .insert([{ ...payload, created_at: new Date().toISOString() }])
+            .insert([
+              {
+                id: collectionId,
+                ...payload,
+                created_at: new Date().toISOString(),
+              },
+            ])
             .select()
             .single();
 

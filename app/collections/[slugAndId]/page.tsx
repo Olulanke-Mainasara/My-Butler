@@ -2,20 +2,18 @@
 
 import Image from "next/image";
 import { Badge } from "@/components/Shad-UI/badge";
-import { toast } from "sonner";
-import { useTransitionRouter } from "next-view-transitions";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { getCollection, getProducts } from "@/lib/fetches";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import { getItemId } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 
 export default function CollectionPage() {
   const pathname = usePathname();
   const collectionId = getItemId(pathname.split("/").pop() || "");
-  const router = useTransitionRouter();
 
   const { data: collection, isError: collectionError } = useQuery(
     getCollection(collectionId || ""),
@@ -31,10 +29,16 @@ export default function CollectionPage() {
     },
   );
 
-  if (!collectionId) {
-    toast.error("Collection ID is missing.");
-    router.push("/collections");
-    return;
+  // Errors have to be checked before the loading state: a failed query
+  // leaves its data undefined, so checking that first would spin forever.
+  if (!collectionId || collectionError || productsError) {
+    return (
+      <ItemUnavailable
+        title="This collection isn't available"
+        backHref="/collections"
+        backLabel="Back to collections"
+      />
+    );
   }
 
   if (!collection || !products) {
@@ -43,12 +47,6 @@ export default function CollectionPage() {
         <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
       </div>
     );
-  }
-
-  if (collectionError || productsError) {
-    toast.error("Failed to load collection");
-    router.push("/collections");
-    return;
   }
 
   return (

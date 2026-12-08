@@ -19,20 +19,40 @@ import { CartItem } from "@/types/system-types/CartItem";
 import { Notification } from "@/types/system-types/Notification";
 import { Bookmark } from "@/types/system-types/Bookmark";
 import { useQueryClient } from "@tanstack/react-query";
-import { ROLE_CUSTOMER, ROLE_BRAND } from "@/lib/roles";
-import { invalidateTable } from "@/lib/utils";
+import { ROLE_CUSTOMER, ROLE_BRAND, getUserRole } from "@/lib/roles";
+import { invalidateTable, newId } from "@/lib/utils";
 
-function useUserRealtime(user: User | null) {
+// Keeps the user's notifications live. Catalog data (products, events, ...)
+// is deliberately not live: it refetches when the tab regains focus instead
+// (see ReactQueryClientProvider).
+function useUserRealtime(userId: string | undefined) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
+    // Keyed on the user id, not the user object: auth-js hands over a new
+    // object on every tab focus and token refresh, which tore this channel
+    // down and rebuilt it each time.
+    //
+    // The name is unique per subscription because supabase.channel() returns
+    // any existing channel with the same name, and removeChannel() is async:
+    // re-subscribing under the old name right after a cleanup picked up the
+    // channel that was still leaving, so the new subscription never joined
+    // and notifications silently stopped updating.
     const channel = supabase
-      .channel(`realtime:user:${user.id}`)
+      .channel(`notifications:${userId}:${newId()}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "notifications" },
+        {
+          event: "*",
+          schema: "public",
+          table: "notifications",
+          // Only this user's rows, instead of refetching on everyone's
+          // changes. (Supabase can't filter DELETE events, so those still
+          // arrive unfiltered.)
+          filter: `user_id=eq.${userId}`,
+        },
         () => invalidateTable(queryClient, "notifications"),
       )
       .subscribe();
@@ -40,59 +60,28 @@ function useUserRealtime(user: User | null) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, queryClient]);
-}
-
-// Catalog data (what brands publish) has no per-user scope, so this
-// subscribes regardless of auth state: a customer browsing signed out
-// should still see a brand's new product without a hard refresh.
-const CATALOG_TABLES = ["products", "collections", "events", "news", "brands"];
-
-function useCatalogRealtime() {
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const channel = supabase.channel("realtime:catalog");
-
-    CATALOG_TABLES.forEach((table) => {
-      channel.on(
-        "postgres_changes",
-        { event: "*", schema: "public", table },
-        () => invalidateTable(queryClient, table),
-      );
-    });
-
-    channel.subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  }, [userId, queryClient]);
 }
 
 function useCustomerProfile(user: User | null) {
   const query = useQuery(getCustomerProfile(user?.id || ""), {
-    enabled: !!user && user.user_metadata.role_id === ROLE_CUSTOMER,
+    enabled: getUserRole(user) === ROLE_CUSTOMER,
   });
 
   return {
     ...query,
-    data: query.data
-      ? { ...query.data, role_id: user?.user_metadata.role_id || 0 }
-      : query.data,
+    data: query.data ? { ...query.data, role_id: ROLE_CUSTOMER } : query.data,
   };
 }
 
 function useBrandProfile(user: User | null) {
   const query = useQuery(getBrandProfile(user?.id || ""), {
-    enabled: !!user && user.user_metadata.role_id === ROLE_BRAND,
+    enabled: getUserRole(user) === ROLE_BRAND,
   });
 
   return {
     ...query,
-    data: query.data
-      ? { ...query.data, role_id: user?.user_metadata.role_id || 0 }
-      : query.data,
+    data: query.data ? { ...query.data, role_id: ROLE_BRAND } : query.data,
   };
 }
 
@@ -131,8 +120,22 @@ export function useIsAdmin(userId?: string) {
   return { isAdmin: !!data, ...rest };
 }
 
+/**
+ * Where the signed-in user's own profile (customer or brand, by role) is up
+ * to. Pages show a login prompt only for "signed-out", so a signed-in user
+ * no longer sees one flash by while the session and profile load.
+ */
+export type ProfileStatus =
+  | "loading" // session or profile not known yet
+  | "signed-out"
+  | "ready" // the profile for the user's role has loaded
+  | "unavailable"; // signed in, but the profile couldn't be loaded
+
 interface UseUserInfoReturn {
   userSession: User | null;
+  /** False until Supabase has reported the initial session, signed in or not. */
+  authReady: boolean;
+  profileStatus: ProfileStatus;
   customerProfile: CustomerProfile | null | undefined;
   brandProfile: BrandProfile | null | undefined;
   cart: CartItem[] | null | undefined;
@@ -142,13 +145,17 @@ interface UseUserInfoReturn {
 
 export function useUserInfo(): UseUserInfoReturn {
   const [userSession, setUserSession] = React.useState<User | null>(null);
+  // userSession is null both before the session is known and when signed
+  // out; this tells the two apart so gated UI doesn't flash a login prompt.
+  const [authReady, setAuthReady] = React.useState(false);
 
-  useUserRealtime(userSession);
-  useCatalogRealtime();
+  useUserRealtime(userSession?.id);
 
   // Use React Query hooks for all data
-  const { data: customerProfile } = useCustomerProfile(userSession);
-  const { data: brandProfile } = useBrandProfile(userSession);
+  const customerProfileQuery = useCustomerProfile(userSession);
+  const brandProfileQuery = useBrandProfile(userSession);
+  const customerProfile = customerProfileQuery.data;
+  const brandProfile = brandProfileQuery.data;
   const { data: cart } = useCartItems(userSession);
   const { data: notifications } = useNotifications(userSession);
   const { data: bookmarks } = useBookmarks(userSession);
@@ -157,13 +164,26 @@ export function useUserInfo(): UseUserInfoReturn {
     // Auth state change listener
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        setAuthReady(true);
+
         if (
           event === "INITIAL_SESSION" ||
           event === "SIGNED_IN" ||
           event === "USER_UPDATED" ||
           event === "TOKEN_REFRESHED"
         ) {
-          setUserSession(session?.user || null);
+          const nextUser = session?.user ?? null;
+          // auth-js re-emits SIGNED_IN with a freshly parsed copy of the same
+          // user every time the tab becomes visible (and on token refresh).
+          // Keep the existing object when nothing changed, so the whole app
+          // doesn't re-render and re-run its effects for nothing.
+          setUserSession((previousUser) =>
+            previousUser &&
+            nextUser &&
+            JSON.stringify(previousUser) === JSON.stringify(nextUser)
+              ? previousUser
+              : nextUser,
+          );
         } else if (event === "SIGNED_OUT") {
           setUserSession(null);
         }
@@ -175,8 +195,24 @@ export function useUserInfo(): UseUserInfoReturn {
     };
   }, []);
 
+  const profileQuery =
+    getUserRole(userSession) === ROLE_BRAND
+      ? brandProfileQuery
+      : customerProfileQuery;
+  const profileStatus: ProfileStatus = !authReady
+    ? "loading"
+    : !userSession
+      ? "signed-out"
+      : profileQuery.data
+        ? "ready"
+        : profileQuery.isError
+          ? "unavailable"
+          : "loading";
+
   return {
     userSession,
+    authReady,
+    profileStatus,
     customerProfile,
     brandProfile,
     cart,

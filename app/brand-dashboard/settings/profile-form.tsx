@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateBrandProfile } from "@/lib/mutations";
+import { removeAvatar, updateBrandProfile } from "@/lib/mutations";
 import { toast } from "sonner";
 import { Button } from "@/components/Shad-UI/button";
 import {
@@ -26,17 +26,26 @@ import { compareTwoObjects } from "@/lib/utils";
 import { Icons } from "@/components/Custom-UI/icons";
 import { brandProfileFormSchema } from "@/lib/schemas";
 import { ProfilePictureUpload } from "@/components/Custom-UI/Cards/ProfilePictureUpload";
+import { LoginEmailField } from "@/components/Custom-UI/LoginEmailField";
 
 type ProfileFormValues = z.infer<typeof brandProfileFormSchema>;
 
 export function ProfileForm() {
-  const [profilePicture, setProfilePicture] = React.useState<string>("");
+  // Only holds a picture uploaded during this visit. Saving falls back to the
+  // stored URL, so editing other fields never blanks out the logo.
+  const [uploadedPicture, setUploadedPicture] = React.useState<string | null>(
+    null
+  );
   const router = useTransitionRouter();
   const userProfile = useBrandProfile();
+  const profilePicture = uploadedPicture ?? userProfile?.profile_picture ?? "";
   const queryClient = useQueryClient();
 
   const { mutate: updateProfile, isPending: loading } = useMutation({
-    mutationFn: (details: {
+    mutationFn: async ({
+      replacedPicture,
+      ...details
+    }: {
       supabase_user_id: string;
       name: string;
       email: string;
@@ -45,7 +54,18 @@ export function ProfileForm() {
       contact: string;
       description: string;
       profile_picture: string;
-    }) => updateBrandProfile(supabase, details),
+      /** Saved logo URL this save replaces; its file is deleted after. */
+      replacedPicture: string | null;
+    }) => {
+      await updateBrandProfile(supabase, details);
+
+      // Only now that the new logo is saved is the old file safe to delete;
+      // deleting it on upload broke the logo if the save failed or the user
+      // left without saving.
+      if (replacedPicture) {
+        void removeAvatar(supabase, replacedPicture);
+      }
+    },
 
     onSuccess: () => {
       toast.success("Profile updated successfully");
@@ -82,7 +102,7 @@ export function ProfileForm() {
   });
 
   const handleProfilePictureUpload = (picture: string) => {
-    setProfilePicture(picture);
+    setUploadedPicture(picture);
   };
 
   async function onSubmit(data: ProfileFormValues) {
@@ -116,6 +136,10 @@ export function ProfileForm() {
       url: data.url === "N/A" ? "" : data.url ?? "",
       profile_picture: profilePicture,
       contact: data.contact === "N/A" ? "" : data.contact ?? "",
+      replacedPicture:
+        uploadedPicture && userProfile.profile_picture !== uploadedPicture
+          ? userProfile.profile_picture
+          : null,
     });
   }
 
@@ -183,12 +207,13 @@ export function ProfileForm() {
           )}
         />
 
+        <LoginEmailField />
         <FormField
           control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Brand Email</FormLabel>
+              <FormLabel>Contact email</FormLabel>
               <FormControl>
                 <Input
                   type="email"
@@ -198,8 +223,8 @@ export function ProfileForm() {
                 />
               </FormControl>
               <FormDescription>
-                Your primary business email address for customer inquiries and
-                official communications.
+                Shown on your brand page for customer inquiries. Changing it
+                doesn&apos;t change your login email.
               </FormDescription>
               <FormMessage />
             </FormItem>

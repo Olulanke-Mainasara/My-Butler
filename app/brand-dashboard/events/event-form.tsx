@@ -35,7 +35,7 @@ import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { useState } from "react";
 import { useTransitionRouter } from "next-view-transitions";
-import { generateSlug, invalidateTable } from "@/lib/utils";
+import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
 import { Badge } from "@/components/Shad-UI/badge";
 import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -134,6 +134,10 @@ export function EventForm({ initialData }: { initialData?: Event }) {
             .getPublicUrl(uploadedImageName).data.publicUrl
         : (initialData?.display_image ?? "");
 
+      // New events get their id here rather than from the DB default so the
+      // slug can include it (slugs are unique across all brands).
+      const eventId = initialData?.id ?? newId();
+
       const payload = {
         admission_price: data.admission_price,
         capacity: data.capacity,
@@ -147,7 +151,7 @@ export function EventForm({ initialData }: { initialData?: Event }) {
         location: data.location,
         parking_available: data.parking_available,
         registration_basis: data.registration_basis,
-        slug: generateSlug(data.title),
+        slug: generateItemSlug(data.title, eventId),
         start_date: data.start_date,
         tickets_url: data.tickets_url,
         title: data.title,
@@ -156,7 +160,7 @@ export function EventForm({ initialData }: { initialData?: Event }) {
 
       const { error } = isEditMode
         ? await supabase.from("events").update(payload).eq("id", initialData.id)
-        : await supabase.from("events").insert([payload]);
+        : await supabase.from("events").insert([{ id: eventId, ...payload }]);
 
       if (error) {
         toast.error(
