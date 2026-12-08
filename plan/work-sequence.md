@@ -6,6 +6,34 @@ the codebase as of commit `f662822`.
 
 Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
+Last updated 2026-12-08, after a full-project audit (fixes in commits
+`b18d74c` and `25005bb` on branch `fix/audit-fixes`; see item 11).
+
+## Where things stand (2026-12-08)
+
+**Next session (needs Docker / a local Supabase stack to test migrations):**
+
+- [ ] Role migration: store `role_id` in `app_metadata` from
+      `handle_new_user()` and backfill existing users (item 1).
+- [ ] Same migration: save brand contact numbers from signup metadata
+      (item 1).
+- [ ] Hide brand payout fields from the public `brands` read (item 1).
+- [ ] Lock down `orders`/`order_items` inserts so clients can't set status
+      or prices (item 1).
+- [ ] Database-backed rate limit for Butler chat; today's limiter lives in
+      each server instance's memory (item 11).
+- [ ] Version the Storage buckets and policies in a migration (item 1).
+
+**Then:**
+
+- [ ] Paystack checkout (item 4). The Stripe flow described there was
+      removed; the cart shows "Checkout coming soon".
+- [ ] Before launch: custom SMTP in Supabase (the built-in sender only
+      delivers to project team members), and remove the homepage's mock-data
+      fallback (item 5).
+- [ ] Restore pagination on `/shop`, `/collections`, `/events`, `/news`
+      (item 5).
+
 ---
 
 ## 1. Security: RLS + role assignment lockdown
@@ -99,6 +127,37 @@ diff policy changes in code review.
       protection (HaveIBeenPwned check) is disabled (Authentication →
       Policies → Password settings).
 
+**Found in the 2026-12-08 audit (open unless marked):**
+
+- [ ] **Roles still come from client-writable `user_metadata`.** RLS
+      protects the data, but routing and UI follow whatever `role_id` a user
+      sets on themselves, and Google sign-ups carry no `role_id` at all. App
+      code now resolves roles through `getUserRole()` (`lib/roles.ts`),
+      which reads `app_metadata.role_id` first and defaults to customer.
+      Remaining: have `handle_new_user()` write the role to
+      `raw_app_meta_data` and backfill existing users. Test signups locally
+      first: a broken trigger blocks every signup.
+- [~] **Brand contact numbers were never saved.** auth-js ignores `phone`
+      when `signUp` also has an email, so `handle_new_user()` (which reads
+      `NEW.phone`) stored every brand's `contact` as null. The form now sends
+      `brand_contact` in metadata; the trigger still needs
+      `COALESCE(NEW.phone, NEW.raw_user_meta_data->>'brand_contact')`. Do it
+      in the same migration as the role change.
+- [ ] **`brands` exposes payout details publicly.** RLS is row-level, so
+      approved brands' `payout_account_number`, `payout_bank_code`,
+      `paystack_subaccount_code` and `commission_rate` are readable by
+      anyone, and `getBrands()`/`getBrand()` select `*`. Move payout fields
+      to an owner/admin-only table before brands fill them in.
+- [ ] **Customers can create "paid" orders.** The `orders` INSERT policy
+      only checks `customer_id`, so clients can set `status` and
+      `total_amount`; `order_items` accepts any price/status and allows
+      inserts into non-pending orders. Create orders server-side (service
+      role or a `SECURITY DEFINER` RPC that prices from `products`).
+- [ ] **Storage isn't in the repo.** No migration or `config.toml` entry
+      creates the buckets (`products`, `collections`, `events`, `news`,
+      `avatars`, `camera-pictures`) or their policies, so a fresh
+      `supabase start` has none and every upload fails locally.
+
 All migrations were applied via `mcp__Supabase__apply_migration` against
 project `lizntcmxpepbnqbmmfvk` (My-Butler) and verified afterward with
 `get_advisors` and a direct `pg_policies` query — not just applied blind.
@@ -164,6 +223,18 @@ their public-facing listings stay hidden until an admin approves them.
       session (see the AI tool-calling / admin verification summary): the
       current user was inserted into `admins` directly and `/admin` access
       was confirmed to work end to end.
+- [x] **Signup and email confirmation reworked (2026-12-08).** Confirmation
+      links now go to `app/auth/confirm/route.ts`, which creates the session
+      on the server and sends brands to `/brand-dashboard` and customers to
+      `/auth/email-verified`. Before, the proxy saw no session yet and
+      bounced brands to the login page. The verify page gets the account
+      type from `?account=brand` (there's no session before confirmation),
+      and has an expired-link state with a resend form. Links opened in
+      another browser land on login with a "your email is confirmed" note.
+- [ ] **Optional:** change the "Confirm signup" email template to
+      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email` so
+      confirmation also signs people in on a different device. The route
+      already supports it.
 
 ---
 
@@ -189,14 +260,52 @@ product won't be visible to already-loaded customer sessions.
       as a fallback — **realtime `postgres_changes` only fires if a table is
       added to Supabase's `supabase_realtime` publication, which I couldn't
       verify without DB access, so don't rely on the realtime piece alone.**
-- [!] Update/delete mutations aren't covered because they don't exist yet —
-      see the new finding under Backlog: the `[slugAndId]` brand-dashboard
-      "edit" pages for products/collections/events aren't actually edit
-      forms.
+- [x] Update/delete mutations: covered since the edit pages were rebuilt
+      (item 7). The shared forms and delete handlers call `invalidateTable()`.
+- [x] **Catalog realtime replaced (2026-12-08).** Confirmed the fear above:
+      `products`/`collections`/`events`/`news` were never in the
+      `supabase_realtime` publication, so `useCatalogRealtime()` never fired
+      for them. Rather than publish them (every change, including the rating
+      update after each review, would make every open browser refetch the
+      whole catalog), the listener was removed. Catalog queries now refetch
+      on window focus once older than `staleTime` (`isCatalogQuery` in
+      `ReactQueryClientProvider`).
+- [x] **Notifications realtime fixed (2026-12-08).** The subscription was
+      keyed on the user object, which auth-js replaces on every tab focus and
+      token refresh. Re-subscribing under the same channel name reused the
+      channel that was still closing, so live notifications silently stopped
+      after the first tab switch. It's now keyed on the user id, uses a unique
+      channel name per subscription, and filters to the user's own rows.
 
 ---
 
 ## 4. Checkout / payments
+
+> **Status 2026-12-08: the Stripe flow described below no longer exists.**
+> Payments moved to Paystack (migration
+> `20260819172000_replace_stripe_connect_with_paystack_and_add_variants`,
+> which added `brands.paystack_subaccount_code`/payout fields,
+> `orders.paystack_reference`, `product_variants` and `payment_splits`), and
+> every Stripe route (`app/api/checkout`, `app/api/stripe/*`) was deleted in
+> commit `5985407`. Nothing replaced them, so the cart's Checkout button
+> called a missing route; it now shows a disabled "Checkout coming soon"
+> state. The Stripe notes are kept below as history and as a reference for
+> the Paystack build.
+>
+> **Paystack checkout, to do:**
+>
+> - [ ] Server route that prices the cart from `products` (never the
+>       client), creates the order and items (needs the orders lockdown in
+>       item 1), and initializes a Paystack transaction split across brand
+>       subaccounts.
+> - [ ] Webhook that verifies Paystack's signature, marks the order paid,
+>       records `payment_splits`, clears the cart and notifies the customer.
+> - [ ] Brand subaccount onboarding in the brand settings "Payments" section
+>       (currently an empty heading).
+> - [ ] Env vars: Paystack secret key and `SUPABASE_SERVICE_ROLE_KEY`
+>       (neither is in `.env.local`).
+> - [ ] Wire `toggle_cart` and the cart to `product_variants`
+>       (`cart.variant_id` exists, but nothing uses it yet).
 
 **Why:** `cart` and `toggle_cart` exist, but no payment integration or
 checkout flow was found anywhere in `app/`. Without this, brands have no way
@@ -241,14 +350,11 @@ discarding the cart item entirely. This had to be built for real before
       UPDATE/DELETE and `orders`/`order_items` policies all match intent
       exactly. Checkout, cart quantity editing, and removal are all live end
       to end now, database-side.
-- [ ] Needs before this works in a real deployment: `STRIPE_SECRET_KEY`,
-      `STRIPE_WEBHOOK_SECRET` (from a webhook endpoint registered in the
-      Stripe dashboard pointing at `/api/stripe/webhook`), and
-      `SUPABASE_SERVICE_ROLE_KEY` as env vars — none of these are set yet
-      anywhere I have visibility into.
-- [ ] Not done: refunds/cancellations, shipping address collection,
-      multi-currency, tax calculation — this is a working baseline, not a
-      complete commerce feature set.
+- Superseded (Stripe removed): needed `STRIPE_SECRET_KEY`,
+  `STRIPE_WEBHOOK_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` before working in a
+  real deployment.
+- Still relevant for Paystack: refunds/cancellations, shipping address
+  collection (`orders.shipping_address` now exists), tax calculation.
 
 **Stripe Connect (brand payouts) — DONE.** Before this, checkout worked but
 brands had no way to actually get paid — every dollar landed in the
@@ -310,10 +416,8 @@ multi-brand cart as one order:
       Dashboard" button (opens in a new tab) once a brand is fully
       connected, so they can check payout history without ever needing a
       separate stripe.com login.
-- [ ] Same real-deployment prerequisite as checkout above, plus the Stripe
-      Dashboard webhook endpoint needs "Connect" events (`account.updated`)
-      enabled alongside the regular checkout events, or `account.updated`
-      never arrives.
+- Superseded (Stripe removed): the Stripe Dashboard webhook endpoint also
+  needed Connect events (`account.updated`) enabled.
 
 ---
 
@@ -357,6 +461,16 @@ brand catalogs grow.
       never rendered as a list.
 - [x] **All five catalog-consuming pages now use the pattern** — `/shop`,
       `/collections`, `/events`, `/news`, and the homepage.
+- [ ] **Regressed (found 2026-12-08):** the later visual redesign
+      (`5985407`, `b52302e`) removed "Load more" from `/shop`,
+      `/collections`, `/events` and `/news`, which fetch whole tables again.
+      Only the homepage still passes `pageSize`. Restore pagination (or
+      infinite scroll) on those four pages.
+- [ ] **Homepage shows mock data when a query comes back empty**
+      (`lib/mock-data.ts`, fallbacks in `app/page.tsx`). On a fresh launch
+      with no approved brands, visitors would see made-up brands and
+      products whose links go to items that don't exist. Remove or limit
+      the fallback before launch.
 - [ ] Server-rendering the initial catalog fetch (currently everything is
       still `"use client"`) is unstarted — larger structural change than fit
       in this pass, and would need to preserve the framer-motion/embla
@@ -508,3 +622,37 @@ brand catalogs grow.
         second form once they've already reviewed. Wired into
         `app/shop/[slugAndId]/page.tsx`'s Reviews tab, replacing the
         commented-out block.
+
+- **11. Full-project audit — 2026-12-08.** Reviewed auth, uploads,
+  realtime, caching, the AI chat, and RLS. Everything that didn't need a
+  migration is fixed in `b18d74c`; open findings are listed under items 1,
+  4 and 5 and at the top of this doc.
+  - [x] Profile saves no longer wipe the avatar/logo (the picture state
+        started as `""` and was always sent).
+  - [x] Google sign-ins work as customers (no `role_id` in their metadata
+        used to make every role check fail).
+  - [x] Uploads use generated object names (`buildStorageObjectName`):
+        same-name files (e.g. iPhone `image.jpg`) used to overwrite other
+        items' images, and non-ASCII names were rejected by Storage.
+        Avatars get a new name per upload, and the old file is deleted only
+        after the profile saves.
+  - [x] Slugs include the row id (`generateItemSlug`), since `slug` is
+        UNIQUE across all brands on products/events/news and a second
+        "White T-Shirt" failed to save.
+  - [x] Loading vs empty states fixed on list pages (`ListPlaceholder`);
+        detail and edit pages show `ItemUnavailable` instead of spinning
+        forever on a failed query; not-found queries aren't retried.
+  - [x] Signed-in users no longer see login prompts flash while their
+        profile loads (`useProfileStatus` + `ProfileStatusFallback`), and the
+        app no longer remounts when the session resolves.
+  - [x] Butler chat requires sign-in, has per-account rate limits, caps
+        message length, history and output, validates messages
+        server-side, and saves chats reliably.
+  - [x] Settings separate the read-only login email from the editable
+        contact email.
+  - [x] Smaller: camera cleanup used the wrong bucket; the dropzone's
+        "too many files" error never cleared; the password-reset link had a
+        double slash.
+  - [x] Cleanup (`25005bb`): removed `static-data/` (sidebar links now live
+        in `AppSidebar.tsx`) and the specs/plans for merged features under
+        `docs/`.
