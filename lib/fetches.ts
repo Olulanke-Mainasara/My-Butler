@@ -263,11 +263,13 @@ export const getOrdersCount = () => {
 };
 
 // Order line items belonging to a brand, across all customers' orders.
+// A brand's lines on paid orders, with what it needs to fulfil them.
 export const getBrandOrderItems = (brandId: string) => {
   return supabase
     .from("order_items")
-    .select("*, orders(id, status, created_at)")
+    .select("*, orders!inner(id, status, created_at, shipping_address, delivery_by_brand)")
     .eq("brand_id", brandId)
+    .eq("orders.status", "paid")
     .order("created_at", { ascending: false });
 };
 

@@ -1101,6 +1101,7 @@ export type Database = {
         Returns: Json
       }
       mark_order_reviewed: { Args: { _order_id: string }; Returns: undefined }
+      sells_into_order: { Args: { _order_id: string }; Returns: boolean }
       set_brand_delivery_fee: { Args: { _fee: number }; Returns: undefined }
       set_refund_status: {
         Args: {
