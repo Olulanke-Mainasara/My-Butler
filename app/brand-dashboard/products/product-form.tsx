@@ -42,7 +42,7 @@ import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { Product } from "@/types/system-types/Product";
 import type { ProductVariant } from "@/types/system-types/ProductVariant";
-import { saveProductVariants } from "@/lib/mutations";
+import { StockChangedError, saveProductVariants } from "@/lib/mutations";
 import {
   VariantsInput,
   fromVariantDrafts,
@@ -142,13 +142,12 @@ export function ProductForm({
       // the slug can include it (slugs are unique across all brands).
       const productId = initialData?.id ?? newId();
 
-      const payload = {
+      const details = {
         name: data.name,
         slug: generateItemSlug(data.name, productId),
         description: data.description,
         product_images: productImageUrls,
         price: data.price,
-        stock_quantity: data.stock_quantity,
         category_id: data.category_id,
         collection_id: data.collection_id || null,
         features: data.features,
@@ -157,16 +156,37 @@ export function ProductForm({
         warranty_years: data.warranty_years,
         return_days: data.return_days,
       };
+      const payload = { ...details, stock_quantity: data.stock_quantity };
 
+      // Sales lower stock too, so an edit only writes stock the brand changed,
+      // and only if it still holds the value this form loaded.
       const { error } = isEditMode
         ? await supabase
             .from("products")
-            .update(payload)
+            .update(details)
             .eq("id", initialData.id)
         : await supabase
             .from("products")
             .insert([{ id: productId, ...payload }])
             .select();
+
+      if (!error && isEditMode && form.getFieldState("stock_quantity").isDirty) {
+        const { data: updated, error: stockError } = await supabase
+          .from("products")
+          .update({ stock_quantity: payload.stock_quantity })
+          .eq("id", initialData.id)
+          .eq("stock_quantity", initialData.stock_quantity)
+          .select("id");
+        if (stockError || !updated || updated.length === 0) {
+          invalidateTable(queryClient, "products");
+          toast.error(
+            stockError
+              ? "Failed to update the stock. Please try again."
+              : "Stock changed since you opened this page, probably from a sale. Reload to see the latest before changing it.",
+          );
+          return;
+        }
+      }
 
       if (error) {
         toast.error(
@@ -178,11 +198,22 @@ export function ProductForm({
       }
 
       try {
-        await saveProductVariants(supabase, productId, parsedVariants.rows);
-      } catch {
+        await saveProductVariants(
+          supabase,
+          productId,
+          parsedVariants.rows,
+          (initialVariants ?? []).map((v) => ({
+            id: v.id,
+            stock_quantity: v.stock_quantity,
+          })),
+        );
+      } catch (variantError) {
         invalidateTable(queryClient, "products");
+        invalidateTable(queryClient, "product_variants");
         toast.error(
-          "The product saved, but its sizes and colours didn't. Try saving again.",
+          variantError instanceof StockChangedError
+            ? variantError.message
+            : "The product saved, but its sizes and colours didn't. Try saving again.",
         );
         return;
       }

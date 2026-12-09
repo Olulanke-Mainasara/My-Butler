@@ -1,6 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { getStoragePathFromPublicUrl, getURL, newId } from "@/lib/utils";
 import type { VariantInput } from "@/types/system-types/ProductVariant";
+import { planVariantWrites } from "@/lib/variant-writes";
 
 /**
  * Where signup confirmation links send people. app/auth/confirm/route.ts
@@ -255,41 +256,66 @@ export function savePayoutAccount(account: {
   return postJson("/api/brand/payouts", account);
 }
 
+/** A sale (or another tab) changed stock after the edit form loaded it. */
+export class StockChangedError extends Error {}
+
 /**
- * Replaces a product's variants with `rows`: variants not in `rows` are
- * deleted (their cart rows go with them; order lines keep their label), then
- * the rows are inserted or updated.
+ * Saves a product's variants as the brand edited them: variants not in
+ * `rows` are deleted (their cart rows go with them; order lines keep their
+ * label), new rows are inserted, and existing rows are updated. Stock is
+ * only written where the brand changed it, and only if it still holds the
+ * value `loaded` had, so a sale made while the form was open isn't undone.
  */
 export async function saveProductVariants(
   client: SupabaseClient,
   productId: string,
   rows: VariantInput[],
+  loaded: { id: string; stock_quantity: number }[] = [],
 ): Promise<void> {
-  const keepIds = rows.flatMap((row) => (row.id ? [row.id] : []));
-
-  let removal = client.from("product_variants").delete().eq("product_id", productId);
-  if (keepIds.length > 0) {
-    removal = removal.not("id", "in", `(${keepIds.join(",")})`);
-  }
-  const { error: removeError } = await removal;
-  if (removeError) throw removeError;
-
-  if (rows.length === 0) return;
-
+  const plan = planVariantWrites(loaded, rows, newId);
   const now = new Date().toISOString();
-  const { error } = await client.from("product_variants").upsert(
-    rows.map((row) => ({
-      id: row.id ?? newId(),
-      product_id: productId,
-      size: row.size,
-      color: row.color,
-      sku: row.sku,
-      stock_quantity: row.stock_quantity,
-      price_override: row.price_override,
-      updated_at: now,
-    })),
-  );
-  if (error) throw error;
+
+  if (plan.deleteIds.length > 0) {
+    const { error } = await client
+      .from("product_variants")
+      .delete()
+      .eq("product_id", productId)
+      .in("id", plan.deleteIds);
+    if (error) throw error;
+  }
+
+  if (plan.inserts.length > 0) {
+    const { error } = await client
+      .from("product_variants")
+      .insert(plan.inserts.map((row) => ({ ...row, product_id: productId, updated_at: now })));
+    if (error) throw error;
+  }
+
+  for (const update of plan.updates) {
+    const { error } = await client
+      .from("product_variants")
+      .update({ ...update.fields, updated_at: now })
+      .eq("id", update.id);
+    if (error) throw error;
+  }
+
+  const changedSinceLoad: string[] = [];
+  for (const change of plan.stockChanges) {
+    const { data, error } = await client
+      .from("product_variants")
+      .update({ stock_quantity: change.to, updated_at: now })
+      .eq("id", change.id)
+      .eq("stock_quantity", change.from)
+      .select("id");
+    if (error) throw error;
+    if (!data || data.length === 0) changedSinceLoad.push(change.id);
+  }
+
+  if (changedSinceLoad.length > 0) {
+    throw new StockChangedError(
+      "Stock changed since you opened this page, probably from a sale. Reload to see the latest before changing it.",
+    );
+  }
 }
 
 /**
