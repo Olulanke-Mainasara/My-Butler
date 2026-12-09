@@ -14,6 +14,7 @@ import {
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { BrandGroup, type CartLine } from "./brand-group";
 import { CheckoutPanel } from "./checkout-panel";
+import { UnavailableItems } from "./unavailable-items";
 
 type Group = {
   brandId: string;
@@ -53,10 +54,22 @@ const Cart = () => {
   const brandsById = new Map((brands ?? []).map((b) => [b.id, b]));
 
   // The same grouping and money rules as create_checkout_order, for show.
+  // Rows whose product or brand can't be loaded any more (deleted, or the
+  // brand is no longer approved, so RLS hides it) are listed separately so
+  // the customer can remove them: checkout would refuse them.
   const groups = new Map<string, Group>();
+  const unavailableIds: string[] = [];
   for (const cartItem of productRows) {
     const product = productsById.get(cartItem.item_id ?? "");
     const brand = product && brandsById.get(product.brand_id);
+    if (products && !product) {
+      unavailableIds.push(cartItem.id);
+      continue;
+    }
+    if (product && brands && !brand) {
+      unavailableIds.push(cartItem.id);
+      continue;
+    }
     if (!product || !brand) continue;
 
     const variant = variantsById.get(cartItem.variant_id ?? "") ?? null;
@@ -102,6 +115,9 @@ const Cart = () => {
             ) : (
               <div className="flex flex-col xl:flex-row gap-8 max-w-[--breakpoint-lg] mx-auto">
                 <div className="flex-1 space-y-6">
+                  {unavailableIds.length > 0 && (
+                    <UnavailableItems cartItemIds={unavailableIds} />
+                  )}
                   {[...groups.values()].map((group) => (
                     <BrandGroup
                       key={group.brandId}
@@ -118,6 +134,7 @@ const Cart = () => {
                     subtotal={subtotal}
                     delivery={delivery}
                     blockedBrands={blockedBrands}
+                    unavailableCount={unavailableIds.length}
                     hasPayableItems={payable.length > 0}
                     unfinishedOrderStartedAt={unfinishedOrder?.created_at ?? null}
                     defaultName={customerProfile.display_name ?? ""}

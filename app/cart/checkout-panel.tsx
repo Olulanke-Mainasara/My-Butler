@@ -43,6 +43,7 @@ export function CheckoutPanel({
   subtotal,
   delivery,
   blockedBrands,
+  unavailableCount,
   hasPayableItems,
   unfinishedOrderStartedAt,
   defaultName,
@@ -52,6 +53,8 @@ export function CheckoutPanel({
   delivery: number;
   /** Brands in the cart that aren't taking orders yet. */
   blockedBrands: string[];
+  /** Cart rows whose product is no longer available. */
+  unavailableCount: number;
   hasPayableItems: boolean;
   unfinishedOrderStartedAt: string | null;
   defaultName: string;
@@ -82,7 +85,9 @@ export function CheckoutPanel({
 
   const busy = pay.isPending || pay.isSuccess;
   const blocked =
-    blockedBrands.length > 0
+    unavailableCount > 0
+      ? "Remove the items that are no longer available to continue."
+      : blockedBrands.length > 0
       ? `${blockedBrands.join(", ")} ${blockedBrands.length === 1 ? "isn't" : "aren't"} taking orders yet. Remove their items to continue.`
       : null;
 
