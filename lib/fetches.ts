@@ -27,10 +27,21 @@ export const getBrandProfile = (userId: string) => {
   return supabase
     .from("brands")
     .select(
-      "id, name, description, contact, email, location, profile_picture, supabase_user_id, url, status, paystack_subaccount_code, payout_bank_code, payout_account_number, payout_account_name, payout_verified, commission_rate, banner_image, created_at, updated_at",
+      "id, name, description, contact, email, location, profile_picture, supabase_user_id, url, status, delivery_fee, payouts_ready, banner_image, created_at, updated_at",
     )
     .eq("id", userId)
     .single();
+};
+
+// Brand payout details: readable only by the owning brand and admins (RLS).
+export const getBrandPayout = (brandId: string) => {
+  return supabase
+    .from("brand_payouts")
+    .select(
+      "brand_id, bank_code, bank_name, account_number, account_name, subaccount_code, commission_rate, created_at, updated_at",
+    )
+    .eq("brand_id", brandId)
+    .maybeSingle();
 };
 
 // Cart Items

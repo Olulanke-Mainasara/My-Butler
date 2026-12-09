@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "12.2.12 (cd3cf9e)"
-  }
   graphql_public: {
     Tables: {
       [_ in never]: never
@@ -95,22 +90,62 @@ export type Database = {
           },
         ]
       }
+      brand_payouts: {
+        Row: {
+          account_name: string
+          account_number: string
+          bank_code: string
+          bank_name: string
+          brand_id: string
+          commission_rate: number
+          created_at: string
+          subaccount_code: string
+          updated_at: string
+        }
+        Insert: {
+          account_name: string
+          account_number: string
+          bank_code: string
+          bank_name: string
+          brand_id: string
+          commission_rate?: number
+          created_at?: string
+          subaccount_code: string
+          updated_at?: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          bank_code?: string
+          bank_name?: string
+          brand_id?: string
+          commission_rate?: number
+          created_at?: string
+          subaccount_code?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_payouts_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brands: {
         Row: {
           banner_image: string | null
-          commission_rate: number
           contact: string | null
-          created_at: string | null
+          created_at: string
+          delivery_fee: number
           description: string
           email: string
           id: string
           location: string | null
           name: string
-          payout_account_name: string | null
-          payout_account_number: string | null
-          payout_bank_code: string | null
-          payout_verified: boolean
-          paystack_subaccount_code: string | null
+          payouts_ready: boolean
           profile_picture: string | null
           status: string
           supabase_user_id: string
@@ -119,19 +154,15 @@ export type Database = {
         }
         Insert: {
           banner_image?: string | null
-          commission_rate?: number
           contact?: string | null
-          created_at?: string | null
+          created_at?: string
+          delivery_fee?: number
           description: string
           email: string
           id?: string
           location?: string | null
           name: string
-          payout_account_name?: string | null
-          payout_account_number?: string | null
-          payout_bank_code?: string | null
-          payout_verified?: boolean
-          paystack_subaccount_code?: string | null
+          payouts_ready?: boolean
           profile_picture?: string | null
           status?: string
           supabase_user_id?: string
@@ -140,19 +171,15 @@ export type Database = {
         }
         Update: {
           banner_image?: string | null
-          commission_rate?: number
           contact?: string | null
-          created_at?: string | null
+          created_at?: string
+          delivery_fee?: number
           description?: string
           email?: string
           id?: string
           location?: string | null
           name?: string
-          payout_account_name?: string | null
-          payout_account_number?: string | null
-          payout_bank_code?: string | null
-          payout_verified?: boolean
-          paystack_subaccount_code?: string | null
+          payouts_ready?: boolean
           profile_picture?: string | null
           status?: string
           supabase_user_id?: string
@@ -308,7 +335,7 @@ export type Database = {
           brand_id: string
           category: string | null
           category_id: number | null
-          created_at: string | null
+          created_at: string
           description: string | null
           display_image: string | null
           id: string
@@ -320,7 +347,7 @@ export type Database = {
           brand_id?: string
           category?: string | null
           category_id?: number | null
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           id?: string
@@ -332,7 +359,7 @@ export type Database = {
           brand_id?: string
           category?: string | null
           category_id?: number | null
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           id?: string
@@ -411,7 +438,7 @@ export type Database = {
           admission_price: number | null
           brand_id: string
           capacity: number
-          created_at: string | null
+          created_at: string
           description: string | null
           display_image: string | null
           duration_hours: number | null
@@ -435,7 +462,7 @@ export type Database = {
           admission_price?: number | null
           brand_id?: string
           capacity?: number
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           duration_hours?: number | null
@@ -459,7 +486,7 @@ export type Database = {
           admission_price?: number | null
           brand_id?: string
           capacity?: number
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           duration_hours?: number | null
@@ -495,7 +522,7 @@ export type Database = {
           author_bio: string | null
           brand_id: string
           content: string
-          created_at: string | null
+          created_at: string
           description: string | null
           display_image: string | null
           id: string
@@ -510,7 +537,7 @@ export type Database = {
           author_bio?: string | null
           brand_id?: string
           content: string
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           id?: string
@@ -525,7 +552,7 @@ export type Database = {
           author_bio?: string | null
           brand_id?: string
           content?: string
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           id?: string
@@ -802,7 +829,7 @@ export type Database = {
           brand_id: string
           category_id: number
           collection_id: string | null
-          created_at: string | null
+          created_at: string
           description: string
           features: string[]
           free_shipping: boolean | null
@@ -823,7 +850,7 @@ export type Database = {
           brand_id?: string
           category_id: number
           collection_id?: string | null
-          created_at?: string | null
+          created_at?: string
           description: string
           features: string[]
           free_shipping?: boolean | null
@@ -844,7 +871,7 @@ export type Database = {
           brand_id?: string
           category_id?: number
           collection_id?: string | null
-          created_at?: string | null
+          created_at?: string
           description?: string
           features?: string[]
           free_shipping?: boolean | null
@@ -1098,3 +1125,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
