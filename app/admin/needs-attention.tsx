@@ -5,6 +5,17 @@ import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/Shad-UI/button";
 import { Skeleton } from "@/components/Shad-UI/skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/Shad-UI/alert-dialog";
 import { getOrdersNeedingReview, getRefundsToApprove } from "@/lib/fetches";
 import { approveRefundRequest, markOrderReviewed, refundOrderInFull } from "@/lib/mutations";
 import { convertRawPriceToReadablePrice, invalidateTable } from "@/lib/utils";
@@ -147,21 +158,46 @@ export function NeedsAttention() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => refundInFull.mutate(order.id)}
-                  >
-                    Refund in full
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => markFine.mutate(order.id)}
-                  >
-                    Mark as fine
-                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button size="sm" disabled={busy}>
+                        Refund in full
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>
+                          Refund{" "}
+                          {convertRawPriceToReadablePrice(order.amount_paid ?? order.total_amount)} to{" "}
+                          {order.customers?.display_name ?? "this customer"}?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Paystack sends the whole payment back, and it can&apos;t be undone.
+                          {order.status === "paid"
+                            ? " Items not yet shipped are cancelled and their stock put back."
+                            : ""}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Keep it</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => refundInFull.mutate(order.id)}>
+                          Refund in full
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                  {/* A wrong amount leaves no order to fulfil, so the only way
+                      to settle it is the refund. */}
+                  {order.review_reason !== "amount_mismatch" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => markFine.mutate(order.id)}
+                    >
+                      Mark as fine
+                    </Button>
+                  )}
                 </div>
               </li>
             ))}
