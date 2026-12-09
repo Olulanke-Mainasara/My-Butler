@@ -324,3 +324,16 @@ export const getVariantsByIds = (ids: string[]) => {
 export const getBrandsByIds = (ids: string[]) => {
   return supabase.from("brands").select("id, name, delivery_fee, payouts_ready").in("id", ids);
 };
+
+// The customer's newest checkout that was started but not paid, if any.
+export const getUnfinishedOrder = (customerId: string) => {
+  return supabase
+    .from("orders")
+    .select("id, created_at")
+    .eq("customer_id", customerId)
+    .eq("status", "pending")
+    .is("review_reason", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+};

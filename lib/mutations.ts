@@ -291,3 +291,12 @@ export async function saveProductVariants(
   );
   if (error) throw error;
 }
+
+/**
+ * Starts a Paystack payment for the signed-in customer's cart. Returns the
+ * Paystack page to go to, or (when an earlier payment turned out to have
+ * gone through) the order to show instead.
+ */
+export function startCheckout(address: unknown): Promise<{ url?: string; redirect?: string }> {
+  return postJson("/api/checkout", { address });
+}
