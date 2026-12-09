@@ -6,28 +6,44 @@ the codebase as of commit `f662822`.
 
 Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-Last updated 2026-12-08, after a full-project audit (fixes in commits
-`b18d74c` and `25005bb` on branch `fix/audit-fixes`; see item 11).
+Last updated 2026-12-09, after the Paystack checkout build on branch
+`feat/paystack-checkout` (plan: `plan/2026-12-09-paystack-checkout-plan.md`,
+design: `plan/2026-12-09-paystack-checkout-design.md`). Earlier: a
+full-project audit on 2026-12-08 (fixes in commits `b18d74c` and `25005bb`
+on branch `fix/audit-fixes`; see item 11).
 
-## Where things stand (2026-12-08)
+## Where things stand (2026-12-09)
+
+**Built and tested locally on `feat/paystack-checkout`, not yet live.** Its
+6 migrations (`20261209164925` to `20261209184401`) reach the live
+database when `supabase db push` runs. Then `PAYSTACK_SECRET_KEY` and
+`SUPABASE_SECRET_KEY` need adding to Vercel, and the Paystack webhook URL
+needs to point at the deployment.
 
 **Next session (needs Docker / a local Supabase stack to test migrations):**
 
-- [ ] Role migration: store `role_id` in `app_metadata` from
+- [x] Role migration: store `role_id` in `app_metadata` from
       `handle_new_user()` and backfill existing users (item 1).
-- [ ] Same migration: save brand contact numbers from signup metadata
-      (item 1).
-- [ ] Hide brand payout fields from the public `brands` read (item 1).
-- [ ] Lock down `orders`/`order_items` inserts so clients can't set status
-      or prices (item 1).
+      `20261209102634_store_role_in_app_metadata`, live on 2026-12-09. Both
+      triggers are verified, and every user has a `role_id`.
+- [x] Same migration: save brand contact numbers from signup metadata
+      (item 1). Live on 2026-12-09.
+- [x] Hide brand payout fields from the public `brands` read (item 1).
+      `dcda272`: they move to `brand_payouts`, readable by the owning brand
+      and admins only. Live after `supabase db push`.
+- [x] Lock down `orders`/`order_items` inserts so clients can't set status
+      or prices (item 1). `dcda272`; orders are created by
+      `create_checkout_order` (`1744246`). Live after `supabase db push`.
 - [ ] Database-backed rate limit for Butler chat; today's limiter lives in
       each server instance's memory (item 11).
 - [ ] Version the Storage buckets and policies in a migration (item 1).
 
 **Then:**
 
-- [ ] Paystack checkout (item 4). The Stripe flow described there was
-      removed; the cart shows "Checkout coming soon".
+- [x] Paystack checkout (item 4). Multi-brand split payments, brand
+      payouts, variants, order lines that brands ship, deliver or cancel,
+      and admin-approved refunds. Tested end to end in Paystack test mode on
+      2026-12-09. Live after `supabase db push` and the Vercel env vars.
 - [ ] Before launch: custom SMTP in Supabase (the built-in sender only
       delivers to project team members).
 - [x] Homepage mock-data fallback removed; sections show launch panels
@@ -158,12 +174,14 @@ diff policy changes in code review.
       `brand_contact` in metadata; the trigger still needs
       `COALESCE(NEW.phone, NEW.raw_user_meta_data->>'brand_contact')`. Do it
       in the same migration as the role change.
-- [ ] **`brands` exposes payout details publicly.** RLS is row-level, so
+- [x] **`brands` exposes payout details publicly.** Fixed in `dcda272`
+      (live after `supabase db push`). RLS is row-level, so
       approved brands' `payout_account_number`, `payout_bank_code`,
       `paystack_subaccount_code` and `commission_rate` are readable by
       anyone, and `getBrands()`/`getBrand()` select `*`. Move payout fields
       to an owner/admin-only table before brands fill them in.
-- [ ] **Customers can create "paid" orders.** The `orders` INSERT policy
+- [x] **Customers can create "paid" orders.** Fixed in `dcda272` and
+      `1744246` (live after `supabase db push`). The `orders` INSERT policy
       only checks `customer_id`, so clients can set `status` and
       `total_amount`; `order_items` accepts any price/status and allows
       inserts into non-pending orders. Create orders server-side (service
@@ -309,18 +327,42 @@ product won't be visible to already-loaded customer sessions.
 >
 > **Paystack checkout, to do:**
 >
-> - [ ] Server route that prices the cart from `products` (never the
+> - [x] Server route that prices the cart from `products` (never the
 >       client), creates the order and items (needs the orders lockdown in
 >       item 1), and initializes a Paystack transaction split across brand
->       subaccounts.
-> - [ ] Webhook that verifies Paystack's signature, marks the order paid,
+>       subaccounts. `1744246` (`create_checkout_order`), `0c869c5`
+>       (`/api/checkout` and its callback).
+> - [x] Webhook that verifies Paystack's signature, marks the order paid,
 >       records `payment_splits`, clears the cart and notifies the customer.
-> - [ ] Brand subaccount onboarding in the brand settings "Payments" section
->       (currently an empty heading).
-> - [ ] Env vars: Paystack secret key and `SUPABASE_SERVICE_ROLE_KEY`
->       (neither is in `.env.local`).
-> - [ ] Wire `toggle_cart` and the cart to `product_variants`
->       (`cart.variant_id` exists, but nothing uses it yet).
+>       `2a3e64d` (`confirm_order_payment`), `8d56a11` (webhook), `0f74eb5`
+>       (refund events match on `data.reference`).
+> - [x] Brand subaccount onboarding in the brand settings "Payments" section
+>       (currently an empty heading). `7b0f81b`.
+> - [x] Env vars: Paystack secret key and `SUPABASE_SERVICE_ROLE_KEY`
+>       (neither is in `.env.local`). `92cc7f0`: `PAYSTACK_SECRET_KEY` and
+>       `SUPABASE_SECRET_KEY` (the new `sb_secret_` key, which replaces the
+>       service role key). `PAYSTACK_WEBHOOK_SECRET` is optional; when set,
+>       the timestamped `Paystack-Signature` header is required. Still to
+>       add to Vercel.
+> - [x] Wire `toggle_cart` and the cart to `product_variants`
+>       (`cart.variant_id` exists, but nothing uses it yet). `27be1c3`,
+>       `db9f078`.
+>
+> **Paystack findings (2026-12-09).** Details are in the design doc,
+> facts 1 to 13.
+>
+> - **Refunds:** a partial refund on a split payment is taken in full
+>   from Drape's balance, and the brand's subaccount isn't touched.
+>   `refunds.brand_share_amount` is what to recover from the brand. Check
+>   the first live refund's settlement, because test mode credits the whole
+>   payment to Drape's balance.
+> - **Fees:** Paystack's fee (1.5%, plus ₦100 from ₦2,500, capped at
+>   ₦2,000) comes out of Drape's commission. Paystack refuses a split that
+>   leaves Drape less than the fee, so checkout refuses such orders with
+>   "This order is too small to pay for online" (`ORDER_TOO_SMALL`).
+> - **`percentage_charge`** on subaccounts is ignored with a dynamic split.
+> - **Test-mode account lookups** are limited to 3 a day against real
+>   banks.
 
 **Why:** `cart` and `toggle_cart` exist, but no payment integration or
 checkout flow was found anywhere in `app/`. Without this, brands have no way
