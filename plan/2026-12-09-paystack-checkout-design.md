@@ -134,8 +134,10 @@ calls:
      `amount`, `status`, `paid_at` and the split's `shares`.
    - Refund events: `refund.pending`, `refund.processing`,
      `refund.needs-attention`, `refund.processed` and `refund.failed`.
-     Their `data` has `status`, `transaction_reference`,
-     `refund_reference` and `amount` (a string), but **no refund `id`**.
+     The docs example shows `data` with `status`, `transaction_reference`,
+     `refund_reference` and `amount` (a string). Real test-mode events
+     (fact 11) also carry `reference` (the refund reference Drape sent) and
+     `id` (Paystack's refund id), and their `refund_reference` was null.
    - Retries: in live mode, every 3 minutes for the first 4 tries, then
      hourly for 72 hours. In test mode, hourly for 10 hours, with a
      30-second timeout. Resent events aren't deduplicated, so handlers
@@ -146,8 +148,8 @@ calls:
    unique per integration and environment, and reusing it returns 409
    without creating a second refund. Drape sends `refunds.id` (a uuid, so
    36 characters) as that reference, stores it in
-   `refunds.paystack_refund_id`, and the webhook matches
-   `data.refund_reference` against it. A 409 on approve means the refund
+   `refunds.paystack_refund_id`, and the webhook matches `data.reference`
+   (falling back to `data.refund_reference`) against it. A 409 on approve means the refund
    already exists, not that it failed. `refund.failed` credits the amount
    back to Drape's balance. `refund.needs-attention` needs the customer's
    bank details through `POST /refund/retry_with_customer_details/:id`.
@@ -196,14 +198,45 @@ calls:
    - Failed: CVV 180
    - Needs attention: CVV 190
 
-**Still to confirm in Task 15:**
+**Confirmed end to end on 2026-12-09** (Task 15): real test-mode payments
+from Ada's cart through ngrok, with three paid two-brand orders of ₦74,500
+each.
 
-- Whether a subaccount's `percentage_charge` is ignored when a dynamic
-  multi-split is used. The plan sets it to the brand's commission rate
-  either way.
-- **Who bears a partial refund on a split payment**, Drape's balance or the
-  brand's subaccount. Test it with a test-mode refund and write the answer
-  into `plan/work-sequence.md`.
+8. **The split, as Paystack paid it.** `/transaction/verify` on a paid
+   order shows `shares.paystack 121750`. That's the fee, 1.5% plus ₦100,
+   exactly as fact 4 predicts. Each subaccount got exactly its flat share
+   with `fees: 0` (2,326,220 and 4,447,680 kobo). Drape's part was
+   `original_share 676100` (the commission) minus the fee, so
+   `integration 554350`. This confirms fact 3.
+9. **`percentage_charge` is ignored with a dynamic split.** Both test
+   subaccounts were created with `percentage_charge: 10`, and each still
+   received exactly its flat `share`.
+10. **Who bears a partial refund: Drape's balance.** A ₦48,500 partial
+    refund (one brand's line and its delivery) shows `deducted_amount
+    4850000, fully_deducted 1`. The balance ledger has a `Refund` entry of
+    −₦48,500 on the main account (₦223,500 → ₦175,000), and nothing touched
+    the brand's subaccount. So `refunds.brand_share_amount` (₦44,476.80
+    here) is what Drape has to recover from the brand. Caveat: in test mode
+    the ledger credits each payment's full amount to the main balance, so
+    whether a live settlement to the subaccount is later reduced can't be
+    seen here. Check it against the first live refund's settlement.
+11. **Refund webhooks echo our reference in `data.reference`.** `POST
+    /refund` with `reference = refunds.id` came back as the refund's
+    `reference`. Both `refund.pending` and `refund.processed` (sent 12
+    minutes later) carried it in `data.reference`, with
+    `data.refund_reference: null`. The first build matched on
+    `refund_reference`, so it dropped `refund.processed` silently. It's
+    fixed, and replaying the captured event moved the refund to `refunded`
+    and notified the customer once.
+12. **Webhook and callback at the same moment.** On a paid order the
+    webhook arrived first (`paid`) and the callback second
+    (`already_paid`). Two signed duplicate `charge.success` events sent in
+    parallel both returned 200 and `already_paid`. Stock dropped once and
+    there were still 2 splits.
+13. **The fee-edge order is refused at checkout.** ₦1,500 earrings with
+    ₦3,000 delivery get "This order is too small to pay for online. Add more
+    items to continue.", and no order is created (fact 4, decided with the
+    user).
 
 Paystack has an official MCP server, `@paystack/mcp-server`. It's in public
 preview, runs with npx and a test secret key, and the user can install it.
