@@ -1082,6 +1082,7 @@ export type Database = {
     }
     Functions: {
       abandon_order: { Args: { _order_id: string }; Returns: undefined }
+      cancel_order_items: { Args: { _item_ids: string[] }; Returns: string }
       confirm_order_payment: {
         Args: {
           _amount_kobo: number
@@ -1100,6 +1101,7 @@ export type Database = {
         Returns: Json
       }
       mark_order_reviewed: { Args: { _order_id: string }; Returns: undefined }
+      set_brand_delivery_fee: { Args: { _fee: number }; Returns: undefined }
       set_refund_status: {
         Args: {
           _approved_by?: string
@@ -1147,6 +1149,10 @@ export type Database = {
           _profile_picture: string
           _supabase_user_id: string
         }
+        Returns: undefined
+      }
+      update_order_item_status: {
+        Args: { _item_id: string; _status: string }
         Returns: undefined
       }
     }

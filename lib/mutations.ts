@@ -128,6 +128,53 @@ export async function toggleCart(
   return data as "added" | "removed";
 }
 
+/** Moves a brand's own order line on: pending -> shipped -> delivered. */
+export async function updateOrderItemStatus(
+  client: SupabaseClient,
+  itemId: string,
+  status: "shipped" | "delivered",
+): Promise<void> {
+  const { error } = await client.rpc("update_order_item_status", {
+    _item_id: itemId,
+    _status: status,
+  });
+
+  if (error) {
+    throw error;
+  }
+}
+
+/**
+ * Cancels unshipped lines of one order that the brand can't fulfil. Returns
+ * the id of the refund an admin then approves.
+ */
+export async function cancelOrderItems(
+  client: SupabaseClient,
+  itemIds: string[],
+): Promise<string> {
+  const { data, error } = await client.rpc("cancel_order_items", {
+    _item_ids: itemIds,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return data as string;
+}
+
+/** Sets the signed-in brand's flat delivery fee, in naira. */
+export async function setBrandDeliveryFee(
+  client: SupabaseClient,
+  fee: number,
+): Promise<void> {
+  const { error } = await client.rpc("set_brand_delivery_fee", { _fee: fee });
+
+  if (error) {
+    throw error;
+  }
+}
+
 export const deleteChat = async (client: SupabaseClient, chatId: string) => {
   return client.from("chats").delete().eq("id", chatId);
 };
