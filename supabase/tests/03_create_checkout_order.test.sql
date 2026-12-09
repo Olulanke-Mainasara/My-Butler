@@ -2,7 +2,7 @@
 -- a pending order, its lines and the Paystack split plan in one go.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(26);
 
 -- Fixtures, as the test owner.
 -- Brand A = Adire House, brand B = Aso-Oke Atelier (both approved, with payouts).
@@ -73,6 +73,12 @@ select is(
      and b->>'brand_id' = '1a26ae0d-027e-407d-86c1-2bf654a5ea10'),
   0::bigint, 'free shipping waives a brand''s fee when all its lines are free');
 select is((select (payload->>'total_kobo')::bigint from r where name = 'free'), 5300000::bigint, 'free shipping: total without B''s delivery');
+
+-- Two checkouts in a row (or in two tabs): the earlier unpaid one is retired,
+-- so a late payment on it is flagged for review instead of passing as normal.
+select is(
+  (select o.status from public.orders o join r on o.id = (r.payload->>'order_id')::uuid where r.name = 'worked'),
+  'abandoned', 'a new checkout abandons the customer''s earlier unpaid checkout');
 
 insert into public.cart (user_id, item_id, item_type, quantity)
 values ('9733860e-d677-4d54-a9ff-eca68b281c86', '00000000-0000-4000-8000-000000000403', 'product', 1);
@@ -187,10 +193,26 @@ select throws_ok(
   '42501', null, 'customer cannot read split plans');
 reset role;
 
+-- A checkout held for review is left alone by a newer checkout.
+update public.orders set status = 'pending', review_reason = 'amount_mismatch'
+where id = (select (payload->>'order_id')::uuid from r where name = 'odd');
+insert into public.cart (user_id, item_id, item_type, quantity)
+values ('9733860e-d677-4d54-a9ff-eca68b281c86', '00000000-0000-4000-8000-000000000402', 'product', 1);
+set local role service_role;
+insert into r select 'after_review', public.create_checkout_order('9733860e-d677-4d54-a9ff-eca68b281c86', '{}');
+reset role;
+select is(
+  (select o.status from public.orders o join r on o.id = (r.payload->>'order_id')::uuid where r.name = 'odd'),
+  'pending', 'a new checkout leaves a checkout held for review alone');
+
 -- abandon_order -------------------------------------------------------------
+-- Put three orders in the states abandon_order must tell apart (newer
+-- checkouts above have already retired them).
+update public.orders set status = 'pending', review_reason = null
+where id = (select (payload->>'order_id')::uuid from r where name = 'worked');
 update public.orders set status = 'paid'
 where id = (select (payload->>'order_id')::uuid from r where name = 'free');
-update public.orders set review_reason = 'amount_mismatch'
+update public.orders set status = 'pending', review_reason = 'amount_mismatch'
 where id = (select (payload->>'order_id')::uuid from r where name = 'nonfree');
 
 set local role service_role;

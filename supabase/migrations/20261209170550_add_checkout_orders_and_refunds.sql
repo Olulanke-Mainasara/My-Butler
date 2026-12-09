@@ -47,9 +47,12 @@ create table public.refunds (
   reason text not null check (reason in ('brand_cancelled', 'sold_out', 'payment_review')),
   status text not null default 'to_approve'
     check (status in ('to_approve', 'processing', 'refunded', 'failed')),
-  -- The refund reference sent to Paystack (refunds.id), echoed back in
-  -- refund webhooks as data.refund_reference.
+  -- The refund reference sent to Paystack (refunds.id, or refunds.id-N for
+  -- the Nth retry after a failure), echoed back in refund webhooks as
+  -- data.reference. Set by claim_refund_attempt before Paystack is called.
   paystack_refund_id text unique,
+  -- Retries after Paystack failed the refund.
+  attempt integer not null default 0,
   approved_by uuid,
   approved_at timestamptz,
   created_at timestamptz not null default now()
@@ -132,6 +135,10 @@ begin
   if not found or _email is null then
     raise exception 'NOT_ALLOWED';
   end if;
+
+  -- One checkout at a time per customer (two tabs, a double click). Released
+  -- when the transaction ends.
+  perform pg_advisory_xact_lock(hashtextextended('checkout:' || _customer_id::text, 0));
 
   -- Hold the products and variants steady while the cart is priced.
   perform 1 from public.products
@@ -270,6 +277,13 @@ begin
   if _commission_kobo < _fee_kobo then
     raise exception 'ORDER_TOO_SMALL';
   end if;
+
+  -- Retire the customer's earlier unpaid checkouts. A payment that still
+  -- lands on one is then flagged paid_after_replaced for an admin, instead
+  -- of passing as a normal second order. Checkouts held for review stay.
+  update public.orders
+  set status = 'abandoned', updated_at = now()
+  where customer_id = _customer_id and status = 'pending' and review_reason is null;
 
   insert into public.orders (
     id, customer_id, status, total_amount, subtotal_amount, delivery_amount,

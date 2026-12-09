@@ -362,3 +362,42 @@ $$;
 
 revoke execute on function public.set_refund_status(uuid, text, text, uuid) from public, anon, authenticated;
 grant execute on function public.set_refund_status(uuid, text, text, uuid) to service_role;
+
+-- claim_refund_attempt ---------------------------------------------------------------
+-- Gives the Paystack refund attempt its reference, stored before Paystack is
+-- called. Approving the same refund again (double click, two admins, a retry
+-- after a failed save) gets the same reference back, and Paystack refuses a
+-- second refund under it. A refund Paystack failed gets a new reference
+-- (id-1, id-2, ...) and waits for approval again.
+create function public.claim_refund_attempt(_refund_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  _refund public.refunds%rowtype;
+  _reference text;
+begin
+  select * into _refund from public.refunds where id = _refund_id for update;
+
+  if not found or _refund.status not in ('to_approve', 'failed') then
+    raise exception 'NOT_ALLOWED';
+  end if;
+
+  if _refund.status = 'failed' then
+    _reference := _refund.id::text || '-' || (_refund.attempt + 1);
+    update public.refunds
+    set attempt = attempt + 1, paystack_refund_id = _reference, status = 'to_approve'
+    where id = _refund_id;
+  else
+    _reference := coalesce(_refund.paystack_refund_id, _refund.id::text);
+    update public.refunds set paystack_refund_id = _reference where id = _refund_id;
+  end if;
+
+  return _reference;
+end;
+$$;
+
+revoke execute on function public.claim_refund_attempt(uuid) from public, anon, authenticated;
+grant execute on function public.claim_refund_attempt(uuid) to service_role;

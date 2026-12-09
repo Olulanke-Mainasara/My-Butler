@@ -8,10 +8,11 @@ export class RefundNotApprovable extends Error {}
  * Sends an approved refund to Paystack, then marks it processing. Paystack's
  * refund.processed / refund.failed webhook settles it from there.
  *
- * The refund reference sent to Paystack is the refund's id, so approving the
- * same refund twice (a double click) can't refund twice. A refund that
- * failed at Paystack is retried under a new reference, since Paystack keeps
- * the failed one under the old.
+ * The reference sent to Paystack comes from claim_refund_attempt, which
+ * stores it first: approving the same refund again (a double click, two
+ * admins, a retry after a failed save) reuses it, and Paystack refuses a
+ * second refund under the same reference. A refund Paystack failed is
+ * retried under a new one (id-1, id-2, ...).
  */
 export async function approveRefund(refundId: string, adminId: string): Promise<void> {
   const service = createServiceRoleClient();
@@ -29,8 +30,13 @@ export async function approveRefund(refundId: string, adminId: string): Promise<
     );
   }
 
-  const refundReference =
-    refund.status === "failed" ? `${refund.id}-${Date.now().toString(36)}` : refund.id;
+  const { data: refundReference, error: claimError } = await service.rpc(
+    "claim_refund_attempt",
+    { _refund_id: refund.id },
+  );
+  if (claimError || !refundReference) {
+    throw new RefundNotApprovable("This refund is already with Paystack.");
+  }
 
   const { refundId: paystackRefundId } = await createRefund({
     reference: transaction,

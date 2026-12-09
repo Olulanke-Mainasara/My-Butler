@@ -976,6 +976,7 @@ export type Database = {
           amount: number
           approved_at: string | null
           approved_by: string | null
+          attempt: number
           brand_id: string | null
           brand_share_amount: number
           created_at: string
@@ -990,6 +991,7 @@ export type Database = {
           amount: number
           approved_at?: string | null
           approved_by?: string | null
+          attempt?: number
           brand_id?: string | null
           brand_share_amount?: number
           created_at?: string
@@ -1004,6 +1006,7 @@ export type Database = {
           amount?: number
           approved_at?: string | null
           approved_by?: string | null
+          attempt?: number
           brand_id?: string | null
           brand_share_amount?: number
           created_at?: string
@@ -1083,6 +1086,7 @@ export type Database = {
     Functions: {
       abandon_order: { Args: { _order_id: string }; Returns: undefined }
       cancel_order_items: { Args: { _item_ids: string[] }; Returns: string }
+      claim_refund_attempt: { Args: { _refund_id: string }; Returns: string }
       confirm_order_payment: {
         Args: {
           _amount_kobo: number

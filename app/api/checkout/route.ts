@@ -82,7 +82,9 @@ export async function POST(request: NextRequest) {
         return Response.json({ redirect: `/orders/${unfinished.id}?checkout=earlier` });
       }
     } else {
-      await service.rpc("abandon_order", { _order_id: unfinished.id });
+      const { error } = await service.rpc("abandon_order", { _order_id: unfinished.id });
+      // create_checkout_order retires it too, so carry on.
+      if (error) console.error("checkout: abandoning unfinished order failed", unfinished.id, error.code);
     }
   }
 
@@ -120,7 +122,10 @@ export async function POST(request: NextRequest) {
       order.order_id,
       error instanceof PaystackError ? `${error.status} ${error.paystackMessage}` : "network",
     );
-    await service.rpc("abandon_order", { _order_id: order.order_id });
+    const { error: abandonError } = await service.rpc("abandon_order", { _order_id: order.order_id });
+    if (abandonError) {
+      console.error("checkout: abandoning order after failed initialize failed", order.order_id, abandonError.code);
+    }
     return Response.json({ error: CHECKOUT_FALLBACK_MESSAGE }, { status: 502 });
   }
 }
