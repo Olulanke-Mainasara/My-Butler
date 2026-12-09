@@ -1082,9 +1082,32 @@ export type Database = {
     }
     Functions: {
       abandon_order: { Args: { _order_id: string }; Returns: undefined }
+      confirm_order_payment: {
+        Args: {
+          _amount_kobo: number
+          _currency: string
+          _paid_at: string
+          _reference: string
+        }
+        Returns: string
+      }
+      create_admin_review_refund: {
+        Args: { _order_id: string }
+        Returns: string
+      }
       create_checkout_order: {
         Args: { _address: Json; _customer_id: string }
         Returns: Json
+      }
+      mark_order_reviewed: { Args: { _order_id: string }; Returns: undefined }
+      set_refund_status: {
+        Args: {
+          _approved_by?: string
+          _paystack_refund_id?: string
+          _refund_id: string
+          _status: string
+        }
+        Returns: undefined
       }
       toggle_bookmark: {
         Args: { _target_id: string; _target_type: string }
