@@ -14,11 +14,16 @@ on branch `fix/audit-fixes`; see item 11).
 
 ## Where things stand (2026-12-09)
 
-**Built and tested locally on `feat/paystack-checkout`, not yet live.** Its
-6 migrations (`20261209164925` to `20261209184401`) reach the live
-database when `supabase db push` runs. Then `PAYSTACK_SECRET_KEY` and
-`SUPABASE_SECRET_KEY` need adding to Vercel, and the Paystack webhook URL
-needs to point at the deployment.
+**Paystack checkout is on `feat/paystack-checkout`.** Its 6 migrations
+(`20261209164925` to `20261209184401`) are live as of 2026-12-09.
+Read-only checks of policies, grants and columns all match.
+`PAYSTACK_SECRET_KEY` and `SUPABASE_SECRET_KEY` are set in Vercel (Preview
+and Production). A preview build passed a smoke test, but no paid order has
+run against live yet, because live has no brands or products. Before
+launch:
+- Point the Paystack webhook at the deployed `/api/paystack/webhook`. The
+  test webhook still points at a stopped ngrok tunnel.
+- Merge the branch.
 
 **Next session (needs Docker / a local Supabase stack to test migrations):**
 
@@ -30,10 +35,10 @@ needs to point at the deployment.
       (item 1). Live on 2026-12-09.
 - [x] Hide brand payout fields from the public `brands` read (item 1).
       `dcda272`: they move to `brand_payouts`, readable by the owning brand
-      and admins only. Live after `supabase db push`.
+      and admins only. Live on 2026-12-09.
 - [x] Lock down `orders`/`order_items` inserts so clients can't set status
       or prices (item 1). `dcda272`; orders are created by
-      `create_checkout_order` (`1744246`). Live after `supabase db push`.
+      `create_checkout_order` (`1744246`). Live on 2026-12-09.
 - [ ] Database-backed rate limit for Butler chat; today's limiter lives in
       each server instance's memory (item 11).
 - [ ] Version the Storage buckets and policies in a migration (item 1).
@@ -43,7 +48,7 @@ needs to point at the deployment.
 - [x] Paystack checkout (item 4). Multi-brand split payments, brand
       payouts, variants, order lines that brands ship, deliver or cancel,
       and admin-approved refunds. Tested end to end in Paystack test mode on
-      2026-12-09. Live after `supabase db push` and the Vercel env vars.
+      2026-12-09. Schema live on 2026-12-09, env vars set in Vercel; no live paid order yet.
 - [ ] Before launch: custom SMTP in Supabase (the built-in sender only
       delivers to project team members).
 - [x] Homepage mock-data fallback removed; sections show launch panels
@@ -175,13 +180,13 @@ diff policy changes in code review.
       `COALESCE(NEW.phone, NEW.raw_user_meta_data->>'brand_contact')`. Do it
       in the same migration as the role change.
 - [x] **`brands` exposes payout details publicly.** Fixed in `dcda272`
-      (live after `supabase db push`). RLS is row-level, so
+      (live on 2026-12-09). RLS is row-level, so
       approved brands' `payout_account_number`, `payout_bank_code`,
       `paystack_subaccount_code` and `commission_rate` are readable by
       anyone, and `getBrands()`/`getBrand()` select `*`. Move payout fields
       to an owner/admin-only table before brands fill them in.
 - [x] **Customers can create "paid" orders.** Fixed in `dcda272` and
-      `1744246` (live after `supabase db push`). The `orders` INSERT policy
+      `1744246` (live on 2026-12-09). The `orders` INSERT policy
       only checks `customer_id`, so clients can set `status` and
       `total_amount`; `order_items` accepts any price/status and allows
       inserts into non-pending orders. Create orders server-side (service
@@ -342,8 +347,8 @@ product won't be visible to already-loaded customer sessions.
 >       (neither is in `.env.local`). `92cc7f0`: `PAYSTACK_SECRET_KEY` and
 >       `SUPABASE_SECRET_KEY` (the new `sb_secret_` key, which replaces the
 >       service role key). `PAYSTACK_WEBHOOK_SECRET` is optional; when set,
->       the timestamped `Paystack-Signature` header is required. Still to
->       add to Vercel.
+>       the timestamped `Paystack-Signature` header is required. Set in Vercel
+>       (Preview and Production).
 > - [x] Wire `toggle_cart` and the cart to `product_variants`
 >       (`cart.variant_id` exists, but nothing uses it yet). `27be1c3`,
 >       `db9f078`.
