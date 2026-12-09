@@ -352,3 +352,24 @@ export const getUnfinishedOrder = (customerId: string) => {
     .limit(1)
     .maybeSingle();
 };
+
+// Admin: refunds waiting for approval, or that Paystack failed to send.
+export const getRefundsToApprove = () => {
+  return supabase
+    .from("refunds")
+    .select(
+      "id, amount, reason, status, created_at, includes_delivery, orders(id, paystack_reference, customers(display_name)), brands(name)",
+    )
+    .in("status", ["to_approve", "failed"])
+    .order("created_at", { ascending: true });
+};
+
+// Admin: payments held for review and not yet looked at.
+export const getOrdersNeedingReview = () => {
+  return supabase
+    .from("orders")
+    .select("id, created_at, status, total_amount, amount_paid, review_reason, customers(display_name)")
+    .not("review_reason", "is", null)
+    .is("reviewed_at", null)
+    .order("created_at", { ascending: true });
+};

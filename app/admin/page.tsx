@@ -9,6 +9,7 @@ import {
   getPendingBrands,
 } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
+import { NeedsAttention } from "./needs-attention";
 
 function StatCard({
   title,
@@ -57,6 +58,7 @@ export default function AdminOverviewPage() {
           Overview
         </h2>
       </div>
+      <NeedsAttention />
       <div className="grid gap-4 grid-cols-2 xl:grid-cols-4 h-full">
         <StatCard
           title="Total Brands"

@@ -300,3 +300,18 @@ export async function saveProductVariants(
 export function startCheckout(address: unknown): Promise<{ url?: string; redirect?: string }> {
   return postJson("/api/checkout", { address });
 }
+
+/** Admin: sends a refund waiting for approval to Paystack. */
+export function approveRefundRequest(refundId: string): Promise<{ ok: true }> {
+  return postJson(`/api/admin/refunds/${refundId}/approve`, {});
+}
+
+/** Admin: refunds an order held for review in full. */
+export function refundOrderInFull(orderId: string): Promise<{ ok: true }> {
+  return postJson(`/api/admin/orders/${orderId}/refund`, {});
+}
+
+/** Admin: an order held for review turned out fine. */
+export function markOrderReviewed(orderId: string): Promise<{ ok: true }> {
+  return postJson(`/api/admin/orders/${orderId}/reviewed`, {});
+}
