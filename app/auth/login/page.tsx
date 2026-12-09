@@ -1,4 +1,6 @@
 import { LoginForm } from "./login-form";
+import AuthSplitLayout from "@/components/Custom-UI/Auth/AuthSplitLayout";
+import LoginImage from "@/public/Photos/auth/login.jpg";
 
 export default async function LoginPage({
   searchParams,
@@ -11,10 +13,11 @@ export default async function LoginPage({
   const { confirmed } = await searchParams;
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-5xl">
-        <LoginForm emailConfirmed={confirmed === "1"} />
-      </div>
-    </div>
+    <AuthSplitLayout
+      image={LoginImage}
+      imageAlt="A smiling woman in a printed vest and white shirt against a red wall"
+    >
+      <LoginForm emailConfirmed={confirmed === "1"} />
+    </AuthSplitLayout>
   );
 }

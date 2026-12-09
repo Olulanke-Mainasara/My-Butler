@@ -37,6 +37,9 @@ const NavBar = () => {
   const customerProfile = useCustomerProfile();
   const isOverlayPage = pathname === "/camera";
 
+  // Auth pages are full-screen splits with their own logo.
+  if (pathname.startsWith("/auth")) return null;
+
   return (
     <header
       className={`fixed z-50 top-0 w-full h-16 ${

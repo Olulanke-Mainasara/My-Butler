@@ -1,11 +1,14 @@
 import { ResetPasswordForm } from "./reset-password-form";
+import AuthSplitLayout from "@/components/Custom-UI/Auth/AuthSplitLayout";
+import PasswordImage from "@/public/Photos/auth/password.jpg";
 
 export default function ResetPage() {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-3xl">
-        <ResetPasswordForm />
-      </div>
-    </div>
+    <AuthSplitLayout
+      image={PasswordImage}
+      imageAlt="A woman in a kente outfit and headwrap seated against a stone wall"
+    >
+      <ResetPasswordForm />
+    </AuthSplitLayout>
   );
 }
