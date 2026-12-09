@@ -957,9 +957,13 @@ In order:
    `abandon_order`. A 404 from Paystack counts as not paid.
 3. Call `create_checkout_order(user.id, address)`. A database error goes
    back as 409 with `checkoutErrorMessage(message)`.
-4. `initializeTransaction` with `callbackUrl =
-   ${NEXT_PUBLIC_SITE_URL}/api/checkout/callback`. On a `PaystackError`,
-   call `abandon_order` and return 502 with the fallback copy.
+4. `initializeTransaction` with `callbackUrl = new
+   URL("/api/checkout/callback", request.nextUrl.origin).toString()`. Use
+   the request's own origin, not `NEXT_PUBLIC_SITE_URL`: `.env.local` sets
+   that to the production site, and nothing overrides it in local dev, so
+   local test payments would send customers to production. On a
+   `PaystackError`, call `abandon_order` and return 502 with the fallback
+   copy.
 
 - [ ] **Step 3: Implement `GET /api/checkout/callback`**
 

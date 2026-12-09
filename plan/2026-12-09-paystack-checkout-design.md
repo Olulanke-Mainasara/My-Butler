@@ -491,7 +491,7 @@ The user adds the values; they never go into the chat.
 | --- | --- | --- |
 | `PAYSTACK_SECRET_KEY` | `.env.local` (test key, `sk_test_…`); Vercel Preview and Production | Also signs webhooks, so no separate webhook secret |
 | `SUPABASE_SECRET_KEY` | `.env.local` (the live project's `sb_secret_…` key); Vercel Preview and Production | Replaces the legacy `SUPABASE_SERVICE_ROLE_KEY`, which Supabase is retiring. `.env.development.local` holds the local stack's key under the same name, and it overrides `.env.local` during `next dev` |
-| `NEXT_PUBLIC_SITE_URL` | exists | Builds `callback_url` |
+| `NEXT_PUBLIC_SITE_URL` | exists | Not used for checkout. `callback_url` comes from the request's origin, because this variable points at production even during local dev. Leave the Paystack dashboard's callback URL empty: the per-transaction `callback_url` overrides it. |
 
 No Paystack public key is needed, because checkout redirects to Paystack's
 hosted page.
