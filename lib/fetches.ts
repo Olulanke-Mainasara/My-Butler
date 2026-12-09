@@ -358,7 +358,7 @@ export const getRefundsToApprove = () => {
   return supabase
     .from("refunds")
     .select(
-      "id, amount, reason, status, created_at, includes_delivery, orders(id, paystack_reference, customers(display_name)), brands(name)",
+      "id, amount, reason, status, created_at, includes_delivery, brand_share_amount, orders(id, paystack_reference, customers(display_name)), brands(name)",
     )
     .in("status", ["to_approve", "failed"])
     .order("created_at", { ascending: true });

@@ -95,6 +95,15 @@ export function NeedsAttention() {
                     {refund.includes_delivery ? " · includes delivery" : ""}
                     {refund.orders?.id ? ` · order #${refund.orders.id.slice(0, 8).toUpperCase()}` : ""}
                   </p>
+                  {Number(refund.brand_share_amount) > 0 && (
+                    // Paystack takes the whole refund from Drape's balance,
+                    // though the brand was already paid its share of it.
+                    <p className="text-sm">
+                      {refund.brands?.name
+                        ? `${refund.brands.name} owes Drape ${convertRawPriceToReadablePrice(Number(refund.brand_share_amount))} once this is refunded.`
+                        : `The brands in this order owe Drape ${convertRawPriceToReadablePrice(Number(refund.brand_share_amount))} between them once this is refunded.`}
+                    </p>
+                  )}
                   {refund.status === "failed" && (
                     <p className="text-sm text-red-600">
                       Paystack couldn&apos;t send this refund. Approve it again to retry.
