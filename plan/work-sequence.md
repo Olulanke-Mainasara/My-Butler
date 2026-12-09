@@ -42,6 +42,13 @@ fixed, and migration `20261208201434_catalog_created_at_and_keyset_indexes`
 applied to the live project. Design: `plan/2026-12-08-drape-design.md`;
 plan: `plan/2026-12-08-drape-plan.md`.
 
+**Done 2026-12-09:** all Supabase advisor warnings resolved
+(`20261208203807_resolve_database_advisors`, applied with `supabase db push`)
+except two dashboard-only items: leaked-password protection (Pro plan) and the
+Postgres security upgrade. African fashion photography across the homepage,
+catalog pages and auth pages (`public/Photos/`, credits in `CREDITS.md`), and
+the auth pages rebuilt as full-screen photo splits.
+
 ---
 
 ## 1. Security: RLS + role assignment lockdown
