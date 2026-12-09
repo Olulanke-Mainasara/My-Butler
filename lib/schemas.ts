@@ -148,3 +148,26 @@ export const eventSchema = z.object({
   tickets_url: z.string().optional(),
   title: z.string().min(1, "Title is required"),
 });
+
+// A brand's payout bank account, checked on the client and again by the
+// /api/brand/payouts routes.
+export const payoutAccountSchema = z.object({
+  bankCode: z
+    .string()
+    .trim()
+    .regex(/^[0-9A-Za-z]{1,12}$/, { message: "Choose your bank." }),
+  accountNumber: z
+    .string()
+    .trim()
+    .regex(/^\d{10}$/, { message: "Enter your 10-digit account number." }),
+});
+
+export type PayoutAccount = z.infer<typeof payoutAccountSchema>;
+
+// A brand's flat delivery fee, in naira.
+export const deliveryFeeSchema = z.object({
+  fee: z.coerce
+    .number({ message: "Enter an amount in naira." })
+    .min(0, { message: "The fee can't be negative." })
+    .max(100_000, { message: "The fee can be at most ₦100,000." }),
+});

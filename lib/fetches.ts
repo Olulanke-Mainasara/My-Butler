@@ -292,3 +292,14 @@ export const getPendingBrands = () => {
     .eq("status", "pending")
     .order("created_at", { ascending: true });
 };
+
+// Nigerian banks for the payout form, from our own API route (Paystack's
+// list, cached there for a day). Used with TanStack's useQuery directly.
+export async function getPaystackBanks(): Promise<{ name: string; code: string }[]> {
+  const response = await fetch("/api/paystack/banks");
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(body.error ?? "Couldn't load the bank list.");
+  }
+  return body.banks;
+}

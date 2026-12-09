@@ -1,6 +1,7 @@
 "use client";
 
 import { ProfileForm } from "./profile-form";
+import { PaymentsSection } from "./payments-section";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { ProfileStatusFallback } from "@/components/Custom-UI/Placeholders/ProfileStatusFallback";
 import React from "react";
@@ -25,6 +26,7 @@ const Settings = () => {
             </p>
           </div>
           <hr />
+          <PaymentsSection />
         </>
       ) : (
         <ProfileStatusFallback info="your brand settings" />

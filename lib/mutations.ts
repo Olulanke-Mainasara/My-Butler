@@ -224,3 +224,32 @@ export async function updateBrandStatus(
     throw error;
   }
 }
+
+async function postJson<T>(url: string, payload: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(body.error ?? "Something went wrong. Try again.");
+  }
+  return body as T;
+}
+
+/** Looks a payout account up on Paystack and returns the holder's name. */
+export function resolvePayoutAccount(account: {
+  bankCode: string;
+  accountNumber: string;
+}): Promise<{ accountName: string }> {
+  return postJson("/api/brand/payouts/resolve", account);
+}
+
+/** Connects or changes the signed-in brand's payout bank account. */
+export function savePayoutAccount(account: {
+  bankCode: string;
+  accountNumber: string;
+}): Promise<{ bankName: string; accountName: string; accountLast4: string }> {
+  return postJson("/api/brand/payouts", account);
+}
