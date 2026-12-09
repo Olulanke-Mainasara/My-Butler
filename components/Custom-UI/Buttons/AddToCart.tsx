@@ -18,19 +18,27 @@ const AddToCart = ({
   item,
   quantity,
   itemType,
+  variantId = null,
 }: {
   item: Collection | Product | Article | Event;
   quantity: number;
   itemType: string;
+  variantId?: string | null;
 }) => {
   const customerProfile = useCustomerProfile();
   const cart = useCart();
   const queryClient = useQueryClient();
 
-  const isInTheCart = cart?.some((cartItem) => cartItem.item_id === item.id);
+  // A product in two sizes is two cart rows, so match the variant too.
+  const isInTheCart = cart?.some(
+    (cartItem) =>
+      cartItem.item_id === item.id &&
+      (cartItem.variant_id ?? null) === (variantId ?? null),
+  );
 
   const { mutate: handleAddToCart, isPending } = useMutation({
-    mutationFn: () => toggleCart(supabase, item.id, quantity, itemType),
+    mutationFn: () =>
+      toggleCart(supabase, item.id, quantity, itemType, variantId),
 
     onSuccess: (data) => {
       if (data === "added") {

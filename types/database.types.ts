@@ -960,7 +960,12 @@ export type Database = {
         Returns: string
       }
       toggle_cart: {
-        Args: { _item_id: string; _item_type: string; _quantity: number }
+        Args: {
+          _item_id: string
+          _item_type: string
+          _quantity: number
+          _variant_id?: string
+        }
         Returns: string
       }
       update_brand_details: {

@@ -111,12 +111,14 @@ export async function toggleCart(
   client: SupabaseClient,
   item_id: string,
   quantity: number,
-  item_type: string
-) {
+  item_type: string,
+  variant_id?: string | null,
+): Promise<"added" | "removed"> {
   const { data, error } = await client.rpc("toggle_cart", {
     _item_id: item_id,
     _quantity: quantity,
     _item_type: item_type,
+    _variant_id: variant_id ?? null,
   });
 
   if (error) {
