@@ -109,27 +109,100 @@ automated reads, so the prose docs weren't read.
 - `POST /refund` takes `transaction` (the reference) and an optional partial
   `amount`.
 
-**Still to confirm.** Check against the Paystack MCP server or the docs in a
-browser, before writing the code that depends on each:
+**Confirmed on 2026-12-09** (Task 1), from Paystack's Webhooks, Refunds,
+Multi-split and Test Payments pages (read in a browser) and test-mode API
+calls:
 
-1. Webhook signature: header `x-paystack-signature`, an HMAC-SHA512 of the
-   raw body keyed with the secret key. The success event is `charge.success`.
-   Refund events are `refund.processed` and `refund.failed`. Also the retry
-   schedule.
-2. With a `flat` split, the main account keeps the part not assigned to
-   subaccounts.
-3. The maximum number of subaccounts in one split.
-4. Whether a subaccount's `percentage_charge` is ignored when a dynamic
-   multi-split is used. The plan is to set it to the brand's commission rate
-   either way.
-5. **Who bears a partial refund on a split payment**, Drape's balance or the
-   brand's subaccount. Test it with a test-mode refund and write the answer
-   into `plan/work-sequence.md`.
-6. **What happens when Drape's part is smaller than Paystack's fee.**
-   Commission is charged on items only, so a cheap item with a large
-   delivery fee can leave Drape with less than the fee. See "Open question".
-7. Whether account resolution works in test mode, and with which test
-   accounts.
+1. **Webhooks.**
+   - Signatures. Two headers can arrive:
+     - `x-paystack-signature`: a lowercase hex HMAC-SHA512 (128
+       characters) of the raw body, keyed with the secret key, with no
+       timestamp. It's sent for as long as the integration has a secret
+       key, which Drape always has, because the API needs it.
+     - `Paystack-Signature: t=<unix seconds>,v1=<key id>:<hex>` (newer).
+       The hex is an HMAC-SHA512 of `t + "." + raw body`, keyed with the
+       whole webhook signing secret (`whsec_…`, made on the dashboard
+       under Developers → API configuration). Reject when `t` is more than
+       300 seconds from the server's clock. There can be several `v1`
+       values during a secret rotation, and any match is genuine.
+   - **Decided with the user:** verify `Paystack-Signature` when
+     `PAYSTACK_WEBHOOK_SECRET` is set and the header is present, and
+     otherwise fall back to `x-paystack-signature` with the secret key.
+     Return 401 when nothing matches.
+   - The success event is `charge.success`. Its `data` has `reference`,
+     `amount`, `status`, `paid_at` and the split's `shares`.
+   - Refund events: `refund.pending`, `refund.processing`,
+     `refund.needs-attention`, `refund.processed` and `refund.failed`.
+     Their `data` has `status`, `transaction_reference`,
+     `refund_reference` and `amount` (a string), but **no refund `id`**.
+   - Retries: in live mode, every 3 minutes for the first 4 tries, then
+     hourly for 72 hours. In test mode, hourly for 10 hours, with a
+     30-second timeout. Resent events aren't deduplicated, so handlers
+     must be idempotent.
+   - Webhooks come from 52.31.139.75, 52.49.173.169 and 52.214.14.220.
+2. **Refund matching.** `POST /refund` takes an optional `reference` of our
+   own: 8 to 64 characters, made of letters, digits, `_` and `-`. It's
+   unique per integration and environment, and reusing it returns 409
+   without creating a second refund. Drape sends `refunds.id` (a uuid, so
+   36 characters) as that reference, stores it in
+   `refunds.paystack_refund_id`, and the webhook matches
+   `data.refund_reference` against it. A 409 on approve means the refund
+   already exists, not that it failed. `refund.failed` credits the amount
+   back to Drape's balance. `refund.needs-attention` needs the customer's
+   bank details through `POST /refund/retry_with_customer_details/:id`.
+   Drape leaves that refund `processing` and handles it in the dashboard.
+3. **The main account keeps the rest.** The `charge.success` example shows
+   `shares.integration = amount − shares.paystack − sum of subaccount
+   shares` (10,000 − 140 − 2,000 = 7,860). With `bearer_type: "account"`
+   the fee comes out of Drape's part.
+4. **Paystack's fee, and the floor on Drape's part.** Paystack refuses
+   `transaction/initialize` with "Merchant share cannot be lower than zero"
+   when the main account's part is below the fee. Probed exactly:
+   - The fee is 1.5% of the total, plus ₦100 when the total is ₦2,500 or
+     more, capped at ₦2,000.
+   - For example: ₦2,000 has a ₦30 fee, ₦2,500 has ₦137.50, ₦4,500 has
+     ₦167.50 and ₦54,500 has ₦917.50 (`/transaction/verify` showed
+     `fees: 91750`). ₦200,000 is capped at ₦2,000.
+   - Keeping ₦167.50 on a ₦4,500 order is accepted, and ₦167.49 is
+     refused.
+   - **Decided with the user:** `create_checkout_order` works out this fee
+     (rounding up to the next kobo) and refuses with `ORDER_TOO_SMALL`
+     when the total commission is below it. There's no fixed minimum.
+5. **Subaccount count.** No limit was found. Initialize accepted splits of
+   30, 50 and 100 entries (made by repeating two subaccounts), and
+   `/transaction/verify` stored all 30 entries of the 30 split.
+   `PAYSTACK_MAX_SPLIT_SUBACCOUNTS` is set to 30, the largest count whose
+   stored split was checked. A cart with more brands is refused with
+   `TOO_MANY_BRANDS:30`.
+6. **Account resolution and subaccounts in test mode.**
+   - `GET /bank?country=nigeria` returned all 300 banks in one response.
+   - Test mode allows only **3 resolves a day against real banks** ("Test
+     mode daily limit of 3 live bank resolves exceeded. Use test bank codes
+     001…").
+   - Test bank code `001` resolves any 10-digit number (for example
+     `0000000000` gives "TEST ACCOUNT 0000000000"). It isn't in the bank
+     list, and `POST /subaccount` refuses it ("Account details are
+     invalid").
+   - `POST /subaccount` works with Zenith `057` and `1000000001` ("QA
+     TEST") even after the resolve limit is used up.
+   - So in test mode, a full save from Settings → Payments (resolve, then
+     create) only works with `057` / `1000000001`, up to 3 times a day.
+   - Two test subaccounts exist for local end-to-end runs:
+     `ACCT_w7ti349tmpqfeqg` and `ACCT_6pcoxf44nubhsao`.
+7. **Refund test cards.** Pay with these to force a refund outcome. A
+   payment with any other successful card refunds normally. The numbers are
+   on Paystack's Test Payments page.
+   - Failed: CVV 180
+   - Needs attention: CVV 190
+
+**Still to confirm in Task 15:**
+
+- Whether a subaccount's `percentage_charge` is ignored when a dynamic
+  multi-split is used. The plan sets it to the brand's commission rate
+  either way.
+- **Who bears a partial refund on a split payment**, Drape's balance or the
+  brand's subaccount. Test it with a test-mode refund and write the answer
+  into `plan/work-sequence.md`.
 
 Paystack has an official MCP server, `@paystack/mcp-server`. It's in public
 preview, runs with npx and a test secret key, and the user can install it.
@@ -489,7 +562,8 @@ The user adds the values; they never go into the chat.
 
 | Name | Where | Note |
 | --- | --- | --- |
-| `PAYSTACK_SECRET_KEY` | `.env.local` (test key, `sk_test_…`); Vercel Preview and Production | Also signs webhooks, so no separate webhook secret |
+| `PAYSTACK_SECRET_KEY` | `.env.local` (test key, `sk_test_…`); Vercel Preview and Production | Also signs the `x-paystack-signature` webhook header |
+| `PAYSTACK_WEBHOOK_SECRET` | optional: `.env.local` (test `whsec_…`); Vercel Preview and Production | Made on the Paystack dashboard under Developers → API configuration. When it's set, the webhook verifies the timestamped `Paystack-Signature` header, and otherwise falls back to `x-paystack-signature` |
 | `SUPABASE_SECRET_KEY` | `.env.local` (the live project's `sb_secret_…` key); Vercel Preview and Production | Replaces the legacy `SUPABASE_SERVICE_ROLE_KEY`, which Supabase is retiring. `.env.development.local` holds the local stack's key under the same name, and it overrides `.env.local` during `next dev` |
 | `NEXT_PUBLIC_SITE_URL` | exists | Not used for checkout. `callback_url` comes from the request's origin, because this variable points at production even during local dev. Leave the Paystack dashboard's callback URL empty: the per-transaction `callback_url` overrides it. |
 
@@ -516,12 +590,17 @@ hosted page.
 
 ## Decided after review
 
-- **When Drape's commission doesn't cover Paystack's fee** (item 6 above):
-  accept the small loss. There's no minimum order. Example: ₦1,500 earrings
-  with ₦3,000 delivery leave Drape ₦150 against a fee of about ₦167.50. Test
-  it in test mode. If Paystack refuses such a split rather than charging
-  Drape, come back to the user with a minimum item subtotal (₦2,500 covers
-  delivery fees up to about ₦7,500 at 10%).
+- **When Drape's commission doesn't cover Paystack's fee:** ~~accept the
+  small loss~~. Task 1 found that Paystack refuses such a split rather than
+  charging Drape (fact 4). On 2026-12-09 the user chose an exact check
+  instead of a fixed minimum. `create_checkout_order` works out the fee and
+  raises `ORDER_TOO_SMALL` when the total commission is below it. The cart
+  shows "This order is too small to pay for online. Add more items to
+  continue." Example: ₦1,500 earrings with ₦3,000 delivery leave Drape ₦150
+  against a ₦167.50 fee, so checkout refuses them.
+- **Webhook signatures:** on 2026-12-09 the user chose to verify the newer
+  `Paystack-Signature` when `PAYSTACK_WEBHOOK_SECRET` is set, and fall back
+  to `x-paystack-signature` (fact 1).
 - **Paystack MCP server:** `@paystack/mcp-server` 0.0.5 has two tools,
   `get_paystack_operation` (reads the same OpenAPI spec) and
   `make_paystack_request` (test-mode API calls). It can't confirm webhook
