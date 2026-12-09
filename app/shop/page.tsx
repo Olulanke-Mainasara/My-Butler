@@ -136,44 +136,44 @@ const Shop = () => {
         <div className="w-full flex">
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full rotate-6">
             <Image
-              src={"/Pages/Collections/collection.webp"}
+              src={"/Photos/pages/shop-1.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="Women in matching print dresses under an orange evening sky"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full -rotate-6">
             <Image
-              src={"/Pages/Collections/collection2.png"}
+              src={"/Photos/pages/shop-2.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="Three friends in matching ankara dresses and headwraps"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full rotate-6">
             <Image
-              src={"/Pages/Collections/collection.webp"}
+              src={"/Photos/pages/shop-3.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A woman in an olive gele and embellished dress"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full -rotate-6">
             <Image
-              src={"/Pages/Collections/collection2.png"}
+              src={"/Photos/pages/shop-4.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A woman in a kente top against a dark doorway"
               className="w-full h-full object-cover object-top"
             />
           </div>

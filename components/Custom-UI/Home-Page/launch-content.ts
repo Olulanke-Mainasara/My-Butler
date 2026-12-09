@@ -1,15 +1,15 @@
 import type { LaunchContent } from "./LaunchPanel";
-import HeroImage from "@/public/Pages/Home/brand-story/variant-3-c.jpg";
-import DropsImage from "@/public/Pages/Home/camera.jpg";
-import CollectionsImage from "@/public/Pages/Home/brand-story/variant-4-c.jpg";
-import BrandsImage from "@/public/Pages/Collections/collection.webp";
-import EventsImage from "@/public/Pages/Home/events.jpg";
-import StoriesImage from "@/public/Pages/Collections/collection5.webp";
+import HeroImage from "@/public/Photos/home/hero-lagos-blue-coat.jpg";
+import DropsImage from "@/public/Photos/home/launch-new-arrivals.jpg";
+import CollectionsImage from "@/public/Photos/home/launch-collections.jpg";
+import BrandsImage from "@/public/Photos/home/launch-brands.jpg";
+import EventsImage from "@/public/Photos/home/launch-events-runway.jpg";
+import StoriesImage from "@/public/Photos/home/launch-stories.jpg";
 
 // Copy and photography for each homepage section's launch version. Brand
-// calls to action open signup on the Brand tab. Photos showing real brands'
-// storefronts or logos (Home/brands.jpg, Collections/collection6.jpg) are
-// deliberately not used here: next to "sell on Drape" they would imply an
+// calls to action open signup on the Brand tab. Photos are African fashion
+// photography (credits in public/Photos/CREDITS.md); none show another
+// brand's logo or storefront, which next to "sell on Drape" would imply an
 // affiliation.
 const SELL_HREF = "/auth/signup?account=brand";
 
@@ -19,7 +19,7 @@ export const LAUNCH: Record<
 > = {
   hero: {
     image: HeroImage,
-    imageAlt: "Portrait of a woman in a black blazer, chin resting on her hand",
+    imageAlt: "A woman in a flowing blue coat and patterned dress standing on a Lagos street",
     headline: "Independent Nigerian fashion, all in one place.",
     body: "Drape is opening its doors to the labels shaping how Nigeria dresses.",
     actions: [
@@ -29,7 +29,7 @@ export const LAUNCH: Record<
   },
   newArrivals: {
     image: DropsImage,
-    imageAlt: "A pink sweatshirt printed with the words Love will save us",
+    imageAlt: "A woman in a kente-print dress holding a woven fan among market baskets",
     headline: "The first drops are on their way.",
     body: "New pieces from independent brands land here the moment they're listed.",
     actions: [
@@ -38,7 +38,7 @@ export const LAUNCH: Record<
   },
   collections: {
     image: CollectionsImage,
-    imageAlt: "A gold locket necklace resting on a cream knit",
+    imageAlt: "A model in a strapless patterned dress in a studio lookbook shoot",
     headline: "Collections tell a brand's story.",
     body: "When brands publish their first collections, you'll find them here.",
     actions: [
@@ -47,7 +47,7 @@ export const LAUNCH: Record<
   },
   brands: {
     image: BrandsImage,
-    imageAlt: "Five men in layered street-style outfits walking down a city street",
+    imageAlt: "Two women in print dresses sewing fabric together in a tailoring workshop",
     headline: "Be one of the first brands on Drape.",
     body: "We're inviting independent Nigerian labels to set up shop.",
     actions: [
@@ -56,7 +56,7 @@ export const LAUNCH: Record<
   },
   events: {
     image: EventsImage,
-    imageAlt: "A model in an embellished gown walking a runway past a seated audience",
+    imageAlt: "A model in a blue dress and printed cape walking a runway past photographers",
     headline: "Hosting a show, pop-up or launch?",
     body: "List it on Drape and reach people who care about what you make.",
     actions: [
@@ -65,7 +65,7 @@ export const LAUNCH: Record<
   },
   stories: {
     image: StoriesImage,
-    imageAlt: "Gold necklaces, rings and earrings laid out on a cream background",
+    imageAlt: "Portrait of a woman with an afro, turquoise beads and a printed top",
     headline: "Stories are coming.",
     body: "Brand stories, launch notes and style guides will be published here.",
     actions: [

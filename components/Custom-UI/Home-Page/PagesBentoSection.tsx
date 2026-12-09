@@ -1,13 +1,13 @@
 import React from "react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import ButlerAIImage from "@/public/Pages/Home/butler-ai.jpg";
-import CollectionsImage from "@/public/Pages/Home/collections.jpg";
-import BrandsImage from "@/public/Pages/Home/brands.jpg";
-import NewsImage from "@/public/Pages/Home/news.jpg";
-import ShopImage from "@/public/Pages/Home/shop.jpg";
-import EventsImage from "@/public/Pages/Home/events.jpg";
-import CameraImage from "@/public/Pages/Home/camera.jpg";
+import ButlerAIImage from "@/public/Photos/home/tile-butler.jpg";
+import CollectionsImage from "@/public/Photos/home/tile-collections.jpg";
+import BrandsImage from "@/public/Photos/home/tile-brands.jpg";
+import NewsImage from "@/public/Photos/home/tile-latest.jpg";
+import ShopImage from "@/public/Photos/home/tile-shop.jpg";
+import EventsImage from "@/public/Photos/home/tile-events.jpg";
+import CameraImage from "@/public/Photos/home/tile-camera.jpg";
 import { Stars, Factory } from "lucide-react";
 import {
   GiShirt,
@@ -153,7 +153,6 @@ const PagesBentoSection = () => {
         href="/events"
         image={EventsImage}
         photoSide="left"
-        imageClassName="object-left"
         icon={<GiTicket className={ICON} />}
         title="Events"
         description="Discover exclusive fashion events, trunk shows, and private shopping experiences."
@@ -163,7 +162,7 @@ const PagesBentoSection = () => {
         href="/camera"
         image={CameraImage}
         photoSide="top"
-        imageClassName="object-right"
+        imageClassName="object-top"
         icon={<GiPhotoCamera className={ICON} />}
         title="Camera"
         description="Upload photos to get instant style recommendations."

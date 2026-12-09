@@ -79,11 +79,11 @@ const News = () => {
             </div>
             <div className="h-75 md:h-128 rounded-xl relative object-cover object-top overflow-hidden">
               <Image
-                src={"/Pages/Collections/collection.webp"}
+                src={"/Photos/pages/news-fallback.jpg"}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 priority
-                alt="Group of people with different styles"
+                alt="Rolls of colourful African print fabric"
                 className="w-full h-full object-cover object-top"
               />
             </div>

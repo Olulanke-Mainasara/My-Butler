@@ -123,44 +123,44 @@ const Events = () => {
         <div className="w-full lg:max-w-3xl xl:w-1/2 grid grid-cols-2 gap-4 xl:gap-8">
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection.webp"}
+              src={"/Photos/pages/events-1.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A young man in a grey kaftan with embroidered trim"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection2.png"}
+              src={"/Photos/pages/events-2.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A man in a printed shirt and teal trousers"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection.webp"}
+              src={"/Photos/pages/events-3.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="Black and white portrait in oversized white sunglasses"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection2.png"}
+              src={"/Photos/pages/events-4.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A man in a corduroy jacket, patterned tie and sunglasses"
               className="w-full h-full object-cover object-top"
             />
           </div>

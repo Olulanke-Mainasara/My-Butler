@@ -83,11 +83,11 @@ const Collections = () => {
       <section className="lg:mx-auto xl:w-4/5 lg:max-w-3xl xl:max-w-full py-14 px-4 xl:px-0 relative grid grid-cols-2 gap-2 lg:gap-5 xl:gap-8 items-center">
         <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
           <Image
-            src={"/Pages/Collections/collection.webp"}
+            src={"/Photos/pages/collections-styles.jpg"}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             priority
-            alt="Group of people with different styles"
+            alt="A woman in a bold green knit and colour-block trousers"
             className="w-full h-full object-cover object-top"
           />
         </div>
@@ -101,11 +101,11 @@ const Collections = () => {
         </p>
         <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
           <Image
-            src={"/Pages/Collections/collection2.png"}
+            src={"/Photos/pages/collections-stories.jpg"}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             priority
-            alt="Group of people with different styles"
+            alt="A couple in traditional Nigerian agbada and iro"
             className="w-full h-full object-cover object-top"
           />
         </div>
@@ -118,37 +118,37 @@ const Collections = () => {
         <div className="grid md:grid-cols-3 gap-4 md:gap-5 mx-auto xl:w-full">
           <div className="rounded-xl row-span-2 relative overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection3.jpeg"}
+              src={"/Photos/pages/collections-1.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              alt="Group of people with different styles"
+              alt="Women in matching gold tops and print skirts"
               className="w-full h-full object-cover object-top"
             />
           </div>
           <div className="h-44 md:h-52 xl:h-60 rounded-xl relative overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection4.webp"}
+              src={"/Photos/pages/collections-2.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              alt="Group of people with different styles"
+              alt="A woman in a brown sequined gown and matching gele"
               className="w-full h-full object-cover object-top"
             />
           </div>
           <div className="h-44 md:h-52 xl:h-60 rounded-xl col-start-2 relative overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection5.webp"}
+              src={"/Photos/pages/collections-3.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              alt="Group of people with different styles"
+              alt="A woman in a kente set on the beach at dusk"
               className="w-full h-full object-cover object-top"
             />
           </div>
           <div className="hidden md:block rounded-xl row-start-1 col-start-3 row-span-2 relative overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection6.jpg"}
+              src={"/Photos/pages/collections-4.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              alt="Group of people with different styles"
+              alt="A man in a floral-print shirt lying on red sand"
               className="w-full h-full object-cover object-top"
             />
           </div>

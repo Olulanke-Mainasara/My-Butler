@@ -11,22 +11,22 @@ import {
 } from "@/components/Shad-UI/carousel";
 import type { StaticImageData } from "next/image";
 
-import Variant1A from "@/public/Pages/Home/brand-story/variant-1-a.jpg";
-import Variant1B from "@/public/Pages/Home/brand-story/variant-1-b.jpg";
-import Variant1C from "@/public/Pages/Home/brand-story/variant-1-c.jpg";
-import Variant2A from "@/public/Pages/Home/brand-story/variant-2-a.jpg";
-import Variant2B from "@/public/Pages/Home/brand-story/variant-2-b.jpg";
-import Variant2C from "@/public/Pages/Home/brand-story/variant-2-c.jpg";
-import Variant3A from "@/public/Pages/Home/brand-story/variant-3-a.jpg";
-import Variant3B from "@/public/Pages/Home/brand-story/variant-3-b.jpg";
-import Variant4A from "@/public/Pages/Home/brand-story/variant-4-a.jpg";
-import Variant4B from "@/public/Pages/Home/brand-story/variant-4-b.jpg";
-import Collection from "@/public/Pages/Collections/collection.webp";
-import Collection2 from "@/public/Pages/Collections/collection2.png";
-import Collection3 from "@/public/Pages/Collections/collection3.jpeg";
-import Collection4 from "@/public/Pages/Collections/collection4.webp";
-import Collection5 from "@/public/Pages/Collections/collection5.webp";
-import Collection6 from "@/public/Pages/Collections/collection6.jpg";
+import DressesImage from "@/public/Photos/categories/dresses.jpg";
+import TopsImage from "@/public/Photos/categories/tops.jpg";
+import BottomsImage from "@/public/Photos/categories/bottoms.jpg";
+import OuterwearImage from "@/public/Photos/categories/outerwear.jpg";
+import ShoesImage from "@/public/Photos/categories/shoes.jpg";
+import BagsImage from "@/public/Photos/categories/bags.jpg";
+import JewelryImage from "@/public/Photos/categories/jewelry.jpg";
+import AccessoriesImage from "@/public/Photos/categories/accessories.jpg";
+import ScarvesImage from "@/public/Photos/categories/scarves.jpg";
+import HatsImage from "@/public/Photos/categories/hats.jpg";
+import BeltsImage from "@/public/Photos/categories/belts.jpg";
+import SunglassesImage from "@/public/Photos/categories/sunglasses.jpg";
+import WatchesImage from "@/public/Photos/categories/watches.jpg";
+import SetsImage from "@/public/Photos/categories/sets.jpg";
+import LoungewearImage from "@/public/Photos/categories/loungewear.jpg";
+import SwimwearImage from "@/public/Photos/categories/swimwear.jpg";
 
 type ProductType = {
   name: string;
@@ -35,24 +35,24 @@ type ProductType = {
 
 const rows: ProductType[][] = [
   [
-    { name: "Dresses", image: Variant1C },
-    { name: "Tops", image: Variant1A },
-    { name: "Bottoms", image: Variant1B },
-    { name: "Outerwear", image: Variant3A },
-    { name: "Shoes", image: Collection3 },
-    { name: "Bags", image: Collection2 },
-    { name: "Jewelry", image: Variant4A },
-    { name: "Accessories", image: Variant4B },
+    { name: "Dresses", image: DressesImage },
+    { name: "Tops", image: TopsImage },
+    { name: "Bottoms", image: BottomsImage },
+    { name: "Outerwear", image: OuterwearImage },
+    { name: "Shoes", image: ShoesImage },
+    { name: "Bags", image: BagsImage },
+    { name: "Jewelry", image: JewelryImage },
+    { name: "Accessories", image: AccessoriesImage },
   ],
   [
-    { name: "Scarves", image: Variant2C },
-    { name: "Hats", image: Variant2A },
-    { name: "Belts", image: Variant2B },
-    { name: "Sunglasses", image: Variant3B },
-    { name: "Watches", image: Collection5 },
-    { name: "Sets", image: Collection },
-    { name: "Loungewear", image: Collection4 },
-    { name: "Swimwear", image: Collection6 },
+    { name: "Scarves", image: ScarvesImage },
+    { name: "Hats", image: HatsImage },
+    { name: "Belts", image: BeltsImage },
+    { name: "Sunglasses", image: SunglassesImage },
+    { name: "Watches", image: WatchesImage },
+    { name: "Sets", image: SetsImage },
+    { name: "Loungewear", image: LoungewearImage },
+    { name: "Swimwear", image: SwimwearImage },
   ],
 ];
 
