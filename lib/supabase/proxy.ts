@@ -47,6 +47,13 @@ export async function updateSession(request: NextRequest) {
 
   const url = request.nextUrl.clone();
 
+  // API routes answer for themselves (401/403 from lib/auth/route-guards),
+  // and Paystack's webhook has no session at all. Redirecting them would
+  // turn a JSON call into an HTML page. The session refresh above still runs.
+  if (url.pathname.startsWith("/api/")) {
+    return supabaseResponse;
+  }
+
   if (!user) {
     if (
       url.pathname.startsWith("/profile") ||

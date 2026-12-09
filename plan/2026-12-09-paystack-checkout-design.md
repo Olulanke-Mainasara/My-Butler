@@ -125,10 +125,11 @@ calls:
        under Developers → API configuration). Reject when `t` is more than
        300 seconds from the server's clock. There can be several `v1`
        values during a secret rotation, and any match is genuine.
-   - **Decided with the user:** verify `Paystack-Signature` when
-     `PAYSTACK_WEBHOOK_SECRET` is set and the header is present, and
-     otherwise fall back to `x-paystack-signature` with the secret key.
-     Return 401 when nothing matches.
+   - **Decided with the user:** when `PAYSTACK_WEBHOOK_SECRET` is set,
+     require `Paystack-Signature`, with no fallback, so a replayed event
+     can't slip in through the header without a timestamp. When it isn't
+     set, verify `x-paystack-signature` with the secret key. Return 401
+     when the check fails.
    - The success event is `charge.success`. Its `data` has `reference`,
      `amount`, `status`, `paid_at` and the split's `shares`.
    - Refund events: `refund.pending`, `refund.processing`,
