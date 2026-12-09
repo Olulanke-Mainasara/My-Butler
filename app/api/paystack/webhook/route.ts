@@ -48,7 +48,10 @@ export async function POST(request: NextRequest) {
   }
 
   if (event === "refund.processed" || event === "refund.failed") {
-    return refundSettled(event, payload.data?.refund_reference);
+    // Refund events carry the reference Drape sent in data.reference
+    // (data.refund_reference was null on real test-mode events, 2026-12-09,
+    // despite Paystack's docs example).
+    return refundSettled(event, payload.data?.reference ?? payload.data?.refund_reference);
   }
 
   console.info("paystack webhook: ignored", event);
@@ -97,7 +100,10 @@ async function refundSettled(
   event: "refund.processed" | "refund.failed",
   refundReference: string | null | undefined,
 ) {
-  if (!refundReference) return ok();
+  if (!refundReference) {
+    console.warn("paystack webhook:", event, "without a refund reference");
+    return ok();
+  }
 
   const service = createServiceRoleClient();
   const { data: refund } = await service
