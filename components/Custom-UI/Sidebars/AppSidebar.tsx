@@ -40,6 +40,7 @@ import {
   Stars,
   User,
   UserCircle,
+  Package,
 } from "lucide-react";
 import {
   GiNewspaper,
@@ -98,6 +99,7 @@ const groupedNavigation = [
     links: [
       { id: "4-1", title: "Profile", url: "/profile", icon: <UserCircle /> },
       { id: "4-2", title: "Your Cart", url: "/cart", icon: <ShoppingCart /> },
+      { id: "4-6", title: "Your orders", url: "/orders", icon: <Package /> },
       { id: "4-3", title: "Calendar", url: "/calendar", icon: <Calendar /> },
       {
         id: "4-4",

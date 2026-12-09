@@ -58,12 +58,13 @@ export const getProductsByIds = (productIds: string[]) => {
   return supabase.from("products").select("*").in("id", productIds);
 };
 
-// Notifications
-export const getNotifications = (userId: string) => {
+// Notifications. Brands' notifications carry brand_id (user_id points at
+// customers), so a brand account reads by brand_id.
+export const getNotifications = (userId: string, isBrand: boolean = false) => {
   return supabase
     .from("notifications")
     .select("id, user_id, title, message, type, is_read, created_at, brand_id")
-    .eq("user_id", userId)
+    .eq(isBrand ? "brand_id" : "user_id", userId)
     .order("created_at", { ascending: false });
 };
 
@@ -227,9 +228,21 @@ export const getEvent = (eventId: string) => {
 export const getOrder = (orderId: string) => {
   return supabase
     .from("orders")
-    .select("*, order_items(*)")
+    .select("*, order_items(*), refunds(*)")
     .eq("id", orderId)
     .single();
+};
+
+// A customer's paid orders, newest first, with a summary of each line.
+export const getCustomerOrders = (customerId: string) => {
+  return supabase
+    .from("orders")
+    .select(
+      "id, created_at, paid_at, total_amount, status, order_items(id, product_name, variant_label, quantity, status)",
+    )
+    .eq("customer_id", customerId)
+    .eq("status", "paid")
+    .order("created_at", { ascending: false });
 };
 
 // All orders (admin), with the buying customer's name/email attached.

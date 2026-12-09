@@ -114,11 +114,8 @@ const NavBar = () => {
             <CartDrawerTrigger />
           ) : null}
 
-          {pathname.startsWith("/brand-dashboard") ? (
-            <ThemeToggler />
-          ) : (
-            <NotificationsDrawerTrigger />
-          )}
+          {pathname.startsWith("/brand-dashboard") && <ThemeToggler />}
+          <NotificationsDrawerTrigger />
         </div>
       </div>
     </header>

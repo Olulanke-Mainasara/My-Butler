@@ -25,7 +25,7 @@ import { invalidateTable, newId } from "@/lib/utils";
 // Keeps the user's notifications live. Catalog data (products, events, ...)
 // is deliberately not live: it refetches when the tab regains focus instead
 // (see ReactQueryClientProvider).
-function useUserRealtime(userId: string | undefined) {
+function useUserRealtime(userId: string | undefined, isBrand: boolean) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -50,8 +50,8 @@ function useUserRealtime(userId: string | undefined) {
           table: "notifications",
           // Only this user's rows, instead of refetching on everyone's
           // changes. (Supabase can't filter DELETE events, so those still
-          // arrive unfiltered.)
-          filter: `user_id=eq.${userId}`,
+          // arrive unfiltered.) Brands' notifications carry brand_id.
+          filter: `${isBrand ? "brand_id" : "user_id"}=eq.${userId}`,
         },
         () => invalidateTable(queryClient, "notifications"),
       )
@@ -60,7 +60,7 @@ function useUserRealtime(userId: string | undefined) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, queryClient]);
+  }, [userId, isBrand, queryClient]);
 }
 
 function useCustomerProfile(user: User | null) {
@@ -92,7 +92,7 @@ function useCartItems(user: User | null) {
 }
 
 function useNotifications(user: User | null) {
-  return useQuery(getNotifications(user?.id || ""), {
+  return useQuery(getNotifications(user?.id || "", getUserRole(user) === ROLE_BRAND), {
     enabled: !!user,
   });
 }
@@ -149,7 +149,7 @@ export function useUserInfo(): UseUserInfoReturn {
   // out; this tells the two apart so gated UI doesn't flash a login prompt.
   const [authReady, setAuthReady] = React.useState(false);
 
-  useUserRealtime(userSession?.id);
+  useUserRealtime(userSession?.id, getUserRole(userSession) === ROLE_BRAND);
 
   // Use React Query hooks for all data
   const customerProfileQuery = useCustomerProfile(userSession);
