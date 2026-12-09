@@ -5,7 +5,7 @@ import { useTransitionRouter } from "next-view-transitions";
 import { toast } from "sonner";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { getProductForEdit } from "@/lib/fetches";
+import { getProductForEdit, getProductVariants } from "@/lib/fetches";
 import {
   getItemId,
   getStoragePathFromPublicUrl,
@@ -42,9 +42,15 @@ export default function EditProductPage() {
     { enabled: !!productId }
   );
 
+  // Loaded before the form renders, since the form seeds its editor from it.
+  const { data: variants, isError: variantsError } = useQuery(
+    getProductVariants(productId || ""),
+    { enabled: !!productId }
+  );
+
   // isError has to be checked before !product: a failed query leaves product
   // undefined, so checking !product first would show "Loading" forever.
-  if (!productId || isError) {
+  if (!productId || isError || variantsError) {
     return (
       <ItemUnavailable
         title="This product isn't available"
@@ -54,7 +60,7 @@ export default function EditProductPage() {
     );
   }
 
-  if (!product) {
+  if (!product || !variants) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
@@ -108,7 +114,7 @@ export default function EditProductPage() {
 
   return (
     <div className="space-y-8">
-      <ProductForm initialData={product} />
+      <ProductForm initialData={product} initialVariants={variants} />
 
       <div className="xl:max-w-screen-sm space-y-2 pt-6 border-t border-destructive/30">
         <h3 className="text-lg font-semibold text-destructive">Danger Zone</h3>

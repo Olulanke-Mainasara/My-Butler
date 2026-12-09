@@ -21,7 +21,9 @@ import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 import { usePathname } from "next/navigation";
 import { convertRawPriceToReadablePrice, getItemId } from "@/lib/utils";
 import AddToCart from "@/components/Custom-UI/Buttons/AddToCart";
-import { getProduct } from "@/lib/fetches";
+import { getBrandsByIds, getProduct, getProductVariants } from "@/lib/fetches";
+import type { ProductVariant } from "@/types/system-types/ProductVariant";
+import { VariantPicker } from "./variant-picker";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Icons } from "@/components/Custom-UI/icons";
 import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
@@ -33,8 +35,17 @@ export default function ProductPage() {
   const [quantity, setQuantity] = useState(1);
   const productId = getItemId(pathname.split("/").pop() || "");
 
+  const [selectedVariant, setSelectedVariant] =
+    useState<ProductVariant | null>(null);
+
   const { data: product, isError } = useQuery(getProduct(productId || ""), {
     enabled: !!productId,
+  });
+  const { data: variants } = useQuery(getProductVariants(productId || ""), {
+    enabled: !!productId,
+  });
+  const { data: brands } = useQuery(getBrandsByIds([product?.brand_id ?? ""]), {
+    enabled: !!product?.brand_id,
   });
 
   // isError has to be checked before !product: a failed query (deleted
@@ -57,6 +68,20 @@ export default function ProductPage() {
       </div>
     );
   }
+
+  // With variants, price and stock come from the chosen one; before a choice
+  // the stock shown is the total across all of them.
+  const hasVariants = (variants?.length ?? 0) > 0;
+  const price = selectedVariant?.price_override ?? product.price;
+  const stock = !hasVariants
+    ? product.stock_quantity
+    : selectedVariant
+      ? selectedVariant.stock_quantity
+      : variants!.reduce((sum, v) => sum + v.stock_quantity, 0);
+  const takingOrders = brands?.[0]?.payouts_ready !== false;
+  const chooseHint = variants?.some((v) => v.size)
+    ? "Choose a size"
+    : "Choose a colour";
 
   return (
     <div className="min-h-screen md:h-screen pt-16 px-4 md:px-5 pb-5 flex flex-col md:flex-row gap-6 md:gap-5">
@@ -139,19 +164,17 @@ export default function ProductPage() {
 
           <div className="flex items-center gap-4">
             <span className="text-4xl xl:text-5xl font-thin">
-              {convertRawPriceToReadablePrice(product.price)}
+              {convertRawPriceToReadablePrice(price)}
             </span>
             <Badge
-              variant={product.stock_quantity > 0 ? "default" : "destructive"}
+              variant={stock > 0 ? "default" : "destructive"}
               className={`transition-all duration-300 ${
-                product.stock_quantity > 0
+                stock > 0
                   ? "bg-green-100 text-green-800 hover:bg-green-200"
                   : "animate-pulse"
               }`}
             >
-              {product.stock_quantity > 0
-                ? `${product.stock_quantity} in stock`
-                : "Out of stock"}
+              {stock > 0 ? `${stock} in stock` : "Out of stock"}
             </Badge>
           </div>
         </div>
@@ -192,6 +215,10 @@ export default function ProductPage() {
           </ul>
         </div>
 
+        {hasVariants && (
+          <VariantPicker variants={variants!} onSelect={setSelectedVariant} />
+        )}
+
         <div className="flex gap-4 mt-6">
           {/* Quantity Selector */}
           <div className="flex items-center gap-4">
@@ -215,11 +242,19 @@ export default function ProductPage() {
 
           {/* Action Buttons */}
           <div className="flex gap-3 items-center">
-            <AddToCart
-              item={product}
-              quantity={quantity}
-              itemType={"product"}
-            />
+            {takingOrders ? (
+              <AddToCart
+                item={product}
+                quantity={quantity}
+                itemType={"product"}
+                variantId={selectedVariant?.id ?? null}
+                disabledReason={
+                  hasVariants && !selectedVariant ? chooseHint : undefined
+                }
+              />
+            ) : (
+              <p className="text-sm opacity-70">Not taking orders yet</p>
+            )}
             <AddToBookmarks item={product} targetType={"product"} />
           </div>
         </div>

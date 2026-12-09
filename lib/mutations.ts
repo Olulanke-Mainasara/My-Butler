@@ -1,5 +1,6 @@
 import { SupabaseClient } from "@supabase/supabase-js";
-import { getStoragePathFromPublicUrl, getURL } from "@/lib/utils";
+import { getStoragePathFromPublicUrl, getURL, newId } from "@/lib/utils";
+import type { VariantInput } from "@/types/system-types/ProductVariant";
 
 /**
  * Where signup confirmation links send people. app/auth/confirm/route.ts
@@ -252,4 +253,41 @@ export function savePayoutAccount(account: {
   accountNumber: string;
 }): Promise<{ bankName: string; accountName: string; accountLast4: string }> {
   return postJson("/api/brand/payouts", account);
+}
+
+/**
+ * Replaces a product's variants with `rows`: variants not in `rows` are
+ * deleted (their cart rows go with them; order lines keep their label), then
+ * the rows are inserted or updated.
+ */
+export async function saveProductVariants(
+  client: SupabaseClient,
+  productId: string,
+  rows: VariantInput[],
+): Promise<void> {
+  const keepIds = rows.flatMap((row) => (row.id ? [row.id] : []));
+
+  let removal = client.from("product_variants").delete().eq("product_id", productId);
+  if (keepIds.length > 0) {
+    removal = removal.not("id", "in", `(${keepIds.join(",")})`);
+  }
+  const { error: removeError } = await removal;
+  if (removeError) throw removeError;
+
+  if (rows.length === 0) return;
+
+  const now = new Date().toISOString();
+  const { error } = await client.from("product_variants").upsert(
+    rows.map((row) => ({
+      id: row.id ?? newId(),
+      product_id: productId,
+      size: row.size,
+      color: row.color,
+      sku: row.sku,
+      stock_quantity: row.stock_quantity,
+      price_override: row.price_override,
+      updated_at: now,
+    })),
+  );
+  if (error) throw error;
 }

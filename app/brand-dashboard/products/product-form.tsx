@@ -41,17 +41,34 @@ import { getCategories, getCollections } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { Product } from "@/types/system-types/Product";
+import type { ProductVariant } from "@/types/system-types/ProductVariant";
+import { saveProductVariants } from "@/lib/mutations";
+import {
+  VariantsInput,
+  fromVariantDrafts,
+  toVariantDrafts,
+  type VariantDraft,
+} from "./variants-input";
 
 type ProductFormValues = z.input<typeof productFormSchema>;
 type ProductFormOutput = z.output<typeof productFormSchema>;
 
-export function ProductForm({ initialData }: { initialData?: Product }) {
+export function ProductForm({
+  initialData,
+  initialVariants,
+}: {
+  initialData?: Product;
+  initialVariants?: ProductVariant[];
+}) {
   const isEditMode = !!initialData;
   const router = useTransitionRouter();
   const queryClient = useQueryClient();
   const brandProfile = useBrandProfile();
   const [uploadedImageNames, setUploadedImageNames] = useState<string[] | null>(
     null,
+  );
+  const [variants, setVariants] = useState<VariantDraft[]>(() =>
+    toVariantDrafts(initialVariants),
   );
 
   // Categories are global (no brand_id column on the table), so this must
@@ -100,6 +117,12 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
   async function onSubmit(data: ProductFormOutput) {
     if (!isEditMode && !uploadedImageNames) {
       toast.error("Please upload an image for the product.");
+      return;
+    }
+
+    const parsedVariants = fromVariantDrafts(variants);
+    if (parsedVariants.error !== null) {
+      toast.error(parsedVariants.error);
       return;
     }
 
@@ -154,7 +177,18 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
         return;
       }
 
+      try {
+        await saveProductVariants(supabase, productId, parsedVariants.rows);
+      } catch {
+        invalidateTable(queryClient, "products");
+        toast.error(
+          "The product saved, but its sizes and colours didn't. Try saving again.",
+        );
+        return;
+      }
+
       invalidateTable(queryClient, "products");
+      invalidateTable(queryClient, "product_variants");
       toast.success(
         isEditMode
           ? "Product updated successfully!"
@@ -270,7 +304,7 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price ($)</FormLabel>
+                    <FormLabel>Price (₦)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -302,11 +336,31 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
                         disabled={form.formState.isSubmitting}
                       />
                     </FormControl>
+                    {variants.length > 0 && (
+                      <FormDescription>
+                        Not used while the product has variants: each one has
+                        its own stock.
+                      </FormDescription>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
+
+            <FormItem>
+              <FormLabel>Sizes and colours</FormLabel>
+              <FormDescription>
+                Add a row for each size and colour you sell, with its own
+                stock. Leave the price empty to use the product&apos;s price.
+                Customers must pick one before adding to cart.
+              </FormDescription>
+              <VariantsInput
+                value={variants}
+                onChange={setVariants}
+                disabled={form.formState.isSubmitting}
+              />
+            </FormItem>
 
             <FormField
               control={form.control}

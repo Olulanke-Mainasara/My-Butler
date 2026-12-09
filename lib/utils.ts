@@ -332,3 +332,8 @@ export function convertRawPriceToReadablePrice(rawPrice: number): string {
     currency: "NGN",
   });
 }
+
+/** "M / Black", "M" or "Black": how a variant is named in the cart and orders. */
+export function variantLabel(v: { size: string | null; color: string | null }): string {
+  return [v.size, v.color].filter((part) => part && part.trim()).join(" / ");
+}

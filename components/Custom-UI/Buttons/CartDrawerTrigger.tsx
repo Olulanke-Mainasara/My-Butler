@@ -23,7 +23,7 @@ import { CartPlaceholder } from "../Placeholders/CartPlaceholder";
 import CartItemCard from "../Cards/CartItemCard";
 import { ProfileStatusFallback } from "../Placeholders/ProfileStatusFallback";
 import { usePathname } from "next/navigation";
-import { getProductsByIds } from "@/lib/fetches";
+import { getProductsByIds, getVariantsByIds } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 
 export default function CartDrawerTrigger() {
@@ -42,6 +42,14 @@ export default function CartDrawerTrigger() {
   });
 
   const productsById = new Map((products ?? []).map((p) => [p.id, p]));
+
+  const variantIds = (cart ?? []).flatMap((item) =>
+    item.item_type === "product" && item.variant_id ? [item.variant_id] : [],
+  );
+  const { data: variants } = useQuery(getVariantsByIds(variantIds), {
+    enabled: variantIds.length > 0,
+  });
+  const variantsById = new Map((variants ?? []).map((v) => [v.id, v]));
 
   return (
     <>
@@ -75,6 +83,7 @@ export default function CartDrawerTrigger() {
                         key={item.id}
                         cartItem={item}
                         product={product}
+                        variant={variantsById.get(item.variant_id ?? "")}
                       />
                     );
                   })
@@ -118,6 +127,7 @@ export default function CartDrawerTrigger() {
                         key={item.id}
                         cartItem={item}
                         product={product}
+                        variant={variantsById.get(item.variant_id ?? "")}
                       />
                     );
                   })

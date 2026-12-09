@@ -5,7 +5,7 @@ import { useCart } from "@/components/Providers/AllProviders";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import CartItemCard from "@/components/Custom-UI/Cards/CartItemCard";
 import { ProfileStatusFallback } from "@/components/Custom-UI/Placeholders/ProfileStatusFallback";
-import { getProductsByIds } from "@/lib/fetches";
+import { getProductsByIds, getVariantsByIds } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Button } from "@/components/Shad-UI/button";
 import { convertRawPriceToReadablePrice } from "@/lib/utils";
@@ -24,9 +24,19 @@ const Cart = () => {
 
   const productsById = new Map((products ?? []).map((p) => [p.id, p]));
 
+  const variantIds = (cart ?? []).flatMap((item) =>
+    item.item_type === "product" && item.variant_id ? [item.variant_id] : [],
+  );
+  const { data: variants } = useQuery(getVariantsByIds(variantIds), {
+    enabled: variantIds.length > 0,
+  });
+  const variantsById = new Map((variants ?? []).map((v) => [v.id, v]));
+
   const subtotal = (cart ?? []).reduce((sum, item) => {
     const product = productsById.get(item.item_id ?? "");
-    return product ? sum + product.price * item.quantity : sum;
+    if (!product) return sum;
+    const variant = variantsById.get(item.variant_id ?? "");
+    return sum + (variant?.price_override ?? product.price) * item.quantity;
   }, 0);
 
   return (
@@ -53,6 +63,7 @@ const Cart = () => {
                         key={item.id}
                         cartItem={item}
                         product={product}
+                        variant={variantsById.get(item.variant_id ?? "")}
                       />
                     );
                   })}

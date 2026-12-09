@@ -13,17 +13,26 @@ import { toggleCart } from "@/lib/mutations";
 import { toast } from "sonner";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { useCart } from "@/components/Providers/AllProviders";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/Shad-UI/tooltip";
 
 const AddToCart = ({
   item,
   quantity,
   itemType,
   variantId = null,
+  disabledReason,
 }: {
   item: Collection | Product | Article | Event;
   quantity: number;
   itemType: string;
   variantId?: string | null;
+  /** When set, the button is disabled and this explains why on hover. */
+  disabledReason?: string;
 }) => {
   const customerProfile = useCustomerProfile();
   const cart = useCart();
@@ -74,12 +83,13 @@ const AddToCart = ({
     handleAddToCart();
   };
 
-  return (
+  const button = (
     <Button
       variant={"outline"}
       size={"icon"}
       onClick={handleClick}
-      disabled={isPending}
+      disabled={isPending || !!disabledReason}
+      aria-label={disabledReason ?? (isInTheCart ? "Remove from cart" : "Add to cart")}
       className={cn(
         "min-w-10 hover:text-white transition-colors",
         isInTheCart
@@ -92,6 +102,22 @@ const AddToCart = ({
         className={cn("transition-transform", isPending && "animate-pulse")}
       />
     </Button>
+  );
+
+  if (!disabledReason) return button;
+
+  // A disabled button gets no pointer events, so the tooltip hangs on a span.
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} className="inline-flex">
+            {button}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>{disabledReason}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 };
 

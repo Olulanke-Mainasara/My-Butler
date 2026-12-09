@@ -303,3 +303,24 @@ export async function getPaystackBanks(): Promise<{ name: string; code: string }
   }
   return body.banks;
 }
+
+// Product variants (sizes and colours)
+export const getProductVariants = (productId: string) => {
+  return supabase
+    .from("product_variants")
+    .select("id, product_id, size, color, sku, stock_quantity, price_override, created_at, updated_at")
+    .eq("product_id", productId)
+    .order("created_at", { ascending: true });
+};
+
+export const getVariantsByIds = (ids: string[]) => {
+  return supabase
+    .from("product_variants")
+    .select("id, product_id, size, color, sku, stock_quantity, price_override, created_at, updated_at")
+    .in("id", ids);
+};
+
+// Whether brands are taking orders, and what they charge for delivery.
+export const getBrandsByIds = (ids: string[]) => {
+  return supabase.from("brands").select("id, name, delivery_fee, payouts_ready").in("id", ids);
+};

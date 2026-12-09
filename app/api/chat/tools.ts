@@ -21,7 +21,9 @@ export const searchProducts = tool({
   execute: async ({ query, minPrice, maxPrice, limit }) => {
     let request = supabase
       .from("products")
-      .select("id, slug, name, description, price, stock_quantity, product_images")
+      .select(
+        "id, slug, name, description, price, stock_quantity, product_images, product_variants(stock_quantity)",
+      )
       .limit(limit);
 
     if (query) request = request.ilike("name", `%${query}%`);
@@ -30,7 +32,18 @@ export const searchProducts = tool({
 
     const { data, error } = await request;
     if (error) return { error: error.message };
-    return { products: data };
+
+    // A product with sizes or colours keeps its stock on each variant, and
+    // products.stock_quantity is ignored for it.
+    return {
+      products: data.map(({ product_variants, ...product }) => ({
+        ...product,
+        stock_quantity:
+          product_variants.length > 0
+            ? product_variants.reduce((sum, v) => sum + v.stock_quantity, 0)
+            : product.stock_quantity,
+      })),
+    };
   },
 });
 
