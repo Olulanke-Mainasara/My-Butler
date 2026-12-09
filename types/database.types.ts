@@ -623,41 +623,50 @@ export type Database = {
       order_items: {
         Row: {
           brand_id: string
+          commission_amount: number | null
           created_at: string
           id: string
           order_id: string
           product_id: string
           product_name: string
           quantity: number
+          refund_id: string | null
           status: string
           unit_price: number
           variant_id: string | null
+          variant_label: string | null
           vendor_amount: number | null
         }
         Insert: {
           brand_id: string
+          commission_amount?: number | null
           created_at?: string
           id?: string
           order_id: string
           product_id: string
           product_name: string
           quantity: number
+          refund_id?: string | null
           status?: string
           unit_price: number
           variant_id?: string | null
+          variant_label?: string | null
           vendor_amount?: number | null
         }
         Update: {
           brand_id?: string
+          commission_amount?: number | null
           created_at?: string
           id?: string
           order_id?: string
           product_id?: string
           product_name?: string
           quantity?: number
+          refund_id?: string | null
           status?: string
           unit_price?: number
           variant_id?: string | null
+          variant_label?: string | null
           vendor_amount?: number | null
         }
         Relationships: [
@@ -683,6 +692,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "order_items_refund_id_fkey"
+            columns: ["refund_id"]
+            isOneToOne: false
+            referencedRelation: "refunds"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "order_items_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
@@ -691,34 +707,81 @@ export type Database = {
           },
         ]
       }
-      orders: {
+      order_split_plans: {
         Row: {
           created_at: string
+          order_id: string
+          plan: Json
+        }
+        Insert: {
+          created_at?: string
+          order_id: string
+          plan: Json
+        }
+        Update: {
+          created_at?: string
+          order_id?: string
+          plan?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_split_plans_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          amount_paid: number | null
+          created_at: string
           customer_id: string
+          delivery_amount: number | null
+          delivery_by_brand: Json
           id: string
+          paid_at: string | null
           paystack_reference: string | null
+          review_reason: string | null
+          reviewed_at: string | null
           shipping_address: Json | null
           status: string
+          subtotal_amount: number | null
           total_amount: number
           updated_at: string
         }
         Insert: {
+          amount_paid?: number | null
           created_at?: string
           customer_id: string
+          delivery_amount?: number | null
+          delivery_by_brand?: Json
           id?: string
+          paid_at?: string | null
           paystack_reference?: string | null
+          review_reason?: string | null
+          reviewed_at?: string | null
           shipping_address?: Json | null
           status?: string
+          subtotal_amount?: number | null
           total_amount: number
           updated_at?: string
         }
         Update: {
+          amount_paid?: number | null
           created_at?: string
           customer_id?: string
+          delivery_amount?: number | null
+          delivery_by_brand?: Json
           id?: string
+          paid_at?: string | null
           paystack_reference?: string | null
+          review_reason?: string | null
+          reviewed_at?: string | null
           shipping_address?: Json | null
           status?: string
+          subtotal_amount?: number | null
           total_amount?: number
           updated_at?: string
         }
@@ -737,6 +800,7 @@ export type Database = {
           brand_id: string
           commission_amount: number
           created_at: string | null
+          delivery_amount: number
           gross_amount: number
           id: string
           net_amount: number
@@ -747,6 +811,7 @@ export type Database = {
           brand_id: string
           commission_amount: number
           created_at?: string | null
+          delivery_amount?: number
           gross_amount: number
           id?: string
           net_amount: number
@@ -757,6 +822,7 @@ export type Database = {
           brand_id?: string
           commission_amount?: number
           created_at?: string | null
+          delivery_amount?: number
           gross_amount?: number
           id?: string
           net_amount?: number
@@ -905,6 +971,66 @@ export type Database = {
           },
         ]
       }
+      refunds: {
+        Row: {
+          amount: number
+          approved_at: string | null
+          approved_by: string | null
+          brand_id: string | null
+          brand_share_amount: number
+          created_at: string
+          id: string
+          includes_delivery: boolean
+          order_id: string
+          paystack_refund_id: string | null
+          reason: string
+          status: string
+        }
+        Insert: {
+          amount: number
+          approved_at?: string | null
+          approved_by?: string | null
+          brand_id?: string | null
+          brand_share_amount?: number
+          created_at?: string
+          id?: string
+          includes_delivery?: boolean
+          order_id: string
+          paystack_refund_id?: string | null
+          reason: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          brand_id?: string | null
+          brand_share_amount?: number
+          created_at?: string
+          id?: string
+          includes_delivery?: boolean
+          order_id?: string
+          paystack_refund_id?: string | null
+          reason?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refunds_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reviews: {
         Row: {
           created_at: string | null
@@ -955,6 +1081,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      abandon_order: { Args: { _order_id: string }; Returns: undefined }
+      create_checkout_order: {
+        Args: { _address: Json; _customer_id: string }
+        Returns: Json
+      }
       toggle_bookmark: {
         Args: { _target_id: string; _target_type: string }
         Returns: string
