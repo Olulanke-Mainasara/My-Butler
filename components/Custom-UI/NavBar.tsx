@@ -92,7 +92,9 @@ const NavBar = () => {
                     active
                       ? "text-brandLight dark:text-brandDark"
                       : overHero
-                        ? "text-white/85 hover:text-white"
+                        ? // Full white over the photo, with a soft shadow so
+                          // light patches of the image can't wash it out.
+                          "text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.35)]"
                         : "text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white"
                   }`}
                 >
@@ -116,7 +118,8 @@ const NavBar = () => {
             pathname.startsWith("/butler") && customerProfile ? "pr-11" : ""
           }`}
         >
-          {customerProfile ? (
+          {/* Already on the profile (or one of its tabs): no need to link to it. */}
+          {pathname === "/profile" || pathname.startsWith("/profile/") ? null : customerProfile ? (
             <Link
               href="/profile"
               aria-label="Your profile"

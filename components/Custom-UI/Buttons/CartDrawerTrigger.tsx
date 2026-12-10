@@ -59,7 +59,7 @@ function CartPreview({ close }: { close: (open: boolean) => void }) {
   if (summary.isEmpty) {
     return (
       <div className="px-4 pb-6 md:px-0">
-        <CartPlaceholder />
+        <CartPlaceholder onNavigate={() => close(false)} />
       </div>
     );
   }
@@ -132,6 +132,16 @@ export default function CartDrawerTrigger() {
   const customerProfile = useCustomerProfile();
   const pathname = usePathname();
   const { itemCount } = useCartSummary();
+
+  // Any link inside (a product, checkout, the shop) changes the page; close
+  // the dialog and drawer when it does, so they don't sit over the new page.
+  // Adjusted while rendering rather than in an effect, per React's guidance.
+  const [shownOn, setShownOn] = React.useState(pathname);
+  if (shownOn !== pathname) {
+    setShownOn(pathname);
+    setOpen(false);
+    setOpenMobile(false);
+  }
 
   return (
     <>

@@ -56,6 +56,14 @@ export default function NotificationsDrawerTrigger() {
   const notifications = useNotifications();
   const unread = !!notifications?.some((n) => n.is_read === false);
 
+  // Close when the page changes (a link in a notification's detail, say).
+  const [shownOn, setShownOn] = React.useState(pathname);
+  if (shownOn !== pathname) {
+    setShownOn(pathname);
+    setOpen(false);
+    setOpenMobile(false);
+  }
+
   return (
     <>
       <div

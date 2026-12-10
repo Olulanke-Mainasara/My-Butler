@@ -6,7 +6,12 @@ import { Button } from "@/components/Shad-UI/button";
 
 // Both pictures render and CSS picks one, so system dark mode gets the
 // right art without waiting for the theme to load.
-export function CartPlaceholder() {
+export function CartPlaceholder({
+  onNavigate,
+}: {
+  /** Closes the dialog or drawer it's shown in, if any. */
+  onNavigate?: () => void;
+}) {
   return (
     <section className="flex h-full flex-col items-center justify-center py-6 text-center animate-rise-in">
       <Image src={emptyCartLight} alt="" className="size-44 md:size-52 dark:hidden" />
@@ -16,7 +21,9 @@ export function CartPlaceholder() {
         Pieces you add from the shop will wait for you here.
       </p>
       <Button className="mt-5" asChild>
-        <Link href="/shop">Browse the shop</Link>
+        <Link href="/shop" onClick={onNavigate}>
+          Browse the shop
+        </Link>
       </Button>
     </section>
   );
