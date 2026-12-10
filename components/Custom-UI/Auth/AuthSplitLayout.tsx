@@ -20,16 +20,20 @@ export default function AuthSplitLayout({
 }) {
   return (
     <div className="grid min-h-svh md:grid-cols-2">
-      <div className="relative h-44 md:sticky md:top-0 md:h-svh md:self-start">
-        <Image
-          src={image}
-          alt={imageAlt}
-          fill
-          priority
-          placeholder="blur"
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover object-top"
-        />
+      <div className="h-44 md:sticky md:top-0 md:h-svh md:self-start">
+        {/* next/image `fill` needs a relative parent; the outer box is the
+            one that sticks on desktop. */}
+        <div className="relative h-full w-full">
+          <Image
+            src={image}
+            alt={imageAlt}
+            fill
+            priority
+            placeholder="blur"
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover object-top"
+          />
+        </div>
       </div>
       <div className="flex flex-col px-6 py-8 md:px-12 md:py-10">
         <Link href="/" aria-label="Drape home" className="w-fit">

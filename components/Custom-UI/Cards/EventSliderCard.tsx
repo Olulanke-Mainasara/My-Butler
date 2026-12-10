@@ -25,7 +25,6 @@ export default function EventSliderCard({ item }: { item: Event }) {
         src={item.display_image || "/placeholder.svg"}
         fill
         sizes="(max-width: 767px) 85vw, 70vw"
-        quality={90}
         alt={item.title}
       />
 

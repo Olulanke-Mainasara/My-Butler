@@ -206,6 +206,10 @@ diff policy changes in code review.
       creates the buckets (`products`, `collections`, `events`, `news`,
       `avatars`, `camera-pictures`) or their policies, so a fresh
       `supabase start` has none and every upload fails locally.
+      Done on 2026-12-10 for the local-only `Local development` bucket, which
+      holds seed.sql's images. It's declared in `config.toml` with files in
+      `supabase/storage/local-development`, so `supabase db reset` restores
+      it. The upload buckets above are still open.
 
 All migrations were applied via `mcp__Supabase__apply_migration` against
 project `lizntcmxpepbnqbmmfvk` (My-Butler) and verified afterward with
