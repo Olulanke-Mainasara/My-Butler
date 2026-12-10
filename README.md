@@ -70,7 +70,15 @@ With a local Supabase stack:
 ```bash
 supabase start
 supabase db reset   # applies supabase/migrations and loads supabase/seed.sql
+npm run paystack:seed   # gives the seeded brands real Paystack test subaccounts
 ```
+
+The seed's brands come with placeholder Paystack subaccount codes, which
+Paystack doesn't recognise, so checkout fails with "Some subaccount(s) could
+not be found" until you run `npm run paystack:seed`. It only runs against a
+local Supabase stack with a `sk_test_` Paystack key, uses Paystack's test bank
+details, and reuses the subaccounts it made on earlier runs. Run it again
+after every `supabase db reset`.
 
 With a hosted project, link it and push the migrations instead:
 

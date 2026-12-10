@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "paystack:seed": "node scripts/seed-paystack-subaccounts.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.33",
