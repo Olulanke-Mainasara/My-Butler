@@ -124,6 +124,13 @@ file_size_limit = "50MiB"
 # allowed_mime_types = ["image/png", "image/jpeg"]
 # objects_path = "./images"
 
+# Local-only bucket that the image URLs in seed.sql point at. Storage lives
+# in the database, so `supabase db reset` empties it; these files are put
+# back from supabase/storage/local-development.
+[storage.buckets."Local development"]
+public = true
+objects_path = "./storage/local-development"
+
 # Allow connections via S3 compatible clients
 [storage.s3_protocol]
 enabled = true
