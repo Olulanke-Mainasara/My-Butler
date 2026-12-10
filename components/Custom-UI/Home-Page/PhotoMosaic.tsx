@@ -28,8 +28,6 @@ type Tile = {
   /** Tiles that open a page show its name on hover (always on touch). */
   href?: string;
   label?: string;
-  /** Share of the row's height, for a tile shorter than its neighbour. */
-  height?: number;
 };
 
 type Row = {
@@ -40,8 +38,7 @@ type Row = {
 
 // The grid is two independent halves, each a stack of rows that hold one
 // wide photo or two side by side. Heights come from the reference layout,
-// so both halves come out the same total height. The third right-hand row
-// keeps the reference's short tile with a gap beneath it.
+// so both halves come out the same total height. Every tile fills its row.
 const HALF_WIDTH = 676;
 
 const LEFT: Row[] = [
@@ -158,7 +155,7 @@ const RIGHT: Row[] = [
       {
         image: CreamKnit,
         alt: "A man in a cream ribbed turtleneck",
-        height: 419 / 504,
+        position: "center 20%",
       },
       {
         image: Collections,
@@ -193,25 +190,22 @@ function MosaicTile({ tile, wide }: { tile: Tile; wide: boolean }) {
   );
 
   // Tiles stretch to fill their row, whose height comes from its
-  // aspect-ratio; that's what gives the fill image something to fill. The
-  // one shorter tile opts out with self-start and a percentage height.
+  // aspect-ratio; that's what gives the fill image something to fill.
   const box = cn(
     "group relative block overflow-hidden bg-neutral-200 dark:bg-neutral-900",
     wide ? "col-span-2" : "",
-    tile.height && "self-start",
   );
-  const style = tile.height ? { height: `${tile.height * 100}%` } : undefined;
 
   if (!tile.href) {
     return (
-      <div className={box} style={style}>
+      <div className={box}>
         {photo}
       </div>
     );
   }
 
   return (
-    <Link href={tile.href} className={cn(box, "outline-offset-2")} style={style}>
+    <Link href={tile.href} className={cn(box, "outline-offset-2")}>
       {photo}
       {/* Fades in on hover; always shown where there's no hover. */}
       <div className="pointer-events-none absolute inset-0 flex items-end bg-linear-to-t from-black/70 via-black/10 to-transparent p-3 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 md:p-4 [@media(hover:none)]:opacity-100">

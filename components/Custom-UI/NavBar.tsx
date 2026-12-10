@@ -8,6 +8,24 @@ import { useCustomerProfile } from "../Providers/UserProvider";
 import { User } from "lucide-react";
 import DrapeLogo from "@/components/Custom-UI/Brand/DrapeLogo";
 import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
+import { useSyncExternalStore } from "react";
+
+// Past this many pixels the navbar takes on its background.
+const SCROLL_THRESHOLD = 8;
+
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
+/** Whether the page has scrolled; only changes when it crosses the threshold. */
+function useScrolled() {
+  return useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > SCROLL_THRESHOLD,
+    () => false,
+  );
+}
 
 const links = [
   { name: "Shop", href: "/shop" },
@@ -22,16 +40,22 @@ const NavBar = () => {
   const customerProfile = useCustomerProfile();
   const isOverlayPage = pathname === "/camera";
   const inDashboard = pathname.startsWith("/brand-dashboard");
+  const scrolled = useScrolled();
+  // At the top of the homepage the navbar sits on the hero photo, so it
+  // goes white until the visitor scrolls.
+  const overHero = pathname === "/" && !scrolled;
 
   // Auth pages are full-screen splits with their own logo.
   if (pathname.startsWith("/auth")) return null;
 
   return (
     <header
-      className={`fixed z-50 top-0 w-full h-16 ${
+      className={`fixed z-50 top-0 w-full h-16 border-b transition-[background-color,border-color,color] duration-300 ease-out ${
         isOverlayPage
-          ? "bg-black/40 text-white"
-          : "bg-lightBackground dark:bg-darkBackground border-b border-transparent"
+          ? "border-transparent bg-black/40 text-white"
+          : scrolled
+            ? "bg-lightBackground dark:bg-darkBackground"
+            : `border-transparent bg-transparent ${overHero ? "text-white" : ""}`
       }`}
     >
       <div className="flex items-center justify-between w-full h-full py-3 px-4 md:px-5">
@@ -49,7 +73,7 @@ const NavBar = () => {
               isOverlayPage ? "hidden" : ""
             }`}
           >
-            <DrapeLogo size={28} />
+            <DrapeLogo size={28} threadClassName={overHero ? "stroke-brandDark" : undefined} />
           </Link>
         </div>
 
@@ -65,7 +89,9 @@ const NavBar = () => {
                   className={`group relative py-1 text-[15px] transition-colors duration-150 ${
                     active
                       ? "text-brandLight dark:text-brandDark"
-                      : "text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white"
+                      : overHero
+                        ? "text-white/85 hover:text-white"
+                        : "text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white"
                   }`}
                 >
                   {link.name}
