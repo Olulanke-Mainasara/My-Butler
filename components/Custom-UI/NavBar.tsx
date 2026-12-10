@@ -52,7 +52,7 @@ const NavBar = () => {
     <header
       className={`fixed z-50 top-0 w-full h-16 border-b transition-[background-color,border-color,color] duration-300 ease-out ${
         isOverlayPage
-          ? "border-transparent bg-black/40 text-white"
+          ? "border-transparent bg-transparent text-white"
           : scrolled
             ? "bg-lightBackground dark:bg-darkBackground"
             : `border-transparent bg-transparent ${overHero ? "text-white" : ""}`
@@ -77,7 +77,9 @@ const NavBar = () => {
           </Link>
         </div>
 
-        {!inDashboard && (
+        {/* The camera is full screen: only the menu and profile buttons
+            sit over it, no links, cart or notifications. */}
+        {!inDashboard && !isOverlayPage && (
           <nav className="hidden md:flex items-center gap-7">
             {links.map((link) => {
               const active =
@@ -132,12 +134,12 @@ const NavBar = () => {
             </Link>
           ) : null}
 
-          {pathname !== "/cart" && pathname !== "/checkout" && !inDashboard && (
+          {pathname !== "/cart" && pathname !== "/checkout" && !inDashboard && !isOverlayPage && (
             <CartDrawerTrigger />
           )}
 
           {inDashboard && <ThemeToggler />}
-          <NotificationsDrawerTrigger />
+          {!isOverlayPage && <NotificationsDrawerTrigger />}
         </div>
       </div>
     </header>

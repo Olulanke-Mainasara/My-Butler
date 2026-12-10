@@ -87,17 +87,16 @@ supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 
+The migrations also create the storage buckets (`avatars`,
+`camera-pictures`, `products`, `collections`, `events`, `news`) and their
+owner-only upload policies.
+
 Apply every migration before deploying: the catalog pages load in batches
 ordered by `created_at`, and the migrations make that column required and
 add the indexes the batches use.
 
 A few things aren't in the migrations yet:
 
-- **Storage buckets.** Create these public buckets: `avatars`,
-  `camera-pictures`, `products`, `collections`, `events` and `news`. Uploads
-  are owner-scoped: avatar file names start with the user's id, and the other
-  buckets use the user's id as the first folder, so give each bucket policies
-  that only let users write under their own id.
 - **The first admin.** Admins can't be created from the app. Add one by
   user id:
 

@@ -7,12 +7,30 @@ import { toast } from "sonner";
 import { base64ToFile } from "@/lib/utils";
 import { supabase } from "@/lib/supabase/client";
 import { CAMERA_PICTURES_BUCKET } from "@/lib/mutations";
-import { Download, Share, X } from "lucide-react";
+import { Check, Download, Share, X } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { useTransitionRouter } from "next-view-transitions";
 import { Dialog, DialogContent } from "@/components/Shad-UI/dialog";
 import { useQueryClient } from "@tanstack/react-query";
+
+/**
+ * What to tell someone whose photo didn't save. Supabase's own messages
+ * ("Bucket not found", "new row violates row-level security policy") mean
+ * nothing to a customer, so they go to the console instead.
+ */
+function saveErrorMessage(message: string | undefined) {
+  if (/row-level security|unauthori[sz]ed|jwt/i.test(message ?? "")) {
+    return "Your session has expired. Log in again to save photos.";
+  }
+  if (/too large|exceeded the maximum/i.test(message ?? "")) {
+    return "That photo is too large to save.";
+  }
+  if (/bucket not found/i.test(message ?? "")) {
+    return "Saving photos isn't available right now. Please try again later.";
+  }
+  return "We couldn't save your photo. Check your connection and try again.";
+}
 
 const Camera = () => {
   const customerProfile = useCustomerProfile();
@@ -28,14 +46,14 @@ const Camera = () => {
     setCapturedImage(imageData);
 
     // Convert Base64 string to a File object
-    const file = base64ToFile(imageData, `IMG_${Date.now()}.png`);
+    const file = base64ToFile(imageData, `IMG_${Date.now()}.jpg`);
     setFile(file);
   };
 
   const handleDirectShare = async () => {
     if (!file) {
       setSavingPicture(false);
-      toast.error("No image to upload");
+      toast.error("Take a photo first.");
       return;
     }
 
@@ -49,10 +67,10 @@ const Camera = () => {
         });
         return;
       } catch {
-        toast.info("Sharing canceled or failed.");
+        // Closing the share sheet rejects too; nothing to tell them.
       }
     } else {
-      toast.info("Sharing is not supported on this device.");
+      toast.info("Sharing isn't available on this device. Use download instead.");
     }
   };
 
@@ -60,9 +78,9 @@ const Camera = () => {
     // Some relevant checks
     if (!customerProfile) {
       setSavingPicture(false);
-      toast.info("You need to log in first", {
+      toast.info("Log in to save photos to your gallery.", {
         action: {
-          label: "Login",
+          label: "Log in",
           onClick: () => router.push("/auth/login"),
         },
       });
@@ -70,13 +88,13 @@ const Camera = () => {
     }
 
     if (saved) {
-      toast.info("Image already saved");
+      toast.info("This photo is already in your gallery.");
       return;
     }
 
     if (!file) {
       setSavingPicture(false);
-      toast.error("No image to upload");
+      toast.error("Take a photo first.");
       return;
     }
 
@@ -91,9 +109,8 @@ const Camera = () => {
       .upload(filePath, file, { contentType: file.type });
 
     if (error) {
-      toast.error("Upload error", {
-        description: error.message,
-      });
+      console.error("camera: upload failed", error.message);
+      toast.error(saveErrorMessage(error.message));
     } else {
       // Get the public url of the image
       const { data: urlData } = supabase.storage
@@ -113,11 +130,12 @@ const Camera = () => {
       if (error) {
         await supabase.storage.from(CAMERA_PICTURES_BUCKET).remove([data.path]);
 
-        toast.error("Upload error", {
-          description: error.message,
-        });
+        console.error("camera: saving the picture record failed", error.message);
+        toast.error(saveErrorMessage(error.message));
       } else {
-        toast.success("Image saved successfully");
+        toast.success("Saved to your gallery", {
+          action: { label: "View", onClick: () => router.push("/profile/gallery") },
+        });
         setSaved(true);
 
         // Simply invalidate all image queries
@@ -135,14 +153,6 @@ const Camera = () => {
   return capturedImage !== "" ? (
     <>
       <div className="absolute inset-0 w-full z-30">
-        {savingPicture && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center backdrop-brightness-50">
-            <p className="flex gap-2 text-xl">
-              <Icons.spinner className="animate-spin" />
-              Saving
-            </p>
-          </div>
-        )}
 
         <Image
           src={capturedImage}
@@ -152,37 +162,62 @@ const Camera = () => {
           className="w-full h-full object-cover"
         />
 
-        <div className="absolute w-full bottom-4 flex items-center justify-center gap-20 text-white">
+        <div className="absolute w-full bottom-0 p-6 pb-8 flex items-center justify-center gap-16 text-white">
           <a
             href={capturedImage}
-            download={file?.name ?? "IMG.png"}
-            className="hidden xl:block"
+            download={file?.name ?? "IMG.jpg"}
+            aria-label="Download photo"
+            className="hidden transition-transform active:scale-90 xl:block"
           >
-            <Download size={25} />
+            <Download size={26} />
           </a>
-          <button onClick={handleDirectShare} className="xl:hidden">
-            <Download size={25} />
+          <button
+            type="button"
+            aria-label="Download photo"
+            onClick={handleDirectShare}
+            className="transition-transform active:scale-90 xl:hidden"
+          >
+            <Download size={26} />
           </button>
           <button
-            className="px-6 py-2 text-xl rounded-full bg-white hover:bg-black text-black hover:text-white transition-colors border"
+            type="button"
+            className="flex h-12 min-w-32 items-center justify-center gap-2 rounded-full bg-white px-6 text-lg font-medium text-black transition-transform duration-150 ease-out active:scale-95 disabled:opacity-70"
             onClick={handleSave}
+            disabled={savingPicture}
           >
-            Save
+            {saved ? (
+              <>
+                <Check key="saved" className="size-5 animate-count-bump" /> Saved
+              </>
+            ) : savingPicture ? (
+              <>
+                <Icons.spinner className="size-5 animate-spin" /> Saving
+              </>
+            ) : (
+              "Save"
+            )}
           </button>
-          <button onClick={handleDirectShare}>
-            <Share size={25} />
+          <button
+            type="button"
+            aria-label="Share photo"
+            onClick={handleDirectShare}
+            className="transition-transform active:scale-90"
+          >
+            <Share size={26} />
           </button>
         </div>
       </div>
 
       <button
-        className="absolute top-3 z-40 right-3 text-white"
+        type="button"
+        aria-label="Discard photo and retake"
+        className="absolute top-20 z-40 right-4 flex size-10 items-center justify-center rounded-full bg-black/50 text-white transition-transform active:scale-90"
         onClick={() => {
           setSaved(false);
           setCapturedImage("");
         }}
       >
-        <X size={25} />
+        <X size={22} />
       </button>
     </>
   ) : (
