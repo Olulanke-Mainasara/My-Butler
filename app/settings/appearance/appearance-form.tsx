@@ -18,16 +18,13 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/Shad-UI/radio-group";
 import { useTheme } from "next-themes";
 import { appearanceFormSchema } from "@/lib/schemas";
+import { useMounted } from "@/hooks/use-mounted";
 
 type AppearanceFormValues = z.infer<typeof appearanceFormSchema>;
 
 export function AppearanceForm() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const form = useForm<AppearanceFormValues>({
     resolver: zodResolver(appearanceFormSchema),

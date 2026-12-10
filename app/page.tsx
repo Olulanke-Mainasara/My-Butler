@@ -12,80 +12,88 @@ import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import Footer from "@/components/Custom-UI/Footer";
 import ShopByCategory from "@/components/Custom-UI/Home-Page/ShopByCategory";
 import PagesBentoSection from "@/components/Custom-UI/Home-Page/PagesBentoSection";
-import {
-  MOCK_COLLECTIONS,
-  MOCK_EVENTS,
-  MOCK_ARTICLES,
-  MOCK_BRANDS,
-  MOCK_PRODUCTS,
-} from "@/lib/mock-data";
 import TopStoriesSection from "@/components/Custom-UI/Home-Page/TopStoriesSection";
 import AnticipatedEventsSection from "@/components/Custom-UI/Home-Page/AnticipatedEventsSection";
 import FeaturedBrandsSection from "@/components/Custom-UI/Home-Page/FeaturedBrandsSection";
 import DiverseCollectionsSection from "@/components/Custom-UI/Home-Page/DiverseCollectionsSection";
 import HeroSection from "@/components/Custom-UI/Home-Page/HeroSection";
 import NewArrivalsSection from "@/components/Custom-UI/Home-Page/NewArrivalsSection";
+import { LAUNCH } from "@/components/Custom-UI/Home-Page/launch-content";
+import { sectionState } from "@/lib/launch-state";
+
+// Each section shows real items once it has at least this many; until then
+// it shows its launch version rather than a sparse or half-empty layout.
+const MIN_ITEMS = {
+  hero: 1,
+  products: 4,
+  collections: 3,
+  brands: 2,
+  events: 1,
+  news: 1,
+};
 
 export default function HomePage() {
-  const { data: rawCollections, isLoading: isLoadingCollections } = useQuery(
-    getCollections({ pageSize: 8 }),
-  );
-  const { data: rawEvents, isLoading: isLoadingEvents } = useQuery(
-    getEvents({ pageSize: 4 }),
-  );
-  const { data: rawNews, isLoading: isLoadingNews } = useQuery(
-    getArticles({ pageSize: 4 }),
-  );
-  const { data: rawBrands, isLoading: isLoadingBrands } = useQuery(
-    getBrands({
-      pageSize: 4,
-    }),
-  );
-  const { data: rawProducts, isLoading: isLoadingProducts } = useQuery(
-    getProducts({ pageSize: 8 }),
-  );
+  const collectionsQuery = useQuery(getCollections({ pageSize: 8 }));
+  const eventsQuery = useQuery(getEvents({ pageSize: 4 }));
+  const newsQuery = useQuery(getArticles({ pageSize: 4 }));
+  const brandsQuery = useQuery(getBrands({ pageSize: 4 }));
+  const productsQuery = useQuery(getProducts({ pageSize: 8 }));
 
-  // Temporary: fall back to mock data when live data is empty/unreachable,
-  const collections =
-    rawCollections && rawCollections.length > 0
-      ? rawCollections
-      : MOCK_COLLECTIONS;
-  const events = rawEvents && rawEvents.length > 0 ? rawEvents : MOCK_EVENTS;
-  const news = rawNews && rawNews.length > 0 ? rawNews : MOCK_ARTICLES;
-  const brands = rawBrands && rawBrands.length > 0 ? rawBrands : MOCK_BRANDS;
-  const products =
-    rawProducts && rawProducts.length > 0 ? rawProducts : MOCK_PRODUCTS;
+  const collections = collectionsQuery.data ?? [];
+  const events = eventsQuery.data ?? [];
+  const news = newsQuery.data ?? [];
+  const brands = brandsQuery.data ?? [];
+  const products = productsQuery.data ?? [];
+
+  const heroState = sectionState(collectionsQuery, MIN_ITEMS.hero);
+  const launchIf = <K extends keyof typeof LAUNCH>(
+    query: Parameters<typeof sectionState>[0],
+    min: number,
+    key: K,
+  ) => (sectionState(query, min) === "launch" ? LAUNCH[key] : undefined);
 
   return (
     <>
       <div className="pb-5 space-y-16 md:space-y-20">
-        <HeroSection collections={collections} />
+        <HeroSection collections={collections} state={heroState} />
 
         <ShopByCategory />
 
         <NewArrivalsSection
           products={products}
-          isLoadingProducts={isLoadingProducts}
+          isLoadingProducts={productsQuery.isLoading}
+          launch={launchIf(productsQuery, MIN_ITEMS.products, "newArrivals")}
         />
 
         <DiverseCollectionsSection
           collections={collections}
-          isLoadingCollections={isLoadingCollections}
+          isLoadingCollections={collectionsQuery.isLoading}
+          launch={launchIf(
+            collectionsQuery,
+            MIN_ITEMS.collections,
+            "collections",
+          )}
         />
 
         <FeaturedBrandsSection
           brands={brands}
-          isLoadingBrands={isLoadingBrands}
+          isLoadingBrands={brandsQuery.isLoading}
+          launch={launchIf(brandsQuery, MIN_ITEMS.brands, "brands")}
         />
 
         <AnticipatedEventsSection
           events={events}
-          isLoadingEvents={isLoadingEvents}
+          isLoadingEvents={eventsQuery.isLoading}
+          launch={launchIf(eventsQuery, MIN_ITEMS.events, "events")}
         />
 
         <PagesBentoSection />
 
-        <TopStoriesSection news={news} isLoadingNews={isLoadingNews} />
+        <TopStoriesSection
+          news={news}
+          isLoadingNews={newsQuery.isLoading}
+          launch={launchIf(newsQuery, MIN_ITEMS.news, "stories")}
+        />
       </div>
       <Footer />
     </>

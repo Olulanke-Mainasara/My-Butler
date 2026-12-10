@@ -136,19 +136,73 @@ export function getURL() {
  * spaces with a single hyphen, and trims any extra hyphens from the
  * beginning and end of the string.
  *
+ * Accents are folded to their base letter first, so names like "Àdìrẹ"
+ * become "adire" instead of losing those letters entirely.
+ *
  * @example
  * generateSlug("Hello World!") // => "hello-world"
+ * generateSlug("Àdìrẹ Kaftan") // => "adire-kaftan"
  *
  * @param name - The string to convert to a slug.
  * @returns The slugified string.
  */
 export function generateSlug(name: string): string {
   return name
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^\w\s-]/g, "")
+    .trim()
     .replace(/\s+/g, "-")
     .replace(/--+/g, "-")
-    .trim();
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Slug for a brand's catalog row (product, collection, event, article).
+ *
+ * `slug` is UNIQUE across every brand on products, events, and news, so a
+ * slug built from the name alone made a second "White T-Shirt" fail to
+ * save. Appending the start of the row's own id (the same convention as
+ * supabase/seed.sql) keeps it unique and stable across renames.
+ */
+export function generateItemSlug(name: string, id: string): string {
+  return `${generateSlug(name) || "item"}-${id.slice(0, 8)}`;
+}
+
+/**
+ * A random v4 UUID. crypto.randomUUID() only exists in secure contexts
+ * (https or localhost), so this falls back to generateUUID() when the app
+ * is opened over plain http, e.g. on a phone via the dev machine's LAN IP.
+ */
+export function newId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : generateUUID();
+}
+
+/**
+ * Lower-case extension for a storage object name, taken from the file name
+ * (or its MIME type when the name has none) and reduced to [a-z0-9], so it
+ * is always a character set Supabase Storage accepts in keys.
+ */
+export function getFileExtension(file: File): string {
+  const fromName = file.name.includes(".") ? file.name.split(".").pop() : "";
+  const fromType = file.type.split("/")[1]?.split("+")[0];
+  return (fromName || fromType || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * A unique, storage-safe object name for an upload: `${uuid}.${ext}`.
+ *
+ * Never upload under the user's original file name: phones hand over the
+ * same names constantly ("image.jpg"), which silently overwrote other
+ * items' images, and Supabase Storage rejects keys with non-ASCII
+ * characters (accents, emoji, the special space in macOS screenshot names).
+ */
+export function buildStorageObjectName(file: File): string {
+  const ext = getFileExtension(file);
+  return ext ? `${newId()}.${ext}` : newId();
 }
 
 /**
@@ -277,4 +331,9 @@ export function convertRawPriceToReadablePrice(rawPrice: number): string {
     style: "currency",
     currency: "NGN",
   });
+}
+
+/** "M / Black", "M" or "Black": how a variant is named in the cart and orders. */
+export function variantLabel(v: { size: string | null; color: string | null }): string {
+  return [v.size, v.color].filter((part) => part && part.trim()).join(" / ");
 }

@@ -1,16 +1,25 @@
 "use client";
 import BrandCard from "@/components/Custom-UI/Cards/BrandCard";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
+import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getBrands } from "@/lib/fetches";
+import { getPublicBrandsCount } from "@/lib/fetches";
+import { getCatalogLead } from "@/lib/catalog";
+import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 
 const Brands = () => {
-  const { data: brands } = useQuery(getBrands());
+  // The newest brands feed the hero thumbnails; the full directory loads in
+  // batches in the grid below. The count is exact so it only includes brands
+  // the visitor can actually see.
+  const { data: brands, isLoading, isError } = useQuery(
+    getCatalogLead("brands", 3),
+  );
+  const { count } = useQuery(getPublicBrandsCount());
 
-  const heroBrands = (brands ?? []).slice(0, 3);
-  const brandCount = brands?.length ?? 0;
+  const heroBrands = brands ?? [];
+  const brandCount = count ?? 0;
 
   const TextPanel = (
     <div className="rounded-2xl bg-darkBackground dark:bg-lightBackground text-white dark:text-black p-6 md:p-8 flex flex-col justify-center gap-3 md:col-span-2 md:row-span-2">
@@ -126,26 +135,27 @@ const Brands = () => {
               )}
             </div>
           </>
-        ) : (
+        ) : isLoading ? (
           <div className="w-full h-72 md:h-96 xl:h-128 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+        ) : (
+          TextPanel
         )}
       </section>
 
-      <section className="px-4 md:px-5 h-full">
-        {!brands || brands.length === 0 ? (
-          <LoadingSkeleton
-            length={5}
-            className="grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5"
-          />
-        ) : (
-          <section className="pb-4 h-full overflow-y-scroll">
-            <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {brands.map((brand) => (
-                <BrandCard key={brand.id} item={brand} />
-              ))}
-            </section>
-          </section>
-        )}
+      <section className="px-4 md:px-5 pb-4">
+        <CatalogGrid
+          table="brands"
+          itemLabel="brands"
+          gridClassName="grid grid-cols-2 md:grid-cols-4 gap-4"
+          renderItem={(brand) => <BrandCard item={brand} />}
+          skeleton={
+            <LoadingSkeleton
+              length={5}
+              className="grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5"
+            />
+          }
+          emptyState={<ListPlaceholder label="brands" isError={isError} />}
+        />
       </section>
     </main>
   );

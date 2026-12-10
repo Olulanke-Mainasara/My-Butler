@@ -19,14 +19,20 @@ import {
 import { BellDot } from "lucide-react";
 import NotificationCard from "../Cards/NotificationCard";
 import { useNotifications } from "@/components/Providers/AllProviders";
-import { useCustomerProfile } from "@/components/Providers/UserProvider";
+import {
+  useBrandProfile,
+  useCustomerProfile,
+} from "@/components/Providers/UserProvider";
 import { NotificationsPlaceholder } from "../Placeholders/NotificationsPlaceholder";
 import { usePathname } from "next/navigation";
-import { LoginPlaceholder } from "../Placeholders/LoginPlaceholder";
+import { ProfileStatusFallback } from "../Placeholders/ProfileStatusFallback";
 export default function NotificationsDrawerTrigger() {
   const [open, setOpen] = React.useState(false);
   const [openMobile, setOpenMobile] = React.useState(false);
   const customerProfile = useCustomerProfile();
+  const brandProfile = useBrandProfile();
+  // Brands get notifications too (new orders), read by brand_id.
+  const signedIn = !!customerProfile || !!brandProfile;
   const pathname = usePathname();
   const notifications = useNotifications();
 
@@ -51,8 +57,8 @@ export default function NotificationsDrawerTrigger() {
                 Preview your recent notifications.
               </DrawerDescription>
             </DrawerHeader>
-            {!customerProfile ? (
-              <LoginPlaceholder
+            {!signedIn ? (
+              <ProfileStatusFallback
                 info="your recent notifications"
                 close={setOpenMobile}
               />
@@ -89,8 +95,8 @@ export default function NotificationsDrawerTrigger() {
                 Preview your recent notifications.
               </DialogDescription>
             </DialogHeader>
-            {!customerProfile ? (
-              <LoginPlaceholder
+            {!signedIn ? (
+              <ProfileStatusFallback
                 info="your recent notifications"
                 close={setOpen}
               />

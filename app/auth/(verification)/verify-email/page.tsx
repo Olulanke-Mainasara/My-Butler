@@ -1,96 +1,113 @@
 "use client";
 
-import React from "react";
+import React, { use } from "react";
 import { Button } from "@/components/Shad-UI/button";
 import { Link } from "next-view-transitions";
-import { MailCheck, MailPlus, ClipboardCheck } from "lucide-react";
 import { useAuth } from "@/components/Providers/AllProviders";
-import { ROLE_BRAND } from "@/lib/roles";
+import { ROLE_BRAND, getUserRole } from "@/lib/roles";
+import { ResendConfirmationForm } from "@/components/Custom-UI/ResendConfirmationForm";
+import AuthSplitLayout, {
+  AuthHeading,
+} from "@/components/Custom-UI/Auth/AuthSplitLayout";
+import VerifyImage from "@/public/Photos/auth/verify-email.jpg";
 
-const VerifyEmail = () => {
+function ResendSection() {
+  return (
+    <div className="flex flex-col gap-2 border-t border-neutral-200 pt-6 dark:border-neutral-800">
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        Didn&apos;t get it? Check your spam folder, or send a new link.
+      </p>
+      <ResendConfirmationForm />
+    </div>
+  );
+}
+
+function BackToDrape() {
+  return (
+    <Button size="lg" variant="outline" className="w-fit" asChild>
+      <Link href="/">Back to Drape</Link>
+    </Button>
+  );
+}
+
+const VerifyEmail = ({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) => {
+  const { account, error } = use(searchParams);
   const userSession = useAuth();
-  const isBrandSignup = userSession?.user_metadata?.role_id === ROLE_BRAND;
+  // Right after signup there's no session (it only exists once the email is
+  // confirmed), so the signup form says which account type this was.
+  const isBrandSignup =
+    account === "brand" || getUserRole(userSession) === ROLE_BRAND;
+  // Set by /auth/confirm when a confirmation link was expired or used.
+  const linkFailed = typeof error === "string";
 
   return (
-    <div className="h-screen flex items-center justify-center px-4">
-      {userSession?.confirmed_at ? (
-        <div className="space-y-4 border border-darkBackground dark:border-lightBackground p-4 rounded-lg dark:text-white text-center">
-          <div className="flex flex-col items-center gap-3">
-            <MailCheck
-              size={70}
-              className="text-brandLight dark:text-brandDark"
+    <AuthSplitLayout
+      image={VerifyImage}
+      imageAlt="A smiling woman in a strapless sunburst-print dress"
+    >
+      <div className="flex flex-col gap-6">
+        {linkFailed ? (
+          <>
+            <AuthHeading
+              title="This link has expired"
+              description="Confirmation links only work once and expire after a while. Enter your email and we'll send you a fresh one."
             />
-            <h1 className="text-4xl">Email verified</h1>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <p>
-              Your email{" "}
-              <span className="font-bold text-brandLight dark:text-brandDark">
-                {userSession?.email}
-              </span>{" "}
-              has been verified.
+            <ResendConfirmationForm />
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              Already confirmed?{" "}
+              <Link href="/auth/login" className="underline underline-offset-4">
+                Log in
+              </Link>
             </p>
-            <p className="max-w-md">
-              You can return to your previous tab and close this one or go back
-              to the home page
-            </p>
-          </div>
-
-          <Button size={"lg"} asChild>
-            <Link href={"/"}>Home</Link>
-          </Button>
-        </div>
-      ) : isBrandSignup ? (
-        <div className="space-y-4 border border-darkBackground dark:border-lightBackground p-4 rounded-lg dark:text-white text-center">
-          <div className="flex flex-col items-center gap-3">
-            <ClipboardCheck
-              size={70}
-              className="text-brandLight dark:text-brandDark"
+          </>
+        ) : userSession?.confirmed_at ? (
+          <>
+            <AuthHeading
+              title="Your email is verified"
+              description={
+                <>
+                  <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                    {userSession.email}
+                  </span>{" "}
+                  is confirmed. You can close this tab or carry on here.
+                </>
+              }
             />
-            <h1 className="text-4xl">Application submitted</h1>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <p className="max-w-md">
-              Thanks for applying to sell on My Butler. First, verify your
-              email - check your inbox and click the link we sent.
-            </p>
-            <p className="max-w-md">
-              Once verified, you can start setting up your products,
-              collections, events, and articles right away. Your brand won&apos;t
-              be visible to customers until an admin reviews and approves it -
-              we&apos;ll notify you as soon as a decision is made.
-            </p>
-          </div>
-
-          <Button size={"lg"} asChild>
-            <Link href={"/"}>Home</Link>
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-4 border border-darkBackground dark:border-lightBackground p-4 rounded-lg dark:text-white text-center">
-          <div className="flex flex-col items-center gap-3">
-            <MailPlus
-              size={70}
-              className="text-brandLight dark:text-brandDark"
+            <Button size="lg" className="w-fit" asChild>
+              <Link href="/">Start exploring</Link>
+            </Button>
+          </>
+        ) : isBrandSignup ? (
+          <>
+            <AuthHeading
+              title="Application received"
+              description="Thanks for applying to sell on Drape. First, confirm your email: check your inbox and click the link we sent."
             />
-            <h1 className="text-4xl">Verify email address</h1>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <p>A verification email has been sent to your email.</p>
-            <p className="max-w-md">
-              Please check your email and click the verification link.
+            <p className="text-neutral-600 dark:text-neutral-400">
+              Once you&apos;re confirmed, you can set up your products,
+              collections, events and stories straight away. Customers will see
+              your brand after an admin approves it, and we&apos;ll let you know
+              as soon as that happens.
             </p>
-          </div>
-
-          <Button size={"lg"} asChild>
-            <Link href={"/"}>Home</Link>
-          </Button>
-        </div>
-      )}
-    </div>
+            <ResendSection />
+            <BackToDrape />
+          </>
+        ) : (
+          <>
+            <AuthHeading
+              title="Check your email"
+              description="We've sent you a link to confirm your email. Click it to finish creating your account."
+            />
+            <ResendSection />
+            <BackToDrape />
+          </>
+        )}
+      </div>
+    </AuthSplitLayout>
   );
 };
 

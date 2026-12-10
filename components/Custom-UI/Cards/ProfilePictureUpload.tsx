@@ -2,10 +2,12 @@
 
 import React, { useRef, useState } from "react";
 import Image from "next/image";
-import { supabase } from "@/lib/supabase/client"; // adjust path
+import { supabase } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { Icons } from "@/components/Custom-UI/icons";
 import { User } from "lucide-react";
+import { getFileExtension } from "@/lib/utils";
+import { removeAvatar } from "@/lib/mutations";
 
 interface Props {
   userId: string;
@@ -20,6 +22,7 @@ export const ProfilePictureUpload: React.FC<Props> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  // What the circle shows: the saved picture until a new one is uploaded.
   const [imageUrl, setImageUrl] = useState(currentImageUrl || "");
 
   const handleImageClick = () => {
@@ -32,39 +35,33 @@ export const ProfilePictureUpload: React.FC<Props> = ({
 
     setUploading(true);
 
-    const fileExt = file.name.split(".").pop();
-    const filePath = `${userId}.${fileExt}`;
+    // A new name for every upload, so the URL changes and no cache (the
+    // Supabase CDN, the browser, Next's image optimizer) keeps serving the
+    // old picture. It keeps the `${userId}.` prefix the old fixed name
+    // (`${userId}.${ext}`) had, so any name-based storage policy on the
+    // avatars bucket still matches.
+    const ext = getFileExtension(file);
+    const filePath = `${userId}.${Date.now()}${ext ? `.${ext}` : ""}`;
 
     try {
-      // Delete existing file first (if it exists)
-      if (currentImageUrl) {
-        const currentPath = currentImageUrl.split("/").pop();
-        if (currentPath) {
-          await supabase.storage.from("avatars").remove([currentPath]);
-        }
-      }
-
-      if (imageUrl) {
-        const currentPath = imageUrl.split("/").pop();
-        if (currentPath) {
-          await supabase.storage.from("avatars").remove([currentPath]);
-        }
-      }
-
       const { error } = await supabase.storage
         .from("avatars")
-        .upload(filePath, file, {
-          upsert: true,
-        });
+        .upload(filePath, file);
 
       if (error) {
         throw error;
       }
 
-      // Get public URL
       const {
         data: { publicUrl },
-      } = await supabase.storage.from("avatars").getPublicUrl(filePath);
+      } = supabase.storage.from("avatars").getPublicUrl(filePath);
+
+      // The saved picture is left alone here: it's only replaced (and its
+      // file deleted) once the form is saved. A picture uploaded earlier in
+      // this visit but never saved isn't referenced anywhere, so drop it.
+      if (imageUrl && imageUrl !== currentImageUrl) {
+        void removeAvatar(supabase, imageUrl);
+      }
 
       setImageUrl(publicUrl);
       onUpload?.(publicUrl);

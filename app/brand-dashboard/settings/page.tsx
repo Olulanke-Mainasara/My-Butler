@@ -1,9 +1,9 @@
 "use client";
 
 import { ProfileForm } from "./profile-form";
+import { PaymentsSection } from "./payments-section";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
-import { Button } from "@/components/Shad-UI/button";
-import { Link } from "next-view-transitions";
+import { ProfileStatusFallback } from "@/components/Custom-UI/Placeholders/ProfileStatusFallback";
 import React from "react";
 
 const Settings = () => {
@@ -26,22 +26,10 @@ const Settings = () => {
             </p>
           </div>
           <hr />
+          <PaymentsSection />
         </>
       ) : (
-        <div className="h-full flex flex-col gap-2 items-center justify-center text-xl text-center grow">
-          <p>Your info is not available, please login or reload the page.</p>
-          <div className="flex gap-4">
-            <Button asChild>
-              <Link href={"/auth/login"}>Login</Link>
-            </Button>
-            <Button
-              variant={"outline"}
-              onClick={() => window.location.reload()}
-            >
-              Reload
-            </Button>
-          </div>
-        </div>
+        <ProfileStatusFallback info="your brand settings" />
       )}
     </div>
   );

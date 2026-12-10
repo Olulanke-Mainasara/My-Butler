@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "12.2.12 (cd3cf9e)"
-  }
   graphql_public: {
     Tables: {
       [_ in never]: never
@@ -95,22 +90,62 @@ export type Database = {
           },
         ]
       }
+      brand_payouts: {
+        Row: {
+          account_name: string
+          account_number: string
+          bank_code: string
+          bank_name: string
+          brand_id: string
+          commission_rate: number
+          created_at: string
+          subaccount_code: string
+          updated_at: string
+        }
+        Insert: {
+          account_name: string
+          account_number: string
+          bank_code: string
+          bank_name: string
+          brand_id: string
+          commission_rate?: number
+          created_at?: string
+          subaccount_code: string
+          updated_at?: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          bank_code?: string
+          bank_name?: string
+          brand_id?: string
+          commission_rate?: number
+          created_at?: string
+          subaccount_code?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_payouts_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brands: {
         Row: {
           banner_image: string | null
-          commission_rate: number
           contact: string | null
-          created_at: string | null
+          created_at: string
+          delivery_fee: number
           description: string
           email: string
           id: string
           location: string | null
           name: string
-          payout_account_name: string | null
-          payout_account_number: string | null
-          payout_bank_code: string | null
-          payout_verified: boolean
-          paystack_subaccount_code: string | null
+          payouts_ready: boolean
           profile_picture: string | null
           status: string
           supabase_user_id: string
@@ -119,19 +154,15 @@ export type Database = {
         }
         Insert: {
           banner_image?: string | null
-          commission_rate?: number
           contact?: string | null
-          created_at?: string | null
+          created_at?: string
+          delivery_fee?: number
           description: string
           email: string
           id?: string
           location?: string | null
           name: string
-          payout_account_name?: string | null
-          payout_account_number?: string | null
-          payout_bank_code?: string | null
-          payout_verified?: boolean
-          paystack_subaccount_code?: string | null
+          payouts_ready?: boolean
           profile_picture?: string | null
           status?: string
           supabase_user_id?: string
@@ -140,19 +171,15 @@ export type Database = {
         }
         Update: {
           banner_image?: string | null
-          commission_rate?: number
           contact?: string | null
-          created_at?: string | null
+          created_at?: string
+          delivery_fee?: number
           description?: string
           email?: string
           id?: string
           location?: string | null
           name?: string
-          payout_account_name?: string | null
-          payout_account_number?: string | null
-          payout_bank_code?: string | null
-          payout_verified?: boolean
-          paystack_subaccount_code?: string | null
+          payouts_ready?: boolean
           profile_picture?: string | null
           status?: string
           supabase_user_id?: string
@@ -308,7 +335,7 @@ export type Database = {
           brand_id: string
           category: string | null
           category_id: number | null
-          created_at: string | null
+          created_at: string
           description: string | null
           display_image: string | null
           id: string
@@ -320,7 +347,7 @@ export type Database = {
           brand_id?: string
           category?: string | null
           category_id?: number | null
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           id?: string
@@ -332,7 +359,7 @@ export type Database = {
           brand_id?: string
           category?: string | null
           category_id?: number | null
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           id?: string
@@ -411,7 +438,7 @@ export type Database = {
           admission_price: number | null
           brand_id: string
           capacity: number
-          created_at: string | null
+          created_at: string
           description: string | null
           display_image: string | null
           duration_hours: number | null
@@ -435,7 +462,7 @@ export type Database = {
           admission_price?: number | null
           brand_id?: string
           capacity?: number
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           duration_hours?: number | null
@@ -459,7 +486,7 @@ export type Database = {
           admission_price?: number | null
           brand_id?: string
           capacity?: number
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           duration_hours?: number | null
@@ -495,7 +522,7 @@ export type Database = {
           author_bio: string | null
           brand_id: string
           content: string
-          created_at: string | null
+          created_at: string
           description: string | null
           display_image: string | null
           id: string
@@ -510,7 +537,7 @@ export type Database = {
           author_bio?: string | null
           brand_id?: string
           content: string
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           id?: string
@@ -525,7 +552,7 @@ export type Database = {
           author_bio?: string | null
           brand_id?: string
           content?: string
-          created_at?: string | null
+          created_at?: string
           description?: string | null
           display_image?: string | null
           id?: string
@@ -596,41 +623,50 @@ export type Database = {
       order_items: {
         Row: {
           brand_id: string
+          commission_amount: number | null
           created_at: string
           id: string
           order_id: string
           product_id: string
           product_name: string
           quantity: number
+          refund_id: string | null
           status: string
           unit_price: number
           variant_id: string | null
+          variant_label: string | null
           vendor_amount: number | null
         }
         Insert: {
           brand_id: string
+          commission_amount?: number | null
           created_at?: string
           id?: string
           order_id: string
           product_id: string
           product_name: string
           quantity: number
+          refund_id?: string | null
           status?: string
           unit_price: number
           variant_id?: string | null
+          variant_label?: string | null
           vendor_amount?: number | null
         }
         Update: {
           brand_id?: string
+          commission_amount?: number | null
           created_at?: string
           id?: string
           order_id?: string
           product_id?: string
           product_name?: string
           quantity?: number
+          refund_id?: string | null
           status?: string
           unit_price?: number
           variant_id?: string | null
+          variant_label?: string | null
           vendor_amount?: number | null
         }
         Relationships: [
@@ -656,6 +692,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "order_items_refund_id_fkey"
+            columns: ["refund_id"]
+            isOneToOne: false
+            referencedRelation: "refunds"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "order_items_variant_id_fkey"
             columns: ["variant_id"]
             isOneToOne: false
@@ -664,34 +707,81 @@ export type Database = {
           },
         ]
       }
-      orders: {
+      order_split_plans: {
         Row: {
           created_at: string
+          order_id: string
+          plan: Json
+        }
+        Insert: {
+          created_at?: string
+          order_id: string
+          plan: Json
+        }
+        Update: {
+          created_at?: string
+          order_id?: string
+          plan?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_split_plans_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          amount_paid: number | null
+          created_at: string
           customer_id: string
+          delivery_amount: number | null
+          delivery_by_brand: Json
           id: string
+          paid_at: string | null
           paystack_reference: string | null
+          review_reason: string | null
+          reviewed_at: string | null
           shipping_address: Json | null
           status: string
+          subtotal_amount: number | null
           total_amount: number
           updated_at: string
         }
         Insert: {
+          amount_paid?: number | null
           created_at?: string
           customer_id: string
+          delivery_amount?: number | null
+          delivery_by_brand?: Json
           id?: string
+          paid_at?: string | null
           paystack_reference?: string | null
+          review_reason?: string | null
+          reviewed_at?: string | null
           shipping_address?: Json | null
           status?: string
+          subtotal_amount?: number | null
           total_amount: number
           updated_at?: string
         }
         Update: {
+          amount_paid?: number | null
           created_at?: string
           customer_id?: string
+          delivery_amount?: number | null
+          delivery_by_brand?: Json
           id?: string
+          paid_at?: string | null
           paystack_reference?: string | null
+          review_reason?: string | null
+          reviewed_at?: string | null
           shipping_address?: Json | null
           status?: string
+          subtotal_amount?: number | null
           total_amount?: number
           updated_at?: string
         }
@@ -710,6 +800,7 @@ export type Database = {
           brand_id: string
           commission_amount: number
           created_at: string | null
+          delivery_amount: number
           gross_amount: number
           id: string
           net_amount: number
@@ -720,6 +811,7 @@ export type Database = {
           brand_id: string
           commission_amount: number
           created_at?: string | null
+          delivery_amount?: number
           gross_amount: number
           id?: string
           net_amount: number
@@ -730,6 +822,7 @@ export type Database = {
           brand_id?: string
           commission_amount?: number
           created_at?: string | null
+          delivery_amount?: number
           gross_amount?: number
           id?: string
           net_amount?: number
@@ -802,7 +895,7 @@ export type Database = {
           brand_id: string
           category_id: number
           collection_id: string | null
-          created_at: string | null
+          created_at: string
           description: string
           features: string[]
           free_shipping: boolean | null
@@ -823,7 +916,7 @@ export type Database = {
           brand_id?: string
           category_id: number
           collection_id?: string | null
-          created_at?: string | null
+          created_at?: string
           description: string
           features: string[]
           free_shipping?: boolean | null
@@ -844,7 +937,7 @@ export type Database = {
           brand_id?: string
           category_id?: number
           collection_id?: string | null
-          created_at?: string | null
+          created_at?: string
           description?: string
           features?: string[]
           free_shipping?: boolean | null
@@ -874,6 +967,69 @@ export type Database = {
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      refunds: {
+        Row: {
+          amount: number
+          approved_at: string | null
+          approved_by: string | null
+          attempt: number
+          brand_id: string | null
+          brand_share_amount: number
+          created_at: string
+          id: string
+          includes_delivery: boolean
+          order_id: string
+          paystack_refund_id: string | null
+          reason: string
+          status: string
+        }
+        Insert: {
+          amount: number
+          approved_at?: string | null
+          approved_by?: string | null
+          attempt?: number
+          brand_id?: string | null
+          brand_share_amount?: number
+          created_at?: string
+          id?: string
+          includes_delivery?: boolean
+          order_id: string
+          paystack_refund_id?: string | null
+          reason: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          attempt?: number
+          brand_id?: string | null
+          brand_share_amount?: number
+          created_at?: string
+          id?: string
+          includes_delivery?: boolean
+          order_id?: string
+          paystack_refund_id?: string | null
+          reason?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refunds_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -928,12 +1084,49 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      abandon_order: { Args: { _order_id: string }; Returns: undefined }
+      cancel_order_items: { Args: { _item_ids: string[] }; Returns: string }
+      claim_refund_attempt: { Args: { _refund_id: string }; Returns: string }
+      confirm_order_payment: {
+        Args: {
+          _amount_kobo: number
+          _currency: string
+          _paid_at: string
+          _reference: string
+        }
+        Returns: string
+      }
+      create_admin_review_refund: {
+        Args: { _order_id: string }
+        Returns: string
+      }
+      create_checkout_order: {
+        Args: { _address: Json; _customer_id: string }
+        Returns: Json
+      }
+      mark_order_reviewed: { Args: { _order_id: string }; Returns: undefined }
+      sells_into_order: { Args: { _order_id: string }; Returns: boolean }
+      set_brand_delivery_fee: { Args: { _fee: number }; Returns: undefined }
+      set_refund_status: {
+        Args: {
+          _approved_by?: string
+          _paystack_refund_id?: string
+          _refund_id: string
+          _status: string
+        }
+        Returns: undefined
+      }
       toggle_bookmark: {
         Args: { _target_id: string; _target_type: string }
         Returns: string
       }
       toggle_cart: {
-        Args: { _item_id: string; _item_type: string; _quantity: number }
+        Args: {
+          _item_id: string
+          _item_type: string
+          _quantity: number
+          _variant_id?: string
+        }
         Returns: string
       }
       update_brand_details: {
@@ -961,6 +1154,10 @@ export type Database = {
           _profile_picture: string
           _supabase_user_id: string
         }
+        Returns: undefined
+      }
+      update_order_item_status: {
+        Args: { _item_id: string; _status: string }
         Returns: undefined
       }
     }
@@ -1098,3 +1295,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

@@ -3,7 +3,7 @@ import DashboardPage from "./dashboard";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "My Butler | Dashboard",
+  title: "Dashboard",
   description: "Example dashboard app built using the components.",
 };
 

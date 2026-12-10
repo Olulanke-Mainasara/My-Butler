@@ -4,16 +4,26 @@ import { getAllOrders } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Icons } from "@/components/Custom-UI/icons";
 import { Badge } from "@/components/Shad-UI/badge";
-import { convertRawDateToReadableDate } from "@/lib/utils";
+import { convertRawDateToReadableDate, convertRawPriceToReadablePrice } from "@/lib/utils";
+import { useState } from "react";
 
 const STATUS_BADGE_CLASSES: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200",
   paid: "bg-green-100 text-green-800 hover:bg-green-200",
-  cancelled: "bg-red-100 text-red-800 hover:bg-red-200",
+  abandoned: "bg-neutral-200 text-neutral-800 hover:bg-neutral-300",
 };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// A display rule only: nothing changes an old pending order's status.
+function isNotCompleted(order: { status: string; created_at: string }, now: number) {
+  return order.status === "pending" && now - new Date(order.created_at).getTime() > DAY_MS;
+}
 
 export default function AdminOrdersPage() {
   const { data: orders } = useQuery(getAllOrders());
+  // Read once per mount so the "Not completed" rule doesn't change mid-render.
+  const [now] = useState(() => Date.now());
 
   return (
     <div className="space-y-6">
@@ -51,16 +61,29 @@ export default function AdminOrdersPage() {
               </div>
               <div className="flex items-center gap-3">
                 <Badge variant="outline">
-                  ${order.total_amount.toFixed(2)}
+                  {convertRawPriceToReadablePrice(order.total_amount)}
                 </Badge>
-                <Badge
-                  className={
-                    STATUS_BADGE_CLASSES[order.status] ??
-                    "bg-neutral-100 text-neutral-800"
-                  }
-                >
-                  {order.status}
-                </Badge>
+                {order.review_reason && !order.reviewed_at && (
+                  <Badge className="bg-red-100 text-red-800 hover:bg-red-200">
+                    Needs review
+                  </Badge>
+                )}
+                {isNotCompleted(order, now) ? (
+                  <Badge className="bg-neutral-200 text-neutral-800 hover:bg-neutral-300">
+                    Not completed
+                  </Badge>
+                ) : (
+                  <Badge
+                    className={
+                      STATUS_BADGE_CLASSES[order.status] ??
+                      "bg-neutral-100 text-neutral-800"
+                    }
+                  >
+                    {order.status === "abandoned"
+                      ? "Abandoned"
+                      : order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                  </Badge>
+                )}
               </div>
             </div>
           ))}

@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "supabase/.temp/**",
+    // Runtime files from an external modernisation tool, not app code.
+    ".github/modernize/**",
   ]),
 ]);
 

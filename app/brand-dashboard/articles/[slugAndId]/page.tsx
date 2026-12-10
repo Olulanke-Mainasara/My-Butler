@@ -13,6 +13,7 @@ import {
 } from "@/lib/utils";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { supabase } from "@/lib/supabase/client";
 import { ArticleForm } from "../article-form";
 import {
@@ -40,10 +41,16 @@ export default function EditArticlePage() {
     enabled: !!articleId,
   });
 
-  if (!articleId) {
-    toast.error("Article ID is missing.");
-    router.push("/brand-dashboard/articles");
-    return;
+  // isError has to be checked before !article: a failed query leaves it
+  // undefined, so checking !article first would show "Loading" forever.
+  if (!articleId || isError) {
+    return (
+      <ItemUnavailable
+        title="This article isn't available"
+        backHref="/brand-dashboard/articles"
+        backLabel="Back to articles"
+      />
+    );
   }
 
   if (!article) {
@@ -54,16 +61,15 @@ export default function EditArticlePage() {
     );
   }
 
-  if (isError) {
-    toast.error("Failed to load article");
-    router.push("/brand-dashboard/articles");
-    return;
-  }
-
   if (brandProfile && article.brand_id !== brandProfile.id) {
-    toast.error("You don't have access to this article.");
-    router.push("/brand-dashboard/articles");
-    return;
+    return (
+      <ItemUnavailable
+        title="You can't edit this article"
+        description="It belongs to another brand."
+        backHref="/brand-dashboard/articles"
+        backLabel="Back to articles"
+      />
+    );
   }
 
   const handleDelete = async () => {

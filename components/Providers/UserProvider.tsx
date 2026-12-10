@@ -1,8 +1,6 @@
 import { BrandProfile } from "@/types/system-types/BrandProfile";
 import { CustomerProfile } from "@/types/system-types/CustomerProfile";
-import { User } from "@supabase/supabase-js";
 import React from "react";
-import { ROLE_CUSTOMER } from "@/lib/roles";
 
 const customerProfileContext = React.createContext<
   CustomerProfile | null | undefined
@@ -15,25 +13,25 @@ const brandProfileContext = React.createContext<
 >(null);
 export const useBrandProfile = () => React.useContext(brandProfileContext);
 
+// Both providers are always rendered. Choosing one based on the session
+// swapped the component type at this position once auth resolved, which made
+// React unmount and remount the entire app below it. Only the profile that
+// matches the user's role is ever fetched, so the other one stays empty.
 const UserProvider = ({
   children,
-  userSession,
   customerProfile,
   brandProfile,
 }: {
   children: React.ReactNode;
-  userSession: User | null;
   customerProfile: CustomerProfile | null | undefined;
   brandProfile: BrandProfile | null | undefined;
 }) => {
-  return userSession?.user_metadata.role_id === ROLE_CUSTOMER ? (
+  return (
     <customerProfileContext.Provider value={customerProfile}>
-      {children}
+      <brandProfileContext.Provider value={brandProfile}>
+        {children}
+      </brandProfileContext.Provider>
     </customerProfileContext.Provider>
-  ) : (
-    <brandProfileContext.Provider value={brandProfile}>
-      {children}
-    </brandProfileContext.Provider>
   );
 };
 

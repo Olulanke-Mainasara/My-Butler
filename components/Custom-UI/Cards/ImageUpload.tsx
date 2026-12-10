@@ -19,6 +19,7 @@ export const ImageUpload = ({
   path: string;
   maxFiles: number;
   maxFileSize: number;
+  /** Receives the stored object names (relative to `path`), in drop order. */
   onUploadSuccess: (imageNames: string[]) => void;
 }) => {
   const props = useSupabaseUpload({
@@ -30,14 +31,23 @@ export const ImageUpload = ({
     upsert: true,
   });
 
-  const { successes } = props;
+  const { files, successes } = props;
 
-  // Call the onUploadSuccess function with the file paths when the files are successfully uploaded
+  // Report in the order the files were dropped (the first is used as the
+  // cover), not the order the uploads happened to finish.
+  const uploadedNames = React.useMemo(
+    () =>
+      files
+        .map((file) => file.objectName)
+        .filter((name) => successes.includes(name)),
+    [files, successes],
+  );
+
   React.useEffect(() => {
-    if (successes.length > 0) {
-      onUploadSuccess(successes);
+    if (uploadedNames.length > 0) {
+      onUploadSuccess(uploadedNames);
     }
-  }, [onUploadSuccess, successes]);
+  }, [onUploadSuccess, uploadedNames]);
 
   return (
     <div className="w-full p-10 md:p-20 bg-neutral-900 rounded-lg">

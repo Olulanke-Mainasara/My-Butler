@@ -69,9 +69,8 @@ export default function EventCard({
             height={300}
             className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
           {DateBadge}
-          <div className="absolute inset-x-0 bottom-0 p-3 flex flex-col gap-1 text-white">
+          <div className="absolute inset-x-0 bottom-0 p-3 flex flex-col gap-1 bg-black/70 text-white">
             <CardTitle className="text-base leading-snug line-clamp-2">
               {item.title}
             </CardTitle>

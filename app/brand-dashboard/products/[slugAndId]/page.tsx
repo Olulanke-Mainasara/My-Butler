@@ -5,7 +5,7 @@ import { useTransitionRouter } from "next-view-transitions";
 import { toast } from "sonner";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { getProductForEdit } from "@/lib/fetches";
+import { getProductForEdit, getProductVariants } from "@/lib/fetches";
 import {
   getItemId,
   getStoragePathFromPublicUrl,
@@ -13,6 +13,7 @@ import {
 } from "@/lib/utils";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { supabase } from "@/lib/supabase/client";
 import { ProductForm } from "../product-form";
 import {
@@ -41,13 +42,25 @@ export default function EditProductPage() {
     { enabled: !!productId }
   );
 
-  if (!productId) {
-    toast.error("Product ID is missing.");
-    router.push("/brand-dashboard/products");
-    return;
+  // Loaded before the form renders, since the form seeds its editor from it.
+  const { data: variants, isError: variantsError } = useQuery(
+    getProductVariants(productId || ""),
+    { enabled: !!productId }
+  );
+
+  // isError has to be checked before !product: a failed query leaves product
+  // undefined, so checking !product first would show "Loading" forever.
+  if (!productId || isError || variantsError) {
+    return (
+      <ItemUnavailable
+        title="This product isn't available"
+        backHref="/brand-dashboard/products"
+        backLabel="Back to products"
+      />
+    );
   }
 
-  if (!product) {
+  if (!product || !variants) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
@@ -55,20 +68,18 @@ export default function EditProductPage() {
     );
   }
 
-  if (isError) {
-    toast.error("Failed to load product");
-    router.push("/brand-dashboard/products");
-    return;
-  }
-
   // Client-side guard against editing another brand's product. This is a
-  // convenience, not a security boundary - the real guarantee has to come
-  // from an RLS policy on `products` restricting UPDATE/DELETE to rows
-  // where brand_id = auth.uid(), which needs verifying separately.
+  // convenience, not a security boundary - RLS on `products` restricts
+  // UPDATE/DELETE to rows where brand_id = auth.uid().
   if (brandProfile && product.brand_id !== brandProfile.id) {
-    toast.error("You don't have access to this product.");
-    router.push("/brand-dashboard/products");
-    return;
+    return (
+      <ItemUnavailable
+        title="You can't edit this product"
+        description="It belongs to another brand."
+        backHref="/brand-dashboard/products"
+        backLabel="Back to products"
+      />
+    );
   }
 
   const handleDelete = async () => {
@@ -103,7 +114,7 @@ export default function EditProductPage() {
 
   return (
     <div className="space-y-8">
-      <ProductForm initialData={product} />
+      <ProductForm initialData={product} initialVariants={variants} />
 
       <div className="xl:max-w-screen-sm space-y-2 pt-6 border-t border-destructive/30">
         <h3 className="text-lg font-semibold text-destructive">Danger Zone</h3>

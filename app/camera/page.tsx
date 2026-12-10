@@ -6,6 +6,7 @@ import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { toast } from "sonner";
 import { base64ToFile } from "@/lib/utils";
 import { supabase } from "@/lib/supabase/client";
+import { CAMERA_PICTURES_BUCKET } from "@/lib/mutations";
 import { Download, Share, X } from "lucide-react";
 import Image from "next/image";
 import React from "react";
@@ -86,7 +87,7 @@ const Camera = () => {
 
     // Upload the image to a supabase storage bucket
     const { data, error } = await supabase.storage
-      .from("camera-pictures")
+      .from(CAMERA_PICTURES_BUCKET)
       .upload(filePath, file, { contentType: file.type });
 
     if (error) {
@@ -96,7 +97,7 @@ const Camera = () => {
     } else {
       // Get the public url of the image
       const { data: urlData } = supabase.storage
-        .from("camera-pictures")
+        .from(CAMERA_PICTURES_BUCKET)
         .getPublicUrl(data.path);
 
       // Insert the details & public url of the image in a database table
@@ -107,9 +108,10 @@ const Camera = () => {
         path: data.path,
       });
 
-      // If there is an error in the insertion, remove the image from the storage bucket
+      // If there is an error in the insertion, remove the image from the
+      // storage bucket (this used the table name before, so it never ran).
       if (error) {
-        await supabase.storage.from("camera_pictures").remove([data.path]);
+        await supabase.storage.from(CAMERA_PICTURES_BUCKET).remove([data.path]);
 
         toast.error("Upload error", {
           description: error.message,

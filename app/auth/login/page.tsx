@@ -1,11 +1,23 @@
 import { LoginForm } from "./login-form";
+import AuthSplitLayout from "@/components/Custom-UI/Auth/AuthSplitLayout";
+import LoginImage from "@/public/Photos/auth/login.jpg";
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  // Set by /auth/confirm when a confirmation link was opened somewhere the
+  // session couldn't be created (another browser or device): the email is
+  // confirmed, the person just needs to log in.
+  const { confirmed } = await searchParams;
+
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-5xl">
-        <LoginForm />
-      </div>
-    </div>
+    <AuthSplitLayout
+      image={LoginImage}
+      imageAlt="A smiling woman in a printed vest and white shirt against a red wall"
+    >
+      <LoginForm emailConfirmed={confirmed === "1"} />
+    </AuthSplitLayout>
   );
 }

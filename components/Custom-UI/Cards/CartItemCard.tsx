@@ -6,21 +6,26 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/Shad-UI/button";
 import { CartItem } from "@/types/system-types/CartItem";
 import { Product } from "@/types/system-types/Product";
+import type { ProductVariant } from "@/types/system-types/ProductVariant";
 import { supabase } from "@/lib/supabase/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   buildItemSlugId,
   convertRawPriceToReadablePrice,
   invalidateTable,
+  variantLabel,
 } from "@/lib/utils";
 import { toast } from "sonner";
 
 const CartItemCard = ({
   cartItem,
   product,
+  variant = null,
 }: {
   cartItem: CartItem;
   product: Product;
+  /** The chosen size/colour, when the cart row has one. */
+  variant?: ProductVariant | null;
 }) => {
   const queryClient = useQueryClient();
 
@@ -52,6 +57,8 @@ const CartItemCard = ({
   });
 
   const isBusy = isUpdating || isRemoving;
+  const unitPrice = variant?.price_override ?? product.price;
+  const stock = variant ? variant.stock_quantity : product.stock_quantity;
   const itemLink = `/shop/${buildItemSlugId(product.slug, product.id)}`;
 
   return (
@@ -73,8 +80,11 @@ const CartItemCard = ({
         <Link href={itemLink} className="hover:underline">
           <p className="text-lg truncate">{product.name}</p>
         </Link>
+        {variant && (
+          <p className="text-sm opacity-70">{variantLabel(variant)}</p>
+        )}
         <p className="opacity-70">
-          {convertRawPriceToReadablePrice(product.price)}
+          {convertRawPriceToReadablePrice(unitPrice)}
         </p>
       </div>
 
@@ -91,7 +101,7 @@ const CartItemCard = ({
         <button
           type="button"
           className="px-3 py-1 hover:bg-neutral-600 hover:text-white disabled:opacity-50"
-          disabled={isBusy || cartItem.quantity >= product.stock_quantity}
+          disabled={isBusy || cartItem.quantity >= stock}
           onClick={() => setQuantity(cartItem.quantity + 1)}
         >
           <Plus className="w-4 h-4" />
@@ -99,7 +109,7 @@ const CartItemCard = ({
       </div>
 
       <p className="w-20 text-right shrink-0">
-        {convertRawPriceToReadablePrice(product.price * cartItem.quantity)}
+        {convertRawPriceToReadablePrice(unitPrice * cartItem.quantity)}
       </p>
 
       <Button

@@ -12,31 +12,40 @@ import LoadingSkeleton from "../Skeletons/LoadingSkeleton";
 
 const CarouselWithSlideTracker = ({
   items,
+  isLoading = false,
   className,
   children,
 }: {
   items: object[];
+  // Callers pass [] both while loading and when there's genuinely nothing,
+  // so the skeleton needs to be driven by this rather than items.length.
+  isLoading?: boolean;
   className?: string;
   children: ReactElement<{ item: object; form: "static" | "carousel" }>;
 }) => {
   const [api, setApi] = React.useState<CarouselApi>();
-  const [current, setCurrent] = React.useState(0);
 
-  React.useEffect(() => {
-    if (!api) {
-      return;
-    }
+  // The selected slide (1-based; 0 before the carousel mounts), read
+  // straight from the carousel API instead of mirrored into state.
+  const current = React.useSyncExternalStore(
+    (onStoreChange) => {
+      if (!api) return () => {};
+      api.on("select", onStoreChange);
+      return () => {
+        api.off("select", onStoreChange);
+      };
+    },
+    () => (api ? api.selectedScrollSnap() + 1 : 0),
+    () => 0,
+  );
 
-    setCurrent(api.selectedScrollSnap() + 1);
-
-    api.on("select", () => {
-      setCurrent(api.selectedScrollSnap() + 1);
-    });
-  }, [api]);
+  // Nothing to show once loaded: render nothing rather than a fixed-height
+  // empty band. The page decides where to explain that the list is empty.
+  if (!isLoading && items.length === 0) return null;
 
   return (
     <section className={`w-full h-60 px-4 md:px-5 ${className}`}>
-      {items.length === 0 ? (
+      {isLoading ? (
         <LoadingSkeleton length={1} className="md:grid-cols-1 xl:grid-cols-1" />
       ) : (
         <Carousel
@@ -63,12 +72,12 @@ const CarouselWithSlideTracker = ({
             {Array.from({ length: items.length }).map((_, index) => (
               <motion.div
                 key={index}
-                animate={
+                animate={{ width: current === index + 1 ? 20 : 8 }}
+                className={`h-2 rounded-full transition-colors ${
                   current === index + 1
-                    ? { width: 20, backgroundColor: "#65d1fd" }
-                    : { width: 8 }
-                }
-                className="h-2 bg-darkBackground dark:bg-white rounded-full transition"
+                    ? "bg-brandLight dark:bg-brandDark"
+                    : "bg-darkBackground dark:bg-white"
+                }`}
               ></motion.div>
             ))}
           </div>

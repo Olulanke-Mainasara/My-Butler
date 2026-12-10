@@ -7,17 +7,25 @@ import { AppSidebar } from "../Custom-UI/Sidebars/AppSidebar";
 import { ViewTransitions } from "next-view-transitions";
 import { User } from "@supabase/supabase-js";
 import { usePathname } from "next/navigation";
-import { Toaster } from "../Shad-UI/toaster";
 import { Sonner } from "../Shad-UI/sonner";
 import { Notification } from "@/types/system-types/Notification";
 import { CartItem } from "@/types/system-types/CartItem";
-import { useUserInfo } from "@/hooks/use-user-info";
+import { useUserInfo, type ProfileStatus } from "@/hooks/use-user-info";
 import UserProvider from "./UserProvider";
 import { Bookmark } from "@/types/system-types/Bookmark";
 import NavBar from "../Custom-UI/NavBar";
 
 const authContext = React.createContext<User | null>(null);
 export const useAuth = () => React.useContext(authContext);
+
+// useAuth() is null both while the session is loading and when signed out.
+// Check this before showing signed-out UI, so signed-in users don't see a
+// login prompt flash on every hard refresh.
+const authReadyContext = React.createContext(false);
+export const useAuthReady = () => React.useContext(authReadyContext);
+
+const profileStatusContext = React.createContext<ProfileStatus>("loading");
+export const useProfileStatus = () => React.useContext(profileStatusContext);
 
 const notificationsContext = React.createContext<
   Notification[] | null | undefined
@@ -88,6 +96,8 @@ const AllProviders = ({ children }: React.PropsWithChildren) => {
 
   const {
     userSession,
+    authReady,
+    profileStatus,
     customerProfile,
     brandProfile,
     notifications,
@@ -97,40 +107,42 @@ const AllProviders = ({ children }: React.PropsWithChildren) => {
 
   return (
     <authContext.Provider value={userSession}>
-      <UserProvider
-        userSession={userSession}
-        customerProfile={customerProfile}
-        brandProfile={brandProfile}
-      >
-        <ViewTransitions>
-          <SidebarProvider defaultOpen={false}>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="system"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <notificationsContext.Provider value={notifications}>
-                <cartContext.Provider value={cart}>
-                  <bookmarksContext.Provider value={bookmarks}>
-                    {!pathname.startsWith("/brand-dashboard") ? (
-                      <AppSidebar />
-                    ) : (
-                      <></>
-                    )}
-                    <main className="w-full relative">
-                      <NavBar />
-                      {children}
-                    </main>
-                    <Toaster />
-                    <Sonner />
-                  </bookmarksContext.Provider>
-                </cartContext.Provider>
-              </notificationsContext.Provider>
-            </ThemeProvider>
-          </SidebarProvider>
-        </ViewTransitions>
-      </UserProvider>
+      <authReadyContext.Provider value={authReady}>
+        <profileStatusContext.Provider value={profileStatus}>
+          <UserProvider
+            customerProfile={customerProfile}
+            brandProfile={brandProfile}
+          >
+            <ViewTransitions>
+              <SidebarProvider defaultOpen={false}>
+                <ThemeProvider
+                  attribute="class"
+                  defaultTheme="system"
+                  enableSystem
+                  disableTransitionOnChange
+                >
+                  <notificationsContext.Provider value={notifications}>
+                    <cartContext.Provider value={cart}>
+                      <bookmarksContext.Provider value={bookmarks}>
+                        {!pathname.startsWith("/brand-dashboard") ? (
+                          <AppSidebar />
+                        ) : (
+                          <></>
+                        )}
+                        <main className="w-full relative">
+                          <NavBar />
+                          {children}
+                        </main>
+                        <Sonner />
+                      </bookmarksContext.Provider>
+                    </cartContext.Provider>
+                  </notificationsContext.Provider>
+                </ThemeProvider>
+              </SidebarProvider>
+            </ViewTransitions>
+          </UserProvider>
+        </profileStatusContext.Provider>
+      </authReadyContext.Provider>
     </authContext.Provider>
   );
 };

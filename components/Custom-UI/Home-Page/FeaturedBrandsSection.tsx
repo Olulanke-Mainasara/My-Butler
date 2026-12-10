@@ -3,21 +3,17 @@ import { Link } from "next-view-transitions";
 import { Brand } from "@/types/system-types/Brand";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { Button } from "@/components/Shad-UI/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/Shad-UI/empty";
 import Image from "next/image";
+import LaunchPanel, { type LaunchContent } from "./LaunchPanel";
 
 const FeaturedBrandsSection = ({
   brands,
   isLoadingBrands,
+  launch,
 }: {
   brands: Brand[];
   isLoadingBrands: boolean;
+  launch?: LaunchContent;
 }) => {
   return (
     <section className="flex items-center justify-center">
@@ -27,13 +23,15 @@ const FeaturedBrandsSection = ({
             Brands Worth <br className="hidden md:block" />
             Discovering.
           </h2>
-          <Link
-            href="/brands"
-            className="uppercase flex items-center gap-2 font-semibold"
-          >
-            see all{" "}
-            <ArrowRight className="text-brandLight dark:text-brandDark" />
-          </Link>
+          {launch ? null : (
+            <Link
+              href="/brands"
+              className="uppercase flex items-center gap-2 font-semibold"
+            >
+              see all{" "}
+              <ArrowRight className="text-brandLight dark:text-brandDark" />
+            </Link>
+          )}
         </div>
 
         {isLoadingBrands ? (
@@ -42,18 +40,8 @@ const FeaturedBrandsSection = ({
             className="mt-8 md:grid-cols-2 xl:grid-cols-2"
             height="h-96 xl:h-130 "
           />
-        ) : !brands || brands.length === 0 ? (
-          <Empty className="border mt-8">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Factory />
-              </EmptyMedia>
-              <EmptyTitle>No brands yet</EmptyTitle>
-              <EmptyDescription>
-                Vetted brands will be featured here as they join the platform.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+        ) : launch ? (
+          <LaunchPanel {...launch} className="mt-8" />
         ) : (
           (() => {
             const featured = brands.slice(0, 4);

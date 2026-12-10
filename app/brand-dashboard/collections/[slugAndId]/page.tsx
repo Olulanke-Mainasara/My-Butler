@@ -13,6 +13,7 @@ import {
 } from "@/lib/utils";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { Icons } from "@/components/Custom-UI/icons";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { supabase } from "@/lib/supabase/client";
 import { CollectionForm } from "../collection-form";
 import {
@@ -41,10 +42,16 @@ export default function EditCollectionPage() {
     { enabled: !!collectionId }
   );
 
-  if (!collectionId) {
-    toast.error("Collection ID is missing.");
-    router.push("/brand-dashboard/collections");
-    return;
+  // isError has to be checked before !collection: a failed query leaves it
+  // undefined, so checking !collection first would show "Loading" forever.
+  if (!collectionId || isError) {
+    return (
+      <ItemUnavailable
+        title="This collection isn't available"
+        backHref="/brand-dashboard/collections"
+        backLabel="Back to collections"
+      />
+    );
   }
 
   if (!collection) {
@@ -55,16 +62,15 @@ export default function EditCollectionPage() {
     );
   }
 
-  if (isError) {
-    toast.error("Failed to load collection");
-    router.push("/brand-dashboard/collections");
-    return;
-  }
-
   if (brandProfile && collection.brand_id !== brandProfile.id) {
-    toast.error("You don't have access to this collection.");
-    router.push("/brand-dashboard/collections");
-    return;
+    return (
+      <ItemUnavailable
+        title="You can't edit this collection"
+        description="It belongs to another brand."
+        backHref="/brand-dashboard/collections"
+        backLabel="Back to collections"
+      />
+    );
   }
 
   const handleDelete = async () => {

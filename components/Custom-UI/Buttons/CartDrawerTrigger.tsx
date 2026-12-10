@@ -21,9 +21,9 @@ import { useCart } from "@/components/Providers/AllProviders";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { CartPlaceholder } from "../Placeholders/CartPlaceholder";
 import CartItemCard from "../Cards/CartItemCard";
-import { LoginPlaceholder } from "../Placeholders/LoginPlaceholder";
+import { ProfileStatusFallback } from "../Placeholders/ProfileStatusFallback";
 import { usePathname } from "next/navigation";
-import { getProductsByIds } from "@/lib/fetches";
+import { getProductsByIds, getVariantsByIds } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 
 export default function CartDrawerTrigger() {
@@ -43,6 +43,14 @@ export default function CartDrawerTrigger() {
 
   const productsById = new Map((products ?? []).map((p) => [p.id, p]));
 
+  const variantIds = (cart ?? []).flatMap((item) =>
+    item.item_type === "product" && item.variant_id ? [item.variant_id] : [],
+  );
+  const { data: variants } = useQuery(getVariantsByIds(variantIds), {
+    enabled: variantIds.length > 0,
+  });
+  const variantsById = new Map((variants ?? []).map((v) => [v.id, v]));
+
   return (
     <>
       <div className="md:hidden">
@@ -58,7 +66,7 @@ export default function CartDrawerTrigger() {
               </DrawerDescription>
             </DrawerHeader>
             {!customerProfile ? (
-              <LoginPlaceholder
+              <ProfileStatusFallback
                 info="the items in your cart"
                 close={setOpenMobile}
               />
@@ -75,6 +83,7 @@ export default function CartDrawerTrigger() {
                         key={item.id}
                         cartItem={item}
                         product={product}
+                        variant={variantsById.get(item.variant_id ?? "")}
                       />
                     );
                   })
@@ -104,7 +113,7 @@ export default function CartDrawerTrigger() {
               </DialogDescription>
             </DialogHeader>
             {!customerProfile ? (
-              <LoginPlaceholder info="the items in your cart" close={setOpen} />
+              <ProfileStatusFallback info="the items in your cart" close={setOpen} />
             ) : (
               <section className="mt-3 h-full max-h-110 overflow-scroll">
                 {!cart || cart.length === 0 ? (
@@ -118,6 +127,7 @@ export default function CartDrawerTrigger() {
                         key={item.id}
                         cartItem={item}
                         product={product}
+                        variant={variantsById.get(item.variant_id ?? "")}
                       />
                     );
                   })

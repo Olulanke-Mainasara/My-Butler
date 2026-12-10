@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useCustomerProfile } from "../Providers/UserProvider";
 import Image from "next/image";
 import { User } from "lucide-react";
+import DrapeLogo from "@/components/Custom-UI/Brand/DrapeLogo";
 
 const links = [
   {
@@ -36,6 +37,9 @@ const NavBar = () => {
   const customerProfile = useCustomerProfile();
   const isOverlayPage = pathname === "/camera";
 
+  // Auth pages are full-screen splits with their own logo.
+  if (pathname.startsWith("/auth")) return null;
+
   return (
     <header
       className={`fixed z-50 top-0 w-full h-16 ${
@@ -60,10 +64,10 @@ const NavBar = () => {
             href={
               pathname.startsWith("/brand-dashboard") ? "/brand-dashboard" : "/"
             }
-            className={`text-2xl ${pathname === "/camera" ? "hidden" : ""}`}
+            aria-label="Drape home"
+            className={pathname === "/camera" ? "hidden" : ""}
           >
-            My{" "}
-            <span className="text-brandLight dark:text-brandDark ">Butler</span>
+            <DrapeLogo size={28} />
           </Link>
         </div>
 
@@ -110,11 +114,8 @@ const NavBar = () => {
             <CartDrawerTrigger />
           ) : null}
 
-          {pathname.startsWith("/brand-dashboard") ? (
-            <ThemeToggler />
-          ) : (
-            <NotificationsDrawerTrigger />
-          )}
+          {pathname.startsWith("/brand-dashboard") && <ThemeToggler />}
+          <NotificationsDrawerTrigger />
         </div>
       </div>
     </header>

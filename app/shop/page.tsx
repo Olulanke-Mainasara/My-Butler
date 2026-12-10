@@ -2,8 +2,10 @@
 
 import CarouselWithSlideTracker from "@/components/Custom-UI/Carousel/CarouselWithSlideTracker";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
-import { getProducts } from "@/lib/fetches";
+import { getCatalogLead } from "@/lib/catalog";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
+import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
+import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
@@ -11,10 +13,14 @@ import { ArrowRight, Star, Truck } from "lucide-react";
 import { buildItemSlugId } from "@/lib/utils";
 
 const Shop = () => {
-  const { data: products } = useQuery(getProducts());
+  // The newest products feed the featured slot and the carousel; the full
+  // catalog loads in batches in the grid at the end of the page.
+  const { data: products, isLoading, isError } = useQuery(
+    getCatalogLead("products"),
+  );
 
-  // Lead with one featured product, then keep it out of the carousel and
-  // the grid directly beneath it so it isn't shown twice in a row.
+  // Lead with one featured product, then keep it out of the carousel so it
+  // isn't shown twice in a row.
   const [featured, ...rest] = products ?? [];
   const gallery = featured?.product_images?.slice(1, 4) ?? [];
   const lowStock =
@@ -39,7 +45,7 @@ const Shop = () => {
               priority
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
+            <div className="absolute inset-0 bg-black/55" />
 
             {gallery.length > 0 && (
               <div className="absolute top-4 right-4 md:top-6 md:right-6 hidden sm:flex">
@@ -108,26 +114,16 @@ const Shop = () => {
               </span>
             </div>
           </Link>
-        ) : (
+        ) : isLoading ? (
           <div className="w-full h-96 md:h-128 xl:h-144 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+        ) : (
+          <ListPlaceholder label="products" isError={isError} />
         )}
       </div>
 
-      <CarouselWithSlideTracker items={rest.slice(0, 10)}>
+      <CarouselWithSlideTracker items={rest} isLoading={isLoading}>
         <ProductCard />
       </CarouselWithSlideTracker>
-
-      <section className="px-4 md:px-5 pt-5">
-        {products === undefined ? (
-          <LoadingSkeleton />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-            {rest.slice(0, 32).map((product, index) => (
-              <ProductCard item={product} key={index} />
-            ))}
-          </div>
-        )}
-      </section>
 
       <section className="py-14 px-4 md:px-5 relative flex flex-col gap-4 md:gap-8 items-center">
         <div className="w-full xl:w-1/2 text-center">
@@ -140,60 +136,48 @@ const Shop = () => {
         <div className="w-full flex">
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full rotate-6">
             <Image
-              src={"/Pages/Collections/collection.webp"}
+              src={"/Photos/pages/shop-1.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="Women in matching print dresses under an orange evening sky"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full -rotate-6">
             <Image
-              src={"/Pages/Collections/collection2.png"}
+              src={"/Photos/pages/shop-2.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="Three friends in matching ankara dresses and headwraps"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full rotate-6">
             <Image
-              src={"/Pages/Collections/collection.webp"}
+              src={"/Photos/pages/shop-3.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A woman in an olive gele and embellished dress"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full -rotate-6">
             <Image
-              src={"/Pages/Collections/collection2.png"}
+              src={"/Photos/pages/shop-4.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A woman in a kente top against a dark doorway"
               className="w-full h-full object-cover object-top"
             />
           </div>
         </div>
-      </section>
-
-      <section className="px-4 md:px-5">
-        {products?.length === 0 ? (
-          <LoadingSkeleton />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-            {products?.slice(0, 32).map((product, index) => (
-              <ProductCard item={product} key={index} />
-            ))}
-          </div>
-        )}
       </section>
 
       <section className="space-y-4 px-4 md:px-5">
@@ -207,15 +191,14 @@ const Shop = () => {
       </section>
 
       <section className="px-4 md:px-5">
-        {products?.length === 0 ? (
-          <LoadingSkeleton />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8">
-            {products?.map((product, index) => (
-              <ProductCard item={product} key={index} />
-            ))}
-          </div>
-        )}
+        <CatalogGrid
+          table="products"
+          heading="All products"
+          itemLabel="products"
+          gridClassName="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8"
+          renderItem={(product) => <ProductCard item={product} />}
+          skeleton={<LoadingSkeleton />}
+        />
       </section>
     </section>
   );

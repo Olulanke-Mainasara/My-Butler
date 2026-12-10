@@ -27,10 +27,21 @@ export const getBrandProfile = (userId: string) => {
   return supabase
     .from("brands")
     .select(
-      "id, name, description, contact, email, location, profile_picture, supabase_user_id, url, status, paystack_subaccount_code, payout_bank_code, payout_account_number, payout_account_name, payout_verified, commission_rate, banner_image, created_at, updated_at",
+      "id, name, description, contact, email, location, profile_picture, supabase_user_id, url, status, delivery_fee, payouts_ready, banner_image, created_at, updated_at",
     )
     .eq("id", userId)
     .single();
+};
+
+// Brand payout details: readable only by the owning brand and admins (RLS).
+export const getBrandPayout = (brandId: string) => {
+  return supabase
+    .from("brand_payouts")
+    .select(
+      "brand_id, bank_code, bank_name, account_number, account_name, subaccount_code, commission_rate, created_at, updated_at",
+    )
+    .eq("brand_id", brandId)
+    .maybeSingle();
 };
 
 // Cart Items
@@ -47,12 +58,13 @@ export const getProductsByIds = (productIds: string[]) => {
   return supabase.from("products").select("*").in("id", productIds);
 };
 
-// Notifications
-export const getNotifications = (userId: string) => {
+// Notifications. Brands' notifications carry brand_id (user_id points at
+// customers), so a brand account reads by brand_id.
+export const getNotifications = (userId: string, isBrand: boolean = false) => {
   return supabase
     .from("notifications")
     .select("id, user_id, title, message, type, is_read, created_at, brand_id")
-    .eq("user_id", userId)
+    .eq(isBrand ? "brand_id" : "user_id", userId)
     .order("created_at", { ascending: false });
 };
 
@@ -106,6 +118,12 @@ export const getBrandsCount = () => {
   return supabase
     .from("brands")
     .select("*", { count: "estimated", head: true });
+};
+
+// Exact (not estimated): an estimate comes from table statistics, which
+// ignore RLS and would count brands still waiting for approval.
+export const getPublicBrandsCount = () => {
+  return supabase.from("brands").select("*", { count: "exact", head: true });
 };
 
 export const getBrand = (brandId: string) => {
@@ -210,9 +228,21 @@ export const getEvent = (eventId: string) => {
 export const getOrder = (orderId: string) => {
   return supabase
     .from("orders")
-    .select("*, order_items(*)")
+    .select("*, order_items(*), refunds(*)")
     .eq("id", orderId)
     .single();
+};
+
+// A customer's paid orders, newest first, with a summary of each line.
+export const getCustomerOrders = (customerId: string) => {
+  return supabase
+    .from("orders")
+    .select(
+      "id, created_at, paid_at, total_amount, status, order_items(id, product_name, variant_label, quantity, status)",
+    )
+    .eq("customer_id", customerId)
+    .eq("status", "paid")
+    .order("created_at", { ascending: false });
 };
 
 // All orders (admin), with the buying customer's name/email attached.
@@ -233,11 +263,13 @@ export const getOrdersCount = () => {
 };
 
 // Order line items belonging to a brand, across all customers' orders.
+// A brand's lines on paid orders, with what it needs to fulfil them.
 export const getBrandOrderItems = (brandId: string) => {
   return supabase
     .from("order_items")
-    .select("*, orders(id, status, created_at)")
+    .select("*, orders!inner(id, status, created_at, shipping_address, delivery_by_brand)")
     .eq("brand_id", brandId)
+    .eq("orders.status", "paid")
     .order("created_at", { ascending: false });
 };
 
@@ -273,5 +305,71 @@ export const getPendingBrands = () => {
     .from("brands")
     .select("*")
     .eq("status", "pending")
+    .order("created_at", { ascending: true });
+};
+
+// Nigerian banks for the payout form, from our own API route (Paystack's
+// list, cached there for a day). Used with TanStack's useQuery directly.
+export async function getPaystackBanks(): Promise<{ name: string; code: string }[]> {
+  const response = await fetch("/api/paystack/banks");
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(body.error ?? "Couldn't load the bank list.");
+  }
+  return body.banks;
+}
+
+// Product variants (sizes and colours)
+export const getProductVariants = (productId: string) => {
+  return supabase
+    .from("product_variants")
+    .select("id, product_id, size, color, sku, stock_quantity, price_override, created_at, updated_at")
+    .eq("product_id", productId)
+    .order("created_at", { ascending: true });
+};
+
+export const getVariantsByIds = (ids: string[]) => {
+  return supabase
+    .from("product_variants")
+    .select("id, product_id, size, color, sku, stock_quantity, price_override, created_at, updated_at")
+    .in("id", ids);
+};
+
+// Whether brands are taking orders, and what they charge for delivery.
+export const getBrandsByIds = (ids: string[]) => {
+  return supabase.from("brands").select("id, name, delivery_fee, payouts_ready").in("id", ids);
+};
+
+// The customer's newest checkout that was started but not paid, if any.
+export const getUnfinishedOrder = (customerId: string) => {
+  return supabase
+    .from("orders")
+    .select("id, created_at")
+    .eq("customer_id", customerId)
+    .eq("status", "pending")
+    .is("review_reason", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+};
+
+// Admin: refunds waiting for approval, or that Paystack failed to send.
+export const getRefundsToApprove = () => {
+  return supabase
+    .from("refunds")
+    .select(
+      "id, amount, reason, status, created_at, includes_delivery, brand_share_amount, orders(id, paystack_reference, customers(display_name)), brands(name)",
+    )
+    .in("status", ["to_approve", "failed"])
+    .order("created_at", { ascending: true });
+};
+
+// Admin: payments held for review and not yet looked at.
+export const getOrdersNeedingReview = () => {
+  return supabase
+    .from("orders")
+    .select("id, created_at, status, total_amount, amount_paid, review_reason, customers(display_name)")
+    .not("review_reason", "is", null)
+    .is("reviewed_at", null)
     .order("created_at", { ascending: true });
 };

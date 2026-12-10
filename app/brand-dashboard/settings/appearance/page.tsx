@@ -1,4 +1,4 @@
-import { AppearanceForm } from "./appearance-form";
+import { AppearanceForm } from "@/app/settings/appearance/appearance-form";
 
 export default function SettingsAppearancePage() {
   return (

@@ -22,7 +22,7 @@ import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { supabase } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { GalleryPlaceholder } from "../Placeholders/GalleryPlaceholder";
-import { LoginPlaceholder } from "../Placeholders/LoginPlaceholder";
+import { ProfileStatusFallback } from "../Placeholders/ProfileStatusFallback";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteImage } from "@/lib/mutations";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
@@ -85,7 +85,7 @@ export default function GalleryDrawerTrigger({
               <DrawerDescription>View all your saved photos.</DrawerDescription>
             </DrawerHeader>
             {!customerProfile ? (
-              <LoginPlaceholder
+              <ProfileStatusFallback
                 info="your saved photos"
                 close={setOpenMobile}
               />
@@ -127,7 +127,7 @@ export default function GalleryDrawerTrigger({
               <DialogDescription>View all your saved photos.</DialogDescription>
             </DialogHeader>
             {!customerProfile ? (
-              <LoginPlaceholder info="your saved photos" close={setOpen} />
+              <ProfileStatusFallback info="your saved photos" close={setOpen} />
             ) : isLoading ? (
               <LoadingSkeleton />
             ) : isError ? (

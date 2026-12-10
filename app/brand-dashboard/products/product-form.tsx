@@ -32,7 +32,7 @@ import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { Checkbox } from "@/components/Shad-UI/checkbox";
 import { supabase } from "@/lib/supabase/client";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
-import { generateSlug, invalidateTable } from "@/lib/utils";
+import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
 import { FeaturesInput } from "./features-input";
 import { SpecificationsInput } from "./specifications-input";
 import { Icons } from "@/components/Custom-UI/icons";
@@ -41,17 +41,34 @@ import { getCategories, getCollections } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { Product } from "@/types/system-types/Product";
+import type { ProductVariant } from "@/types/system-types/ProductVariant";
+import { StockChangedError, saveProductVariants } from "@/lib/mutations";
+import {
+  VariantsInput,
+  fromVariantDrafts,
+  toVariantDrafts,
+  type VariantDraft,
+} from "./variants-input";
 
 type ProductFormValues = z.input<typeof productFormSchema>;
 type ProductFormOutput = z.output<typeof productFormSchema>;
 
-export function ProductForm({ initialData }: { initialData?: Product }) {
+export function ProductForm({
+  initialData,
+  initialVariants,
+}: {
+  initialData?: Product;
+  initialVariants?: ProductVariant[];
+}) {
   const isEditMode = !!initialData;
   const router = useTransitionRouter();
   const queryClient = useQueryClient();
   const brandProfile = useBrandProfile();
   const [uploadedImageNames, setUploadedImageNames] = useState<string[] | null>(
     null,
+  );
+  const [variants, setVariants] = useState<VariantDraft[]>(() =>
+    toVariantDrafts(initialVariants),
   );
 
   // Categories are global (no brand_id column on the table), so this must
@@ -103,6 +120,12 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
       return;
     }
 
+    const parsedVariants = fromVariantDrafts(variants);
+    if (parsedVariants.error !== null) {
+      toast.error(parsedVariants.error);
+      return;
+    }
+
     try {
       // Newly uploaded images replace the existing ones; if nothing new was
       // uploaded in edit mode, keep what's already there.
@@ -115,13 +138,16 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
           })
         : (initialData?.product_images ?? []);
 
-      const payload = {
+      // New products get their id here rather than from the DB default so
+      // the slug can include it (slugs are unique across all brands).
+      const productId = initialData?.id ?? newId();
+
+      const details = {
         name: data.name,
-        slug: generateSlug(data.name),
+        slug: generateItemSlug(data.name, productId),
         description: data.description,
         product_images: productImageUrls,
         price: data.price,
-        stock_quantity: data.stock_quantity,
         category_id: data.category_id,
         collection_id: data.collection_id || null,
         features: data.features,
@@ -130,13 +156,37 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
         warranty_years: data.warranty_years,
         return_days: data.return_days,
       };
+      const payload = { ...details, stock_quantity: data.stock_quantity };
 
+      // Sales lower stock too, so an edit only writes stock the brand changed,
+      // and only if it still holds the value this form loaded.
       const { error } = isEditMode
         ? await supabase
             .from("products")
-            .update(payload)
+            .update(details)
             .eq("id", initialData.id)
-        : await supabase.from("products").insert([payload]).select();
+        : await supabase
+            .from("products")
+            .insert([{ id: productId, ...payload }])
+            .select();
+
+      if (!error && isEditMode && form.getFieldState("stock_quantity").isDirty) {
+        const { data: updated, error: stockError } = await supabase
+          .from("products")
+          .update({ stock_quantity: payload.stock_quantity })
+          .eq("id", initialData.id)
+          .eq("stock_quantity", initialData.stock_quantity)
+          .select("id");
+        if (stockError || !updated || updated.length === 0) {
+          invalidateTable(queryClient, "products");
+          toast.error(
+            stockError
+              ? "Failed to update the stock. Please try again."
+              : "Stock changed since you opened this page, probably from a sale. Reload to see the latest before changing it.",
+          );
+          return;
+        }
+      }
 
       if (error) {
         toast.error(
@@ -147,7 +197,29 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
         return;
       }
 
+      try {
+        await saveProductVariants(
+          supabase,
+          productId,
+          parsedVariants.rows,
+          (initialVariants ?? []).map((v) => ({
+            id: v.id,
+            stock_quantity: v.stock_quantity,
+          })),
+        );
+      } catch (variantError) {
+        invalidateTable(queryClient, "products");
+        invalidateTable(queryClient, "product_variants");
+        toast.error(
+          variantError instanceof StockChangedError
+            ? variantError.message
+            : "The product saved, but its sizes and colours didn't. Try saving again.",
+        );
+        return;
+      }
+
       invalidateTable(queryClient, "products");
+      invalidateTable(queryClient, "product_variants");
       toast.success(
         isEditMode
           ? "Product updated successfully!"
@@ -263,7 +335,7 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price ($)</FormLabel>
+                    <FormLabel>Price (₦)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -295,11 +367,31 @@ export function ProductForm({ initialData }: { initialData?: Product }) {
                         disabled={form.formState.isSubmitting}
                       />
                     </FormControl>
+                    {variants.length > 0 && (
+                      <FormDescription>
+                        Not used while the product has variants: each one has
+                        its own stock.
+                      </FormDescription>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
+
+            <FormItem>
+              <FormLabel>Sizes and colours</FormLabel>
+              <FormDescription>
+                Add a row for each size and colour you sell, with its own
+                stock. Leave the price empty to use the product&apos;s price.
+                Customers must pick one before adding to cart.
+              </FormDescription>
+              <VariantsInput
+                value={variants}
+                onChange={setVariants}
+                disabled={form.formState.isSubmitting}
+              />
+            </FormItem>
 
             <FormField
               control={form.control}

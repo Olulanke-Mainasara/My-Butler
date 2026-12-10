@@ -1,9 +1,11 @@
 "use client";
 
 import EventCard from "@/components/Custom-UI/Cards/EventCard";
-import { getEvents } from "@/lib/fetches";
+import { getCatalogLead } from "@/lib/catalog";
+import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import Image from "next/image";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
+import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import {
   Carousel,
@@ -22,7 +24,11 @@ import {
 } from "@/lib/utils";
 
 const Events = () => {
-  const { data: events } = useQuery(getEvents());
+  // The soonest events feed the featured slot and the carousel; every event
+  // loads in batches in the grid at the end of the page.
+  const { data: events, isLoading, isError } = useQuery(
+    getCatalogLead("events"),
+  );
 
   const [featured, ...rest] = events ?? [];
 
@@ -43,7 +49,7 @@ const Events = () => {
               priority
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/25 to-transparent" />
+            <div className="absolute inset-0 bg-black/55" />
 
             <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 xl:p-14 max-w-3xl flex flex-col gap-3 text-white">
               <span className="w-fit text-xs font-medium uppercase tracking-wide px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
@@ -76,35 +82,33 @@ const Events = () => {
               </span>
             </div>
           </Link>
-        ) : (
+        ) : isLoading ? (
           <div className="w-full h-96 md:h-128 xl:h-144 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+        ) : (
+          <ListPlaceholder label="events" isError={isError} />
         )}
       </section>
 
-      <Carousel opts={{ align: "start" }} className="h-125 md:h-150">
-        <CarouselContent className="h-full ml-0">
-          {rest.slice(0, 8).map((event) => (
-            <CarouselItem
-              key={event.id}
-              className="h-full basis-[85%] md:basis-[40%] last:pr-4 md:first:pl-5 md:last:pr-5"
-            >
-              <EventSliderCard item={event} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious className="hidden md:flex left-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
-        <CarouselNext className="hidden md:flex right-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
-      </Carousel>
-
       <section className="space-y-4 px-4 md:px-5 pt-5">
-        {events === undefined ? (
+        {isLoading ? (
           <LoadingSkeleton />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-            {rest.map((event) => (
-              <EventCard key={event.id} item={event} />
-            ))}
-          </div>
+          rest.length > 0 && (
+            <Carousel opts={{ align: "start" }} className="h-125 md:h-150">
+              <CarouselContent className="h-full ml-0">
+                {rest.slice(0, 8).map((event) => (
+                  <CarouselItem
+                    key={event.id}
+                    className="h-full basis-[85%] md:basis-[40%] last:pr-4 md:first:pl-5 md:last:pr-5"
+                  >
+                    <EventSliderCard item={event} />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="hidden md:flex left-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
+              <CarouselNext className="hidden md:flex right-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
+            </Carousel>
+          )
         )}
       </section>
 
@@ -119,60 +123,48 @@ const Events = () => {
         <div className="w-full lg:max-w-3xl xl:w-1/2 grid grid-cols-2 gap-4 xl:gap-8">
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection.webp"}
+              src={"/Photos/pages/events-1.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A young man in a grey kaftan with embroidered trim"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection2.png"}
+              src={"/Photos/pages/events-2.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A man in a printed shirt and teal trousers"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection.webp"}
+              src={"/Photos/pages/events-3.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="Black and white portrait in oversized white sunglasses"
               className="w-full h-full object-cover object-top"
             />
           </div>
 
           <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden">
             <Image
-              src={"/Pages/Collections/collection2.png"}
+              src={"/Photos/pages/events-4.jpg"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              alt="Group of people with different styles"
+              alt="A man in a corduroy jacket, patterned tie and sunglasses"
               className="w-full h-full object-cover object-top"
             />
           </div>
         </div>
-      </section>
-
-      <section className="space-y-4 px-4 md:px-5">
-        {events?.length === 0 ? (
-          <LoadingSkeleton />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-            {events?.map((event) => (
-              <EventCard key={event.id} item={event} />
-            ))}
-          </div>
-        )}
       </section>
 
       <section className="space-y-4 px-4 md:px-5 py-12">
@@ -188,15 +180,14 @@ const Events = () => {
       </section>
 
       <section className="space-y-4 px-4 md:px-5">
-        {events?.length === 0 ? (
-          <LoadingSkeleton />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8">
-            {events?.map((event) => (
-              <EventCard key={event.id} item={event} />
-            ))}
-          </div>
-        )}
+        <CatalogGrid
+          table="events"
+          heading="All events"
+          itemLabel="events"
+          gridClassName="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8"
+          renderItem={(event) => <EventCard item={event} />}
+          skeleton={<LoadingSkeleton />}
+        />
       </section>
     </main>
   );

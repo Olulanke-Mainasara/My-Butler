@@ -30,12 +30,11 @@ const BrandCard = ({
               className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full bg-linear-to-br from-darkBackground/15 via-darkBackground/5 to-transparent dark:from-lightBackground/20 dark:via-lightBackground/5" />
+            <div className="w-full h-full bg-neutral-200 dark:bg-neutral-800" />
           )}
-          <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
         </Link>
 
-        <CardContent className="absolute inset-x-0 bottom-0 p-3 flex items-center justify-between gap-2 text-white">
+        <CardContent className="absolute inset-x-0 bottom-0 p-3 flex items-center justify-between gap-2 bg-black/70 text-white">
           <CardTitle className="text-sm font-medium truncate">
             {item?.name}
           </CardTitle>
@@ -69,7 +68,7 @@ const BrandCard = ({
             className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full bg-linear-to-br from-darkBackground/10 via-darkBackground/5 to-transparent dark:from-lightBackground/15 dark:via-lightBackground/5" />
+          <div className="w-full h-full bg-neutral-100 dark:bg-neutral-900" />
         )}
       </Link>
 
