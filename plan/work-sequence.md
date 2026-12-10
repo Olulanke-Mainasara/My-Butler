@@ -19,11 +19,22 @@ on branch `fix/audit-fixes`; see item 11).
 Read-only checks of policies, grants and columns all match.
 `PAYSTACK_SECRET_KEY` and `SUPABASE_SECRET_KEY` are set in Vercel (Preview
 and Production). A preview build passed a smoke test, but no paid order has
-run against live yet, because live has no brands or products. Before
-launch:
-- Point the Paystack webhook at the deployed `/api/paystack/webhook`. The
-  test webhook still points at a stopped ngrok tunnel.
-- Merge the branch.
+run against live yet, because live has no brands or products.
+
+**Webhooks.** Paystack's test webhook points at the stable ngrok dev domain:
+`https://guppy-pleased-llama.ngrok-free.app/api/paystack/webhook`.
+For local testing, run `npm run dev` and
+`ngrok http 3000 --url=https://guppy-pleased-llama.ngrok-free.app`. Until
+launch, test payments on the deployed site get no webhooks. They're
+confirmed by the checkout callback when the customer comes back.
+
+**Before launch:**
+- Merge PR #4.
+- Put the live `sk_live_` key in Vercel Production as `PAYSTACK_SECRET_KEY`.
+- In Paystack's live mode, set the Live webhook URL to
+  `https://my-butler-v1.vercel.app/api/paystack/webhook`.
+- Leave `PAYSTACK_WEBHOOK_SECRET` unset until the timestamped signature
+  has been checked against a real Paystack event on a preview.
 
 **Next session (needs Docker / a local Supabase stack to test migrations):**
 
