@@ -84,7 +84,7 @@ export function ChatSidebar() {
           <Edit size={20} />
         </button>
       </SidebarHeader>
-      <SidebarSeparator className="bg-darkBackground dark:bg-lightBackground w-full ml-0" />
+      <SidebarSeparator className="bg-lightLine dark:bg-darkLine w-full ml-0" />
       <SidebarContent className="gap-0">
         <div>
           {!conversations || conversations.length === 0 ? (

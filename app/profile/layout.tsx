@@ -1,5 +1,6 @@
 "use client";
 
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 import { ProfileSidebar } from "@/components/Custom-UI/Sidebars/ProfileSidebar";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { Button } from "@/components/Shad-UI/button";
@@ -11,10 +12,8 @@ import {
   Pencil,
   Settings,
   ShoppingBag,
-  User,
 } from "lucide-react";
 import { Link } from "next-view-transitions";
-import Image from "next/image";
 import React from "react";
 
 const ProfileSidebarItems = [
@@ -74,20 +73,11 @@ const ProfileLayout = ({ children }: { children: React.ReactNode }) => {
               </div>
             ) : (
               <>
-                {customerProfile?.profile_picture ? (
-                  <Image
-                    src={customerProfile.profile_picture}
-                    className="w-16 h-16 rounded-full object-cover"
-                    alt="Profile picture"
-                    width={40}
-                    height={40}
-                    quality={75}
-                  />
-                ) : (
-                  <span className="p-2 rounded-full bg-darkBackground text-white dark:bg-lightBackground dark:text-black">
-                    <User size={40} />
-                  </span>
-                )}
+                <UserAvatar
+                  src={customerProfile?.profile_picture}
+                  name={customerProfile?.display_name}
+                  size={64}
+                />
                 <div className="space-y-0.5">
                   <h2 className="text-3xl md:text-4xl">
                     {customerProfile?.display_name}

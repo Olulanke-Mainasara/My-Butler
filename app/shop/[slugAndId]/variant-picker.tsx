@@ -87,7 +87,7 @@ function ChipRow({
     <div role="group" aria-label={label} className="space-y-2">
       <p className="text-sm font-medium">
         {label}
-        {value && <span className="font-normal opacity-70">: {value}</span>}
+        {value && <span className="font-normal text-neutral-500"> · {value}</span>}
       </p>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => {
@@ -101,11 +101,11 @@ function ChipRow({
               disabled={!available && !selected}
               onClick={() => onChange(selected ? null : option)}
               className={cn(
-                "min-w-12 rounded-md border px-3 py-1.5 text-sm transition-colors",
+                "h-10 min-w-12 rounded-full border px-4 text-sm transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-95",
                 selected
-                  ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"
-                  : "border-neutral-600 hover:bg-neutral-600 hover:text-white",
-                !available && !selected && "cursor-not-allowed line-through opacity-40 hover:bg-transparent hover:text-inherit",
+                  ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
+                  : "border-neutral-300 hover:border-black dark:border-neutral-700 dark:hover:border-white",
+                !available && !selected && "cursor-not-allowed line-through opacity-40 hover:border-neutral-300 dark:hover:border-neutral-700",
               )}
             >
               {option}

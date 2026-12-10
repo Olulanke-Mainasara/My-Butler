@@ -46,7 +46,7 @@ const components: Partial<Components> = {
     return (
       // @ts-expect-error: Link props may not match anchor props exactly
       <Link
-        className="text-blue-500 hover:underline"
+        className="text-brandLight underline underline-offset-4 hover:no-underline dark:text-brandDark"
         target="_blank"
         rel="noreferrer"
         {...props}
@@ -98,7 +98,7 @@ const components: Partial<Components> = {
     );
   },
   hr: (props) => {
-    return <hr className="my-6 border-gray-300" {...props} />;
+    return <hr className="my-8" {...props} />;
   },
 };
 

@@ -54,7 +54,7 @@ export default function FullTextSearchInput({
           </p>
         </div>
       )}
-      <div className="w-full items-center border border-black dark:border-white overflow-hidden rounded-xl flex h-12">
+      <div className="w-full items-center border border-neutral-300 dark:border-neutral-700 transition-colors focus-within:border-black dark:focus-within:border-white overflow-hidden rounded-xl flex h-12">
         <div className="flex items-center p-3">
           <button onClick={handleSearch}>
             <Search className="" />

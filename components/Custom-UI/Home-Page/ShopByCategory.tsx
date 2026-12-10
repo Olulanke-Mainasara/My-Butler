@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
-import { ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUp, ArrowDown, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/Shad-UI/button";
 import {
   Carousel,
@@ -60,17 +60,19 @@ function ProductTypeCard({ name, image }: ProductType) {
   return (
     <Link
       href="/shop"
-      className="relative block h-72 w-full overflow-hidden rounded-xl"
+      className="group relative block h-72 w-full overflow-hidden rounded-xl"
     >
       <Image
         src={image}
-        alt={name}
+        alt=""
         fill
         sizes="(max-width: 767px) 50vw, 25vw"
-        className="object-cover"
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
       />
-      <p className="absolute bottom-4 left-4 rounded-lg bg-black/70 px-3 py-1.5 text-xl text-white md:text-2xl">
+      <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
+      <p className="absolute bottom-4 left-4 flex items-center gap-1.5 font-display text-xl font-medium text-white md:text-2xl">
         {name}
+        <ArrowUpRight className="size-5 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
       </p>
     </Link>
   );
@@ -81,7 +83,7 @@ export default function ShopByCategory() {
 
   return (
     <section className="px-4 md:px-5">
-      <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tighter flex items-center justify-center gap-5 mb-6">
+      <h2 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight flex items-center justify-center gap-5 mb-8">
         Shop by{" "}
         <Button
           variant="outline"

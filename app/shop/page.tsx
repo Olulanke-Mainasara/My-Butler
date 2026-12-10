@@ -6,18 +6,27 @@ import { getCatalogLead } from "@/lib/catalog";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
 import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
+import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
+import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
+import { LAUNCH_MODE } from "@/lib/launch-mode";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 import { ArrowRight, Star, Truck } from "lucide-react";
-import { buildItemSlugId } from "@/lib/utils";
+import { buildItemSlugId, convertRawPriceToReadablePrice } from "@/lib/utils";
+import { FeaturedChip, HeroSkeleton, HERO_FRAME, HERO_SHADE } from "@/components/Custom-UI/Catalog/CatalogHero";
 
-const Shop = () => {
+const STRIP = [
+  { src: "/Photos/pages/shop-1.jpg", alt: "Women in matching print dresses under an orange evening sky" },
+  { src: "/Photos/pages/events-2.jpg", alt: "A man in a printed shirt and teal trousers" },
+  { src: "/Photos/pages/shop-4.jpg", alt: "A woman in a kente top against a dark doorway" },
+  { src: "/Photos/pages/events-4.jpg", alt: "A man in a corduroy jacket, patterned tie and sunglasses" },
+];
+
+function ShopLive() {
   // The newest products feed the featured slot and the carousel; the full
   // catalog loads in batches in the grid at the end of the page.
-  const { data: products, isLoading, isError } = useQuery(
-    getCatalogLead("products"),
-  );
+  const { data: products, isLoading, isError } = useQuery(getCatalogLead("products"));
 
   // Lead with one featured product, then keep it out of the carousel so it
   // isn't shown twice in a row.
@@ -29,23 +38,23 @@ const Shop = () => {
     featured.stock_quantity <= 10;
 
   return (
-    <section className="space-y-10 mt-19 pb-5">
-      <div className="px-4 md:px-5">
+    <main className="space-y-16 mt-19 pb-5">
+      <section className="px-4 md:px-5">
         {featured ? (
           <Link
             href={`/shop/${buildItemSlugId(featured.slug, featured.id)}`}
             prefetch={false}
-            className="group relative block w-full h-96 md:h-128 xl:h-144 rounded-2xl overflow-hidden"
+            className={HERO_FRAME}
           >
             <Image
-              src={featured.product_images?.[0] ?? "/placeholder.svg"}
+              src={featured.product_images?.[0] ?? "/Photos/pages/shop-1.jpg"}
               alt={featured.name}
               fill
               sizes="100vw"
               priority
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-0 bg-black/55" />
+            <div className={HERO_SHADE} />
 
             {gallery.length > 0 && (
               <div className="absolute top-4 right-4 md:top-6 md:right-6 hidden sm:flex">
@@ -53,140 +62,90 @@ const Shop = () => {
                   <div
                     key={i}
                     style={{ marginLeft: i === 0 ? 0 : "-1.25rem" }}
-                    className={`relative w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 border-white/90 shadow-lg ${
+                    className={`relative size-16 md:size-20 rounded-lg overflow-hidden border-2 border-white/90 shadow-lg transition-transform duration-300 ease-out group-hover:rotate-0 ${
                       i % 2 === 0 ? "rotate-3" : "-rotate-3"
                     }`}
                   >
-                    <Image
-                      src={src}
-                      alt=""
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
+                    <Image src={src} alt="" fill sizes="80px" className="object-cover" />
                   </div>
                 ))}
               </div>
             )}
 
-            <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 xl:p-14 max-w-2xl flex flex-col gap-3 text-white">
-              <span className="w-fit text-xs font-medium uppercase tracking-wide px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
-                Featured Product
-              </span>
-              <h1 className="text-3xl md:text-5xl xl:text-6xl font-semibold leading-tight">
+            <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 xl:p-14 max-w-3xl flex flex-col gap-4 text-white">
+              <FeaturedChip>Featured product</FeaturedChip>
+              <h1 className="text-4xl md:text-6xl xl:text-7xl font-semibold leading-[0.95] tracking-tight">
                 {featured.name}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm md:text-base opacity-90">
-                <span className="text-lg md:text-xl font-semibold text-white">
-                  ₦
-                  {featured.price.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                  })}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm md:text-base text-neutral-200">
+                <span className="text-lg md:text-xl font-semibold text-white tabular-nums">
+                  {convertRawPriceToReadablePrice(featured.price)}
                 </span>
                 {featured.rating != null && (
                   <span className="flex items-center gap-1">
                     <Star size={16} className="fill-current" />
                     {featured.rating.toFixed(1)}
                     {featured.reviews_count != null && (
-                      <span className="opacity-75">
-                        ({featured.reviews_count})
-                      </span>
+                      <span className="opacity-75">({featured.reviews_count})</span>
                     )}
                   </span>
                 )}
                 {featured.free_shipping && (
                   <span className="flex items-center gap-1.5">
                     <Truck size={16} />
-                    Free shipping
+                    Free delivery
                   </span>
                 )}
                 {lowStock && (
-                  <span className="px-2 py-0.5 rounded-full bg-red-500/90 text-xs font-medium">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white text-black text-xs font-medium">
                     Only {featured.stock_quantity} left
                   </span>
                 )}
               </div>
 
-              <span className="inline-flex items-center gap-1.5 mt-1 text-sm md:text-base font-medium group-hover:gap-2.5 transition-all duration-300">
+              <span className="inline-flex items-center gap-1.5 mt-1 text-sm md:text-base font-medium">
                 Shop this piece
-                <ArrowRight size={16} />
+                <ArrowRight size={16} className="transition-transform duration-200 ease-out group-hover:translate-x-1" />
               </span>
             </div>
           </Link>
         ) : isLoading ? (
-          <div className="w-full h-96 md:h-128 xl:h-144 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+          <HeroSkeleton />
         ) : (
           <ListPlaceholder label="products" isError={isError} />
         )}
-      </div>
+      </section>
 
-      <CarouselWithSlideTracker items={rest} isLoading={isLoading}>
+      <CarouselWithSlideTracker items={rest} isLoading={isLoading} className="h-72 md:h-80">
         <ProductCard />
       </CarouselWithSlideTracker>
 
-      <section className="py-14 px-4 md:px-5 relative flex flex-col gap-4 md:gap-8 items-center">
-        <div className="w-full xl:w-1/2 text-center">
+      <section className="px-4 md:px-5 flex flex-col gap-8 items-center">
+        <div className="text-center">
           <p className="text-2xl md:text-4xl">Unique brands</p>
-          <p className="text-7xl xl:text-[120px] text-brandLight dark:text-brandDark">
-            One Outfit
+          <p className="font-display text-7xl xl:text-[120px] leading-none font-semibold tracking-tight text-brandLight dark:text-brandDark">
+            One outfit
           </p>
         </div>
 
         <div className="w-full flex">
-          <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full rotate-6">
-            <Image
-              src={"/Photos/pages/shop-1.jpg"}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              priority
-              alt="Women in matching print dresses under an orange evening sky"
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-
-          <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full -rotate-6">
-            <Image
-              src={"/Photos/pages/shop-2.jpg"}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              priority
-              alt="Three friends in matching ankara dresses and headwraps"
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-
-          <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full rotate-6">
-            <Image
-              src={"/Photos/pages/shop-3.jpg"}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              priority
-              alt="A woman in an olive gele and embellished dress"
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-
-          <div className="h-44 md:h-60 rounded-xl relative object-cover object-top overflow-hidden w-full -rotate-6">
-            <Image
-              src={"/Photos/pages/shop-4.jpg"}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              priority
-              alt="A woman in a kente top against a dark doorway"
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-4 px-4 md:px-5">
-        <p className="text-center text-3xl md:text-4xl">Style your wardrobe</p>
-        <div className="grid md:grid-cols-3 gap-4 md:gap-5 mx-auto xl:w-full">
-          <div className="border rounded-xl col-span-2 xl:col-span-1 xl:row-span-2 h-44 xl:h-auto"></div>
-          <div className="border h-44 md:h-52 xl:h-60 rounded-xl"></div>
-          <div className="border h-44 md:h-52 xl:h-60 rounded-xl col-start-2"></div>
-          <div className="hidden md:block border rounded-xl row-start-1 col-start-3 row-span-2"></div>
+          {STRIP.map((photo, i) => (
+            <div
+              key={photo.src}
+              className={`h-44 md:h-64 rounded-xl relative overflow-hidden w-full transition-transform duration-500 ease-out hover:rotate-0 hover:z-10 ${
+                i % 2 === 0 ? "rotate-6" : "-rotate-6"
+              }`}
+            >
+              <Image
+                src={photo.src}
+                fill
+                sizes="(max-width: 768px) 50vw, 25vw"
+                alt={photo.alt}
+                className="object-cover object-top"
+              />
+            </div>
+          ))}
         </div>
       </section>
 
@@ -195,13 +154,16 @@ const Shop = () => {
           table="products"
           heading="All products"
           itemLabel="products"
-          gridClassName="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-8"
+          gridClassName="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8 md:gap-x-5 xl:gap-x-8"
           renderItem={(product) => <ProductCard item={product} />}
-          skeleton={<LoadingSkeleton />}
+          skeleton={<LoadingSkeleton className="grid-cols-2" height="aspect-4/5 h-auto md:h-auto" />}
         />
       </section>
-    </section>
+    </main>
   );
-};
+}
 
-export default Shop;
+export default function Shop() {
+  // Launch mode: no catalog queries, just the shop's launch page.
+  return LAUNCH_MODE ? <LaunchPage {...LAUNCH_PAGES.shop} /> : <ShopLive />;
+}

@@ -1,14 +1,36 @@
-import { Card, CardContent, CardTitle } from "@/components/Shad-UI/card";
-import { Button } from "@/components/Shad-UI/button";
-import { Badge } from "@/components/Shad-UI/badge";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { StarIcon } from "lucide-react";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
+import { ArrowUpRight, Star } from "lucide-react";
 import { Product } from "@/types/system-types/Product";
 import { usePathname } from "next/navigation";
-import { buildItemSlugId, convertRawPriceToReadablePrice } from "@/lib/utils";
+import { buildItemSlugId, cn, convertRawPriceToReadablePrice } from "@/lib/utils";
+import ProductImageFallback from "../Placeholders/ProductImageFallback";
 
+const LOW_STOCK = 5;
+
+function StockBadge({ stock }: { stock: number }) {
+  if (stock <= 0) {
+    return (
+      <span className="rounded-full bg-black px-2.5 py-1 text-xs font-medium text-white">
+        Sold out
+      </span>
+    );
+  }
+  if (stock <= LOW_STOCK) {
+    return (
+      <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-black">
+        Only {stock} left
+      </span>
+    );
+  }
+  return null;
+}
+
+/**
+ * A product in a grid: the photo in a calm frame with the name and price
+ * underneath. On hover the second photo, when there is one, fades in.
+ * The "carousel" form is a full-bleed photo with the details over a scrim.
+ */
 export default function ProductCard({
   item,
   form,
@@ -18,97 +40,103 @@ export default function ProductCard({
 }) {
   const pathname = usePathname();
 
-  if (!item) {
-    return;
-  }
-  const relevantLink = pathname.startsWith("/brand-dashboard")
+  if (!item) return null;
+
+  const href = pathname.startsWith("/brand-dashboard")
     ? `/brand-dashboard/products/${buildItemSlugId(item.slug, item.id)}`
     : `/shop/${buildItemSlugId(item.slug, item.id)}`;
+  const [first, second] = item.product_images ?? [];
+  const soldOut = item.stock_quantity <= 0;
+
+  if (form === "carousel") {
+    return (
+      <Link
+        href={href}
+        prefetch={false}
+        className="group relative block h-full overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900"
+      >
+        {first ? (
+          <Image
+            src={first}
+            alt={item.name}
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <ProductImageFallback name={item.name} compact />
+        )}
+        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
+        <div className="absolute left-3 top-3">
+          <StockBadge stock={item.stock_quantity} />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
+          <div className="min-w-0">
+            <p className="truncate font-display text-xl font-medium md:text-2xl">{item.name}</p>
+            <p className="text-sm text-neutral-200 tabular-nums">
+              {convertRawPriceToReadablePrice(item.price)}
+            </p>
+          </div>
+          <ArrowUpRight className="size-5 shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </div>
+      </Link>
+    );
+  }
 
   return (
-    <Card
-      className={`relative rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden h-full ${
-        form !== "carousel" && !pathname.startsWith("/brands")
-          ? "flex md:flex-col"
-          : ""
-      }`}
-    >
-      <Link href={relevantLink} prefetch={false} className="basis-2/5">
-        <Image
-          src={item.product_images?.[0] ?? "/placeholder.svg"}
-          alt={item.name}
-          width={500}
-          height={300}
-          className="w-full object-cover h-60"
-        />
-      </Link>
+    <Link href={href} prefetch={false} className="group block">
+      <div className="relative aspect-4/5 overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900">
+        {first ? (
+          <>
+            <Image
+              src={first}
+              alt={item.name}
+              fill
+              sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
+              className={cn(
+                "object-cover transition-[transform,opacity] duration-700 ease-out group-hover:scale-[1.03]",
+                second && "group-hover:opacity-0",
+                soldOut && "grayscale-[60%]",
+              )}
+            />
+            {second && (
+              <Image
+                src={second}
+                alt=""
+                fill
+                sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                className="object-cover opacity-0 transition-[transform,opacity] duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
+              />
+            )}
+          </>
+        ) : (
+          <ProductImageFallback name={item.name} />
+        )}
 
-      <CardContent
-        className={`p-3 flex flex-col justify-center gap-2 basis-3/5 ${
-          form === "carousel"
-            ? "absolute inset-0 backdrop-brightness-50 text-white"
-            : ""
-        }`}
-      >
-        <Link href={relevantLink} prefetch={false}>
-          <CardTitle
-            className={`${form === "carousel" ? "text-2xl" : "text-xl"}`}
-          >
-            {item.name}
-          </CardTitle>
-        </Link>
-
-        <div
-          className={`flex items-center  ${
-            form === "carousel" ? "gap-2" : "justify-between"
-          }`}
-        >
-          <span className="text-xl md:text-2xl lg:text-2xl dark:text-neutral-300">
-            {convertRawPriceToReadablePrice(item.price)}
-          </span>
-
-          {/* {item.rating !== null && (
-            <div className="items-center flex gap-1 text-yellow-500">
-              <StarIcon className="w-4 h-4 fill-yellow-500" />
-              {item.rating.toFixed(1)}{" "}
-              <span className="hidden lg:block">({item.reviews_count})</span>
-            </div>
-          )} */}
-
-          {item.stock_quantity <= 0 ? (
-            <Badge variant="destructive" className="hidden md:block">
-              Out of Stock
-            </Badge>
-          ) : (
-            <Badge
-              variant="outline"
-              className={`gap-1 ${
-                form === "carousel"
-                  ? "text-white bg-black"
-                  : "bg-black text-white dark:bg-white dark:text-black"
-              }`}
-            >
-              <span>{item.stock_quantity}</span> <span>left</span>
-            </Badge>
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          <StockBadge stock={item.stock_quantity} />
+          {item.free_shipping && !soldOut && (
+            <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-black">
+              Free delivery
+            </span>
           )}
         </div>
+      </div>
 
-        <div className="flex gap-2 items-center">
-          <Button
-            size="sm"
-            className={`w-full ${
-              form === "carousel"
-                ? "bg-white text-black hover:bg-neutral-300 w-fit"
-                : ""
-            } `}
-            asChild
-          >
-            <Link href={relevantLink} prefetch={false}>
-              View Product
-            </Link>
-          </Button>
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate font-medium underline-offset-4 decoration-1 group-hover:underline">
+            {item.name}
+          </p>
+          {item.rating != null && item.reviews_count ? (
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-neutral-500">
+              <Star className="size-3 fill-current" />
+              {item.rating.toFixed(1)} ({item.reviews_count})
+            </p>
+          ) : null}
         </div>
-      </CardContent>
-    </Card>
+        <p className="shrink-0 tabular-nums">{convertRawPriceToReadablePrice(item.price)}</p>
+      </div>
+    </Link>
   );
 }

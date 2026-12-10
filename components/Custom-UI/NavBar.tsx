@@ -5,37 +5,23 @@ import { SidebarTrigger } from "../Shad-UI/sidebar";
 import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import { useCustomerProfile } from "../Providers/UserProvider";
-import Image from "next/image";
 import { User } from "lucide-react";
 import DrapeLogo from "@/components/Custom-UI/Brand/DrapeLogo";
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 
 const links = [
-  {
-    name: "Shop",
-    href: "/shop",
-  },
-  {
-    name: "Collections",
-    href: "/collections",
-  },
-  {
-    name: "Brands",
-    href: "/brands",
-  },
-  {
-    name: "Events",
-    href: "/events",
-  },
-  {
-    name: "News",
-    href: "/news",
-  },
+  { name: "Shop", href: "/shop" },
+  { name: "Collections", href: "/collections" },
+  { name: "Brands", href: "/brands" },
+  { name: "Events", href: "/events" },
+  { name: "News", href: "/news" },
 ];
 
 const NavBar = () => {
   const pathname = usePathname();
   const customerProfile = useCustomerProfile();
   const isOverlayPage = pathname === "/camera";
+  const inDashboard = pathname.startsWith("/brand-dashboard");
 
   // Auth pages are full-screen splits with their own logo.
   if (pathname.startsWith("/auth")) return null;
@@ -44,77 +30,87 @@ const NavBar = () => {
     <header
       className={`fixed z-50 top-0 w-full h-16 ${
         isOverlayPage
-          ? "backdrop-blur-2xl"
-          : "bg-lightBackground dark:bg-transparent dark:backdrop-blur-2xl"
+          ? "bg-black/40 text-white"
+          : "bg-lightBackground dark:bg-darkBackground border-b border-transparent"
       }`}
     >
-      <div className="flex items-center justify-between w-full h-full overflow-hidden py-3 px-4 md:px-5">
-        <div
-          className={`flex items-center gap-4 md:gap-5 ${
-            isOverlayPage ? "text-white" : ""
-          }`}
-        >
-          {!pathname.startsWith("/brand-dashboard") ? (
-            <SidebarTrigger />
-          ) : (
-            <></>
-          )}
+      <div className="flex items-center justify-between w-full h-full py-3 px-4 md:px-5">
+        <div className="flex h-full items-center gap-4 md:gap-5">
+          {!inDashboard && <SidebarTrigger />}
 
           <Link
-            href={
-              pathname.startsWith("/brand-dashboard") ? "/brand-dashboard" : "/"
-            }
+            href={inDashboard ? "/brand-dashboard" : "/"}
             aria-label="Drape home"
-            className={pathname === "/camera" ? "hidden" : ""}
+            // A flex box, not inline text: inline, the logo would sit on the
+            // link's text line and drift off the bar's centre line. Flex
+            // centres the mark and the letters' cap height on the same line
+            // as the menu trigger and icons; the p's tail hangs below.
+            className={`flex h-8 items-center leading-none transition-opacity duration-150 hover:opacity-80 ${
+              isOverlayPage ? "hidden" : ""
+            }`}
           >
             <DrapeLogo size={28} />
           </Link>
         </div>
 
-        {!pathname.startsWith("/brand-dashboard") ? (
-          <nav className="hidden md:flex items-center gap-6">
-            {links.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`${
-                  pathname === link.href
-                    ? "text-brandLight dark:text-brandDark"
-                    : "text-lightText dark:text-darkText hover:text-brandLight dark:hover:text-brandDark"
-                }`}
-              >
-                {link.name}
-              </Link>
-            ))}
+        {!inDashboard && (
+          <nav className="hidden md:flex items-center gap-7">
+            {links.map((link) => {
+              const active =
+                pathname === link.href || pathname.startsWith(`${link.href}/`);
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`group relative py-1 text-[15px] transition-colors duration-150 ${
+                    active
+                      ? "text-brandLight dark:text-brandDark"
+                      : "text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white"
+                  }`}
+                >
+                  {link.name}
+                  {/* Underline grows from the left on hover and stays on the
+                      current page. */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-current transition-transform duration-200 ease-out ${
+                      active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                    }`}
+                  />
+                </Link>
+              );
+            })}
           </nav>
-        ) : null}
+        )}
 
         <div
           className={`flex items-center gap-4 md:gap-5 ${
             pathname.startsWith("/butler") && customerProfile ? "pr-11" : ""
-          } ${isOverlayPage ? "text-white" : ""}`}
+          }`}
         >
           {customerProfile ? (
-            <Link href="/profile">
-              <Image
-                src={customerProfile.profile_picture || "/placeholder.svg"}
-                alt="Profile"
-                width={40}
-                height={40}
-                className="w-8 h-8 object-cover rounded-full"
+            <Link
+              href="/profile"
+              aria-label="Your profile"
+              className="rounded-full transition-transform duration-150 ease-out active:scale-95"
+            >
+              <UserAvatar
+                src={customerProfile.profile_picture}
+                name={customerProfile.display_name}
+                size={32}
               />
             </Link>
-          ) : !customerProfile && !pathname.startsWith("/brand-dashboard") ? (
-            <Link href="/auth/login">
+          ) : !inDashboard ? (
+            <Link href="/auth/login" aria-label="Log in">
               <User />
             </Link>
           ) : null}
 
-          {pathname !== "/cart" && !pathname.startsWith("/brand-dashboard") ? (
+          {pathname !== "/cart" && pathname !== "/checkout" && !inDashboard && (
             <CartDrawerTrigger />
-          ) : null}
+          )}
 
-          {pathname.startsWith("/brand-dashboard") && <ThemeToggler />}
+          {inDashboard && <ThemeToggler />}
           <NotificationsDrawerTrigger />
         </div>
       </div>

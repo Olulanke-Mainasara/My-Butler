@@ -54,12 +54,12 @@ export default function CollectionPage() {
       {/* Hero Section */}
       <div className="relative h-[30vh] xl:h-full overflow-hidden w-full xl:w-1/2">
         <Image
-          src={collection.display_image || "/placeholder.svg"}
+          src={collection.display_image || "/Photos/pages/collections-1.jpg"}
           alt={collection.name}
           fill
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-black/55" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
         <div className="absolute inset-0 flex items-end">
           <div className="px-4 pb-4 md:px-5 md:pb-5">
             <div className={`text-white`}>

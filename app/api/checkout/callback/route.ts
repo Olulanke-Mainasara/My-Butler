@@ -10,7 +10,9 @@ import { createServiceRoleClient } from "@/lib/supabase/service";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const reference = searchParams.get("reference") ?? searchParams.get("trxref");
-  const toCart = NextResponse.redirect(new URL("/cart?payment=incomplete", origin));
+  // Back to checkout's payment step, which keeps the delivery details the
+  // customer entered for this browser session.
+  const toCart = NextResponse.redirect(new URL("/checkout?payment=incomplete", origin));
 
   if (!reference) return toCart;
 

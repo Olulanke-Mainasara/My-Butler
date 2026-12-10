@@ -1,9 +1,8 @@
-import { Button } from "@/components/Shad-UI/button";
+import SectionHeader from "./SectionHeader";
 import LaunchPanel, { type LaunchContent } from "./LaunchPanel";
 import LoadingSkeleton from "../Skeletons/LoadingSkeleton";
 import CollectionCard from "../Cards/CollectionCard";
 import { Collection } from "@/types/system-types/Collection";
-import { Link } from "next-view-transitions";
 
 const DiverseCollectionsSection = ({
   collections,
@@ -15,17 +14,11 @@ const DiverseCollectionsSection = ({
   launch?: LaunchContent;
 }) => {
   return (
-    <section className="space-y-6 px-4 md:px-5">
-      <div className="flex items-center justify-center gap-5">
-        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tighter">
-          Diverse Collections.
-        </h2>
-        {launch ? null : (
-          <Button variant="outline" asChild>
-            <Link href="/collections">View More</Link>
-          </Button>
-        )}
-      </div>
+    <section className="space-y-8 px-4 md:px-5">
+      <SectionHeader
+        title="Diverse collections."
+        href={launch ? undefined : "/collections"}
+      />
 
       {isLoadingCollections ? (
         <LoadingSkeleton

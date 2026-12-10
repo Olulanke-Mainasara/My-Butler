@@ -16,6 +16,7 @@ import { Collection } from "@/types/system-types/Collection";
 import type { SectionState } from "@/lib/launch-state";
 import { LaunchActions } from "./LaunchPanel";
 import { LAUNCH } from "./launch-content";
+import { buildItemSlugId } from "@/lib/utils";
 
 const HERO_HEIGHT = "mt-16 h-[calc(100dvh-4rem)] w-full";
 
@@ -32,13 +33,21 @@ const HeroLaunchSlide = () => {
         priority
         className="object-cover"
       />
-      <div className="absolute inset-0 bg-black/55" />
-      <div className="absolute bottom-16 left-8 right-8 md:left-12 flex max-w-xl flex-col gap-4 text-left text-white">
-        <h1 className="text-4xl md:text-7xl font-semibold tracking-tight">
+      {/* Shade rises from the bottom so the headline reads on the photo. */}
+      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-black/5" />
+      <div className="absolute bottom-12 left-5 right-5 md:bottom-16 md:left-12 flex max-w-3xl flex-col gap-5 text-left text-white">
+        <h1 className="text-5xl md:text-7xl xl:text-8xl font-semibold leading-[0.95] tracking-tight animate-rise-in">
           {headline}
         </h1>
-        <p className="max-w-sm text-neutral-200">{body}</p>
-        <LaunchActions actions={actions} tone="photo" />
+        <p
+          className="max-w-md text-lg text-neutral-200 animate-rise-in"
+          style={{ animationDelay: "120ms" }}
+        >
+          {body}
+        </p>
+        <div className="animate-rise-in" style={{ animationDelay: "220ms" }}>
+          <LaunchActions actions={actions} tone="photo" />
+        </div>
       </div>
     </section>
   );
@@ -85,29 +94,30 @@ const HeroSection = ({
               <CarouselItem key={collection.id} className="h-full pl-0">
                 <div className="relative h-full w-full overflow-hidden">
                   <Image
-                    src={collection.display_image || "/placeholder.svg"}
+                    src={collection.display_image || "/Photos/pages/collections-1.jpg"}
                     alt={collection.name}
                     fill
                     sizes="100vw"
                     priority
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-black/55" />
-                  <div className="absolute bottom-16 left-8 md:left-12 flex max-w-xl flex-col justify-end text-left text-white">
-                    <p className="text-4xl md:text-7xl font-semibold">
+                  <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-black/5" />
+                  <div className="absolute bottom-16 left-5 right-5 md:left-12 flex max-w-3xl flex-col justify-end text-left text-white">
+                    <p className="font-display text-5xl md:text-7xl xl:text-8xl font-semibold leading-[0.95] tracking-tight">
                       {collection.name}
                     </p>
                     <p className="mt-3 max-w-sm text-neutral-200 line-clamp-2">
                       {collection.description}
                     </p>
-                    <Link
-                      href={`/collections/${collection.id}`}
-                      className="w-fit"
+                    <Button
+                      className="group mt-6 h-11 w-fit rounded-full bg-white px-5 text-black hover:bg-neutral-200"
+                      asChild
                     >
-                      <Button className="mt-6 bg-white text-black hover:bg-neutral-300">
-                        Visit collection <ArrowRight className="size-4" />
-                      </Button>
-                    </Link>
+                      <Link href={`/collections/${buildItemSlugId(collection.slug, collection.id)}`}>
+                        Visit collection
+                        <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+                      </Link>
+                    </Button>
                   </div>
                 </div>
               </CarouselItem>
@@ -126,8 +136,8 @@ const HeroSection = ({
             ),
           )}
         </div>
-        <CarouselPrevious className="left-5 hidden md:flex border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
-        <CarouselNext className="right-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white hidden md:flex" />
+        <CarouselPrevious className="left-5 hidden md:flex border-white/30 bg-black/50 text-white hover:bg-black/70 hover:text-white" />
+        <CarouselNext className="right-5 hidden md:flex border-white/30 bg-black/50 text-white hover:bg-black/70 hover:text-white" />
       </Carousel>
     </section>
   );

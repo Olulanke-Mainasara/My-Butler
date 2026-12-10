@@ -10,8 +10,9 @@ import StoriesImage from "@/public/Photos/home/launch-stories.jpg";
 // calls to action open signup on the Brand tab. Photos are African fashion
 // photography (credits in public/Photos/CREDITS.md); none show another
 // brand's logo or storefront, which next to "sell on Drape" would imply an
-// affiliation.
-const SELL_HREF = "/auth/signup?account=brand";
+// affiliation. Consecutive sections use different layouts so the page
+// doesn't read as one panel repeated.
+export const SELL_HREF = "/auth/signup?account=brand";
 
 export const LAUNCH: Record<
   "hero" | "newArrivals" | "collections" | "brands" | "events" | "stories",
@@ -28,46 +29,58 @@ export const LAUNCH: Record<
     ],
   },
   newArrivals: {
+    layout: "split",
     image: DropsImage,
-    imageAlt: "A woman in a kente-print dress holding a woven fan among market baskets",
-    headline: "The first drops are on their way.",
-    body: "New pieces from independent brands land here the moment they're listed.",
+    imageAlt: "A man in a red and gold dashiki adjusting his cap among trees",
+    imagePosition: "center 30%",
+    body: "The first drops are on their way. New pieces from independent brands land here the moment they're listed.",
+    points: [
+      { title: "Straight from the label", body: "Every piece is listed and shipped by the brand that made it." },
+      { title: "One cart, many brands", body: "Shop several labels and pay once with Paystack." },
+    ],
     actions: [
       { label: "List your first product", href: SELL_HREF, variant: "default", signedOutOnly: true },
     ],
   },
   collections: {
+    layout: "overlay",
     image: CollectionsImage,
     imageAlt: "A model in a strapless patterned dress in a studio lookbook shoot",
-    headline: "Collections tell a brand's story.",
-    body: "When brands publish their first collections, you'll find them here.",
+    imagePosition: "center 25%",
+    body: "Collections tell a brand's story. When labels publish their first lookbooks, you'll find them here.",
     actions: [
       { label: "Publish a collection", href: SELL_HREF, variant: "default", signedOutOnly: true },
     ],
   },
   brands: {
+    layout: "band",
     image: BrandsImage,
     imageAlt: "Two women in print dresses sewing fabric together in a tailoring workshop",
-    headline: "Be one of the first brands on Drape.",
-    body: "We're inviting independent Nigerian labels to set up shop.",
+    body: "We're inviting independent Nigerian labels to set up shop. Be one of the first brands on Drape.",
+    points: [
+      { title: "Apply", body: "Tell us about your label. We review every brand by hand." },
+      { title: "Set up shop", body: "Add products, collections and events from your dashboard." },
+      { title: "Get paid", body: "Paystack sends your share of every order to your bank." },
+    ],
     actions: [
       { label: "Apply to sell", href: SELL_HREF, variant: "default", signedOutOnly: true },
     ],
   },
   events: {
+    layout: "overlay",
     image: EventsImage,
     imageAlt: "A model in a blue dress and printed cape walking a runway past photographers",
-    headline: "Hosting a show, pop-up or launch?",
-    body: "List it on Drape and reach people who care about what you make.",
+    body: "Hosting a show, pop-up or launch? List it on Drape and reach people who care about what you make.",
     actions: [
       { label: "List an event", href: SELL_HREF, variant: "default", signedOutOnly: true },
     ],
   },
   stories: {
+    layout: "split-reverse",
     image: StoriesImage,
-    imageAlt: "Portrait of a woman with an afro, turquoise beads and a printed top",
-    headline: "Stories are coming.",
-    body: "Brand stories, launch notes and style guides will be published here.",
+    imageAlt: "A couple in Lagos, she in a pink gown and white sunglasses, he in a blue suit and cap",
+    imagePosition: "center 35%",
+    body: "Brand stories, launch notes and style guides from the labels on Drape are coming soon.",
     actions: [
       { label: "Ask Butler for style ideas", href: "/butler", variant: "outline" },
     ],

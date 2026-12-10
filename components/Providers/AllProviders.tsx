@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import React from "react";
 import { ThemeProvider } from "./ThemeProvider";
 import { SidebarProvider } from "@/components/Shad-UI/sidebar";
@@ -129,10 +130,13 @@ const AllProviders = ({ children }: React.PropsWithChildren) => {
                         ) : (
                           <></>
                         )}
-                        <main className="w-full relative">
-                          <NavBar />
-                          {children}
-                        </main>
+                        {/* Motion follows the visitor's reduced-motion setting. */}
+                        <MotionConfig reducedMotion="user">
+                          <main className="w-full relative">
+                            <NavBar />
+                            {children}
+                          </main>
+                        </MotionConfig>
                         <Sonner />
                       </bookmarksContext.Provider>
                     </cartContext.Provider>

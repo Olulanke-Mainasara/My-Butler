@@ -61,6 +61,7 @@ Create a `.env.local` file in the project root:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable (anon) key |
 | `NEXT_PUBLIC_SITE_URL` | The app's URL, used in auth email links (`http://localhost:3000` locally) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key for Butler |
+| `NEXT_PUBLIC_LAUNCH_MODE` | `true` while brands are still joining: the homepage and the shop, collections, brands, events and news pages skip catalog fetches and show launch sections. Remove it (or set `false`) once there are enough brands. Restart `next dev` or redeploy after changing it. |
 
 ### 3. Set up the database
 

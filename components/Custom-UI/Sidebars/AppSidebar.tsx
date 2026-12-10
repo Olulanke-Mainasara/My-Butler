@@ -1,5 +1,6 @@
 "use client";
 
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 import React from "react";
 import {
   Sidebar,
@@ -25,7 +26,6 @@ import { useSidebar } from "@/components/Shad-UI/sidebar";
 import { useTransitionRouter } from "next-view-transitions";
 import { Link } from "next-view-transitions";
 import { supabase } from "@/lib/supabase/client";
-import Image from "next/image";
 import DrapeLogo from "@/components/Custom-UI/Brand/DrapeLogo";
 import {
   BellIcon,
@@ -38,7 +38,6 @@ import {
   ShieldCheck,
   ShoppingCart,
   Stars,
-  User,
   UserCircle,
   Package,
 } from "lucide-react";
@@ -150,11 +149,11 @@ export function AppSidebar() {
           <ThemeToggler />
         </div>
       </SidebarHeader>
-      <SidebarSeparator className="bg-darkBackground dark:bg-lightBackground w-full ml-0" />
+      <SidebarSeparator className="bg-lightLine dark:bg-darkLine w-full ml-0" />
       <SidebarContent className="gap-0 px-0">
         {groupedNavigation.map((group) => (
           <SidebarGroup key={group.id} className="pt-0 px-2">
-            <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 dark:text-neutral-500 px-2 pt-1">
+            <SidebarGroupLabel className="text-xs font-medium text-neutral-500 px-2 pt-1">
               {group.title}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -198,7 +197,7 @@ export function AppSidebar() {
 
         {isAdmin && (
           <SidebarGroup className="pt-0 px-2">
-            <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 dark:text-neutral-500 px-2 pt-1">
+            <SidebarGroupLabel className="text-xs font-medium text-neutral-500 px-2 pt-1">
               Admin
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -232,7 +231,7 @@ export function AppSidebar() {
           </SidebarGroup>
         )}
       </SidebarContent>
-      <SidebarSeparator className="bg-darkBackground dark:bg-lightBackground w-full ml-0" />
+      <SidebarSeparator className="bg-lightLine dark:bg-darkLine w-full ml-0" />
       <SidebarFooter className="pb-4">
         <SidebarMenu>
           <SidebarMenuItem>
@@ -240,19 +239,11 @@ export function AppSidebar() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton className="h-12">
-                    {customerProfile.profile_picture ? (
-                      <Image
-                        src={customerProfile.profile_picture}
-                        className="w-8 h-8 object-cover rounded-full"
-                        alt="logo"
-                        width={40}
-                        height={40}
-                      />
-                    ) : (
-                      <span className="p-1 rounded-full bg-darkBackground text-white dark:bg-lightBackground dark:text-black">
-                        <User />
-                      </span>
-                    )}{" "}
+                    <UserAvatar
+                      src={customerProfile.profile_picture}
+                      name={customerProfile.display_name}
+                      size={32}
+                    />{" "}
                     {customerProfile.display_name}
                     <ChevronUp className="ml-auto" />
                   </SidebarMenuButton>

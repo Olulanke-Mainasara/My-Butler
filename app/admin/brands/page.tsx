@@ -1,5 +1,6 @@
 "use client";
 
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 import { useMemo, useState } from "react";
 import { getBrands } from "@/lib/fetches";
 import { updateBrandStatus } from "@/lib/mutations";
@@ -11,8 +12,7 @@ import { Button } from "@/components/Shad-UI/button";
 import { Badge } from "@/components/Shad-UI/badge";
 import { Icons } from "@/components/Custom-UI/icons";
 import { invalidateTable } from "@/lib/utils";
-import { Check, User, X } from "lucide-react";
-import Image from "next/image";
+import { Check, X } from "lucide-react";
 import {
   Tabs,
   TabsContent,
@@ -45,20 +45,12 @@ function BrandRow({ brand }: { brand: Brand }) {
   return (
     <div className="p-4 flex flex-col md:flex-row md:items-center gap-3 md:justify-between">
       <div className="flex items-start gap-3">
-        {brand.profile_picture ? (
-          <Image
-            src={brand.profile_picture}
-            className="w-12 h-12 rounded-full object-cover shrink-0"
-            alt={`${brand.name} logo`}
-            width={48}
-            height={48}
-            quality={75}
-          />
-        ) : (
-          <span className="p-2 rounded-full bg-darkBackground text-white dark:bg-lightBackground dark:text-black shrink-0">
-            <User size={32} />
-          </span>
-        )}
+        <UserAvatar
+          src={brand.profile_picture}
+          name={brand.name}
+          kind="brand"
+          size={48}
+        />
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-lg font-semibold">{brand.name}</p>

@@ -28,7 +28,7 @@ export function UnavailableItems({ cartItemIds }: { cartItemIds: string[] }) {
   return (
     <section
       aria-label="No longer available"
-      className="flex flex-col gap-3 rounded-xl border border-amber-600 p-4 md:flex-row md:items-center md:justify-between"
+      className="flex flex-col gap-3 rounded-2xl border border-amber-500/40 bg-amber-50 p-4 text-amber-950 md:flex-row md:items-center md:justify-between dark:bg-amber-950/30 dark:text-amber-100"
     >
       <p>
         {count === 1

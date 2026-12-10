@@ -38,7 +38,7 @@ export const brandProfileFormSchema = z.object({
     .string()
     .min(2, "Description must be at least 2 characters.")
     .optional(),
-  url: z.url({ message: "Invalid URL." }).optional(),
+  url: z.url({ protocol: /^https?$/, message: "Enter a web address starting with https://." }).optional(),
   contact: z
     .string()
     .regex(
@@ -145,7 +145,12 @@ export const eventSchema = z.object({
   parking_available: z.boolean().default(false),
   registration_basis: z.string().default("First come, first served basis"),
   start_date: z.string().min(1, "Start date is required"),
-  tickets_url: z.string().optional(),
+  tickets_url: z
+    .union([
+      z.literal(""),
+      z.url({ protocol: /^https?$/, message: "Enter a link starting with https://." }),
+    ])
+    .optional(),
   title: z.string().min(1, "Title is required"),
 });
 

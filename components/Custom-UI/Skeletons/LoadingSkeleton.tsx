@@ -20,7 +20,10 @@ const LoadingSkeleton = ({
       {Array.from({ length }).map((_, index) => (
         <div
           key={index}
-          className={`w-full h-60 md:h-64 rounded-lg bg-gray-200 animate-pulse ${height}`}
+          className={cn(
+            "w-full h-60 md:h-64 rounded-xl bg-neutral-200 dark:bg-neutral-900 animate-pulse",
+            height,
+          )}
         ></div>
       ))}
     </div>

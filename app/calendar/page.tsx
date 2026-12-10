@@ -73,7 +73,7 @@ const CalendarPage = () => {
                 className="py-3 first:pt-0 last:pb-0 flex items-center gap-3 group"
               >
                 <Image
-                  src={event.display_image ?? "/placeholder.svg"}
+                  src={event.display_image ?? "/Photos/pages/news-fallback.jpg"}
                   alt={event.title}
                   width={56}
                   height={56}

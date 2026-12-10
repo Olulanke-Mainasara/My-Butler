@@ -337,3 +337,19 @@ export function convertRawPriceToReadablePrice(rawPrice: number): string {
 export function variantLabel(v: { size: string | null; color: string | null }): string {
   return [v.size, v.color].filter((part) => part && part.trim()).join(" / ");
 }
+
+/**
+ * A link a brand typed in (website, tickets), or null unless it's plain
+ * http(s). Rows can be written straight through the Supabase API, past the
+ * dashboard forms, so anything rendered as an href is checked here too: a
+ * `javascript:` URL would otherwise run when a visitor clicks it.
+ */
+export function safeExternalUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const url = new URL(raw.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}

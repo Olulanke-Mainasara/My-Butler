@@ -1,11 +1,10 @@
 "use client";
 
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 import { getAllCustomers } from "@/lib/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Icons } from "@/components/Custom-UI/icons";
 import { convertRawDateToReadableDate } from "@/lib/utils";
-import { User } from "lucide-react";
-import Image from "next/image";
 
 export default function AdminCustomersPage() {
   const { data: customers } = useQuery(getAllCustomers());
@@ -33,20 +32,11 @@ export default function AdminCustomersPage() {
               className="p-4 flex items-center gap-3 flex-wrap justify-between"
             >
               <div className="flex items-center gap-3">
-                {customer.profile_picture ? (
-                  <Image
-                    src={customer.profile_picture}
-                    className="w-12 h-12 rounded-full object-cover shrink-0"
-                    alt={`${customer.display_name} avatar`}
-                    width={48}
-                    height={48}
-                    quality={75}
-                  />
-                ) : (
-                  <span className="p-2 rounded-full bg-darkBackground text-white dark:bg-lightBackground dark:text-black shrink-0">
-                    <User size={32} />
-                  </span>
-                )}
+                <UserAvatar
+                  src={customer.profile_picture}
+                  name={customer.display_name}
+                  size={48}
+                />
                 <div>
                   <p className="text-lg font-semibold">
                     {customer.display_name}
