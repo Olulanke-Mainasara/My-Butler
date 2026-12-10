@@ -69,7 +69,7 @@ function nextStep(type: string, isBrand: boolean): { label: string; href: string
     case "refund_sent":
       return isBrand
         ? { label: "Open your orders", href: "/brand-dashboard/orders" }
-        : { label: "View your orders", href: "/orders" };
+        : { label: "View your orders", href: "/profile/orders" };
     case "welcome":
       return { label: "Start exploring", href: "/shop" };
     default:

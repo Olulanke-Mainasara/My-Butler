@@ -8,6 +8,7 @@ import {
   BookCopy,
   ImageIcon,
   Newspaper,
+  Package,
   PartyPopper,
   Pencil,
   Settings,
@@ -17,6 +18,12 @@ import { Link } from "next-view-transitions";
 import React from "react";
 
 const ProfileSidebarItems = [
+  {
+    id: 0,
+    href: "/profile/orders",
+    title: "Orders",
+    icon: <Package />,
+  },
   {
     id: 1,
     href: "/profile",
@@ -65,10 +72,10 @@ const ProfileLayout = ({ children }: { children: React.ReactNode }) => {
           <div className="flex items-center gap-2">
             {!customerProfile ? (
               <div className="flex items-center gap-2">
-                <div className="w-14 h-14 rounded-full bg-neutral-200" />
+                <div className="w-14 h-14 rounded-full bg-neutral-200 dark:bg-neutral-800 animate-pulse" />
                 <div className="space-y-2">
-                  <div className="h-6 w-40 bg-neutral-200 rounded" />
-                  <div className="h-4 w-32 bg-neutral-200 rounded opacity-70" />
+                  <div className="h-6 w-40 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse" />
+                  <div className="h-4 w-32 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse" />
                 </div>
               </div>
             ) : (
@@ -79,10 +86,10 @@ const ProfileLayout = ({ children }: { children: React.ReactNode }) => {
                   size={64}
                 />
                 <div className="space-y-0.5">
-                  <h2 className="text-3xl md:text-4xl">
+                  <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
                     {customerProfile?.display_name}
-                  </h2>
-                  <p className="opacity-70">{customerProfile?.email}</p>
+                  </h1>
+                  <p className="text-neutral-500">{customerProfile?.email}</p>
                 </div>
               </>
             )}
@@ -90,7 +97,7 @@ const ProfileLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         <div className="flex gap-4">
-          <Button asChild variant="outline" className="w-full md:w-fit">
+          <Button asChild variant="outline" className="w-full rounded-full bg-transparent md:w-fit dark:bg-transparent">
             <Link href={"/settings"}>
               <Pencil />
               Edit Profile
