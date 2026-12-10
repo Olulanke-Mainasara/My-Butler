@@ -11,6 +11,13 @@ const DEFAULT_COMMISSION_RATE = 10;
 // again here rather than trusting the name the browser showed, then the
 // brand's Paystack subaccount is created or updated, and only after Paystack
 // accepts it is brand_payouts saved and the brand marked ready for orders.
+function isMissingSubaccount(error: unknown) {
+  return (
+    error instanceof PaystackError &&
+    (error.status === 404 || /not (be )?found/i.test(error.paystackMessage))
+  );
+}
+
 export async function POST(request: Request) {
   const guard = await requireBrand();
   if (guard instanceof Response) return guard;
@@ -64,8 +71,17 @@ export async function POST(request: Request) {
   let subaccountCode: string;
   try {
     if (existing) {
-      await updateSubaccount(existing.subaccount_code, subaccountInput);
-      subaccountCode = existing.subaccount_code;
+      try {
+        await updateSubaccount(existing.subaccount_code, subaccountInput);
+        subaccountCode = existing.subaccount_code;
+      } catch (error) {
+        // A code Paystack doesn't know (the seed's placeholders, or one
+        // removed in the Paystack dashboard) can't be updated, and checkout
+        // can't split into it either. Make a new subaccount instead, so
+        // re-saving payout details repairs the brand.
+        if (!isMissingSubaccount(error)) throw error;
+        subaccountCode = (await createSubaccount(subaccountInput)).subaccountCode;
+      }
     } else {
       subaccountCode = (await createSubaccount(subaccountInput)).subaccountCode;
     }

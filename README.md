@@ -61,6 +61,7 @@ Create a `.env.local` file in the project root:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable (anon) key |
 | `NEXT_PUBLIC_SITE_URL` | The app's URL, used in auth email links (`http://localhost:3000` locally) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key for Butler |
+| `NEXT_PUBLIC_LAUNCH_MODE` | `true` while brands are still joining: the homepage and the shop, collections, brands, events and news pages skip catalog fetches and show launch sections. Remove it (or set `false`) once there are enough brands. Restart `next dev` or redeploy after changing it. |
 
 ### 3. Set up the database
 
@@ -69,7 +70,15 @@ With a local Supabase stack:
 ```bash
 supabase start
 supabase db reset   # applies supabase/migrations and loads supabase/seed.sql
+npm run paystack:seed   # gives the seeded brands real Paystack test subaccounts
 ```
+
+The seed's brands come with placeholder Paystack subaccount codes, which
+Paystack doesn't recognise, so checkout fails with "Some subaccount(s) could
+not be found" until you run `npm run paystack:seed`. It only runs against a
+local Supabase stack with a `sk_test_` Paystack key, uses Paystack's test bank
+details, and reuses the subaccounts it made on earlier runs. Run it again
+after every `supabase db reset`.
 
 With a hosted project, link it and push the migrations instead:
 
@@ -78,17 +87,16 @@ supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 
+The migrations also create the storage buckets (`avatars`,
+`camera-pictures`, `products`, `collections`, `events`, `news`) and their
+owner-only upload policies.
+
 Apply every migration before deploying: the catalog pages load in batches
 ordered by `created_at`, and the migrations make that column required and
 add the indexes the batches use.
 
 A few things aren't in the migrations yet:
 
-- **Storage buckets.** Create these public buckets: `avatars`,
-  `camera-pictures`, `products`, `collections`, `events` and `news`. Uploads
-  are owner-scoped: avatar file names start with the user's id, and the other
-  buckets use the user's id as the first folder, so give each bucket policies
-  that only let users write under their own id.
 - **The first admin.** Admins can't be created from the app. Add one by
   user id:
 

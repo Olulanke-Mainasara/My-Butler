@@ -1,36 +1,36 @@
 "use client";
 
-import { NotificationsPlaceholder } from "@/components/Custom-UI/Placeholders/NotificationsPlaceholder";
-import NotificationCard from "@/components/Custom-UI/Cards/NotificationCard";
+import NotificationsPanel from "@/components/Custom-UI/Notifications/NotificationsPanel";
 import { useNotifications } from "@/components/Providers/AllProviders";
-import { useCustomerProfile } from "@/components/Providers/UserProvider";
+import {
+  useBrandProfile,
+  useCustomerProfile,
+} from "@/components/Providers/UserProvider";
 import { ProfileStatusFallback } from "@/components/Custom-UI/Placeholders/ProfileStatusFallback";
 
 const Notifications = () => {
   const customerProfile = useCustomerProfile();
+  const brandProfile = useBrandProfile();
   const notifications = useNotifications();
+  const unread = notifications?.filter((n) => n.is_read === false).length ?? 0;
 
   return (
-    <div className="pt-16 md:pt-14 flex flex-col h-full">
-      <h1 className="px-3 text-4xl">Notifications</h1>
+    <div className="px-4 pt-24 pb-10 md:px-5">
+      <div className="mx-auto max-w-2xl">
+        <header className="mb-6 flex items-end justify-between gap-4 border-b pb-6">
+          <h1 className="text-5xl font-semibold tracking-tight md:text-6xl">Notifications</h1>
+          {unread > 0 && <p className="pb-2 text-sm text-neutral-500">{unread} unread</p>}
+        </header>
 
-      <hr className="mx-4 xl:mx-3 mt-8" />
-
-      <section className="h-full">
-        {!customerProfile ? (
+        {!customerProfile && !brandProfile ? (
           <ProfileStatusFallback info="your recent notifications" />
         ) : (
-          <section className="px-4 pb-4 h-full overflow-y-scroll">
-            {!notifications || notifications.length === 0 ? (
-              <NotificationsPlaceholder />
-            ) : (
-              notifications.map((item, index) => (
-                <NotificationCard key={index} item={item} />
-              ))
-            )}
-          </section>
+          <NotificationsPanel
+            notifications={notifications}
+            className="h-[calc(100dvh-16rem)] min-h-96"
+          />
         )}
-      </section>
+      </div>
     </div>
   );
 };

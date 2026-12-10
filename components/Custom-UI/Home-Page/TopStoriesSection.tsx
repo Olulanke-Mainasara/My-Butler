@@ -2,8 +2,7 @@ import LoadingSkeleton from "../Skeletons/LoadingSkeleton";
 import LaunchPanel, { type LaunchContent } from "./LaunchPanel";
 import ArticleCard from "../Cards/ArticleCard";
 import { Article } from "@/types/system-types/Article";
-import { Button } from "@/components/Shad-UI/button";
-import { Link } from "next-view-transitions";
+import SectionHeader from "./SectionHeader";
 
 const TopStoriesSection = ({
   news,
@@ -15,17 +14,8 @@ const TopStoriesSection = ({
   launch?: LaunchContent;
 }) => {
   return (
-    <section className="space-y-4 px-4 md:px-5">
-      <div className="flex items-center justify-between gap-5">
-        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tighter">
-          Top Stories.
-        </h2>
-        {launch ? null : (
-          <Button variant="outline" asChild>
-            <Link href="/news">View More</Link>
-          </Button>
-        )}
-      </div>
+    <section className="space-y-8 px-4 md:px-5">
+      <SectionHeader title="Top stories." href={launch ? undefined : "/news"} />
 
       {isLoadingNews ? (
         <LoadingSkeleton

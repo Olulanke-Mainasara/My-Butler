@@ -34,7 +34,7 @@ const AddToBookmarks = ({
 
     onSuccess: (data) => {
       if (data === "added") {
-        toast.success("Bookmarked!");
+        toast.success("Saved to your bookmarks");
       } else {
         toast("Removed from bookmarks");
       }
@@ -54,7 +54,7 @@ const AddToBookmarks = ({
 
   const handleClick = () => {
     if (!customerProfile) {
-      toast.info("You must be logged in to bookmark");
+      toast.info("Log in to save bookmarks.");
       return;
     }
 
@@ -68,20 +68,26 @@ const AddToBookmarks = ({
 
   return (
     <Button
-      variant={"outline"}
-      size={"icon"}
+      variant="outline"
+      size="icon"
       onClick={handleClick}
       disabled={isPending}
+      aria-pressed={!!isBookmarked}
+      aria-label={isBookmarked ? "Remove bookmark" : "Bookmark"}
       className={cn(
-        "min-w-10 hover:text-white transition-colors",
-        isBookmarked
-          ? "bg-brandLight hover:bg-brandLight/70 dark:bg-brandDark text-white dark:text-gray-900"
-          : "bg-transparent dark:bg-transparent hover:bg-neutral-600",
-        isPending && "opacity-50 cursor-not-allowed",
+        "size-12 shrink-0 rounded-full bg-transparent transition-[background-color,transform] duration-150 ease-out active:scale-90 dark:bg-transparent",
+        isBookmarked &&
+          "border-brandLight text-brandLight dark:border-brandDark dark:text-brandDark",
+        isPending && "opacity-50",
       )}
     >
       <BookmarkIcon
-        className={cn("transition-transform", isPending && "animate-pulse")}
+        key={isBookmarked ? "on" : "off"}
+        className={cn(
+          "size-5 animate-count-bump",
+          isBookmarked && "fill-current",
+          isPending && "animate-pulse",
+        )}
       />
     </Button>
   );

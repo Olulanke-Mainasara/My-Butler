@@ -16,16 +16,35 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/Shad-UI/drawer";
-import { BellDot } from "lucide-react";
-import NotificationCard from "../Cards/NotificationCard";
+import { Bell } from "lucide-react";
+import NotificationsPanel from "../Notifications/NotificationsPanel";
 import { useNotifications } from "@/components/Providers/AllProviders";
 import {
   useBrandProfile,
   useCustomerProfile,
 } from "@/components/Providers/UserProvider";
-import { NotificationsPlaceholder } from "../Placeholders/NotificationsPlaceholder";
 import { usePathname } from "next/navigation";
 import { ProfileStatusFallback } from "../Placeholders/ProfileStatusFallback";
+/** The bell, with a dot while anything is unread. */
+function BellIcon({
+  unread,
+  ...props
+}: React.ComponentProps<"button"> & { unread: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-label={unread ? "Notifications, some unread" : "Notifications"}
+      className="relative flex cursor-pointer items-center transition-transform duration-150 ease-out active:scale-90"
+      {...props}
+    >
+      <Bell />
+      {unread && (
+        <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-brandLight ring-2 ring-lightBackground animate-count-bump dark:bg-brandDark dark:ring-darkBackground" />
+      )}
+    </button>
+  );
+}
+
 export default function NotificationsDrawerTrigger() {
   const [open, setOpen] = React.useState(false);
   const [openMobile, setOpenMobile] = React.useState(false);
@@ -35,6 +54,15 @@ export default function NotificationsDrawerTrigger() {
   const signedIn = !!customerProfile || !!brandProfile;
   const pathname = usePathname();
   const notifications = useNotifications();
+  const unread = !!notifications?.some((n) => n.is_read === false);
+
+  // Close when the page changes (a link in a notification's detail, say).
+  const [shownOn, setShownOn] = React.useState(pathname);
+  if (shownOn !== pathname) {
+    setShownOn(pathname);
+    setOpen(false);
+    setOpenMobile(false);
+  }
 
   return (
     <>
@@ -48,13 +76,13 @@ export default function NotificationsDrawerTrigger() {
       >
         <Drawer open={openMobile} onOpenChange={setOpenMobile}>
           <DrawerTrigger asChild>
-            <BellDot />
+            <BellIcon unread={unread} />
           </DrawerTrigger>
-          <DrawerContent className="h-[65dvh] max-h-[90dvh]">
+          <DrawerContent className="h-[75dvh] max-h-[90dvh]">
             <DrawerHeader className="text-left pb-0">
               <DrawerTitle>Notifications</DrawerTitle>
               <DrawerDescription>
-                Preview your recent notifications.
+                Order updates and news from Drape.
               </DrawerDescription>
             </DrawerHeader>
             {!signedIn ? (
@@ -63,15 +91,11 @@ export default function NotificationsDrawerTrigger() {
                 close={setOpenMobile}
               />
             ) : (
-              <section className="px-4 pb-4 h-full overflow-y-scroll">
-                {!notifications || notifications.length === 0 ? (
-                  <NotificationsPlaceholder />
-                ) : (
-                  notifications.map((item, index) => (
-                    <NotificationCard key={index} item={item} />
-                  ))
-                )}
-              </section>
+              <NotificationsPanel
+                notifications={notifications}
+                className="min-h-0 flex-1 px-3 pt-3 pb-4"
+                onNavigate={() => setOpenMobile(false)}
+              />
             )}
           </DrawerContent>
         </Drawer>
@@ -85,14 +109,14 @@ export default function NotificationsDrawerTrigger() {
         }`}
       >
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild className="cursor-pointer">
-            <BellDot />
+          <DialogTrigger asChild>
+            <BellIcon unread={unread} />
           </DialogTrigger>
-          <DialogContent className="sm:max-w-181.25 h-fit max-h-[55dvh] xl:max-h-[70dvh] gap-0">
+          <DialogContent className="flex h-[70dvh] max-h-160 flex-col gap-0 sm:max-w-xl">
             <DialogHeader className="pb-0">
               <DialogTitle>Notifications</DialogTitle>
               <DialogDescription>
-                Preview your recent notifications.
+                Order updates and news from Drape.
               </DialogDescription>
             </DialogHeader>
             {!signedIn ? (
@@ -101,17 +125,11 @@ export default function NotificationsDrawerTrigger() {
                 close={setOpen}
               />
             ) : (
-              <>
-                <section className="pt-3 pb-4 h-full overflow-y-scroll">
-                  {!notifications || notifications.length === 0 ? (
-                    <NotificationsPlaceholder />
-                  ) : (
-                    notifications.map((item, index) => (
-                      <NotificationCard key={index} item={item} />
-                    ))
-                  )}
-                </section>
-              </>
+              <NotificationsPanel
+                notifications={notifications}
+                className="-mx-3 min-h-0 flex-1 px-0 pt-4"
+                onNavigate={() => setOpen(false)}
+              />
             )}
           </DialogContent>
         </Dialog>

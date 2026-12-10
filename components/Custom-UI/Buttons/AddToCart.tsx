@@ -6,7 +6,7 @@ import { Article } from "@/types/system-types/Article";
 import { Collection } from "@/types/system-types/Collection";
 import { Event } from "@/types/system-types/Event";
 import { Product } from "@/types/system-types/Product";
-import { ShoppingCart } from "lucide-react";
+import { Check, ShoppingBag } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
 import { toggleCart } from "@/lib/mutations";
@@ -26,6 +26,7 @@ const AddToCart = ({
   itemType,
   variantId = null,
   disabledReason,
+  priceLabel,
 }: {
   item: Collection | Product | Article | Event;
   quantity: number;
@@ -33,6 +34,8 @@ const AddToCart = ({
   variantId?: string | null;
   /** When set, the button is disabled and this explains why on hover. */
   disabledReason?: string;
+  /** Shown on the button, e.g. "₦25,000.00". */
+  priceLabel?: string;
 }) => {
   const customerProfile = useCustomerProfile();
   const cart = useCart();
@@ -51,12 +54,12 @@ const AddToCart = ({
 
     onSuccess: (data) => {
       if (data === "added") {
-        toast.success("Added to cart!");
+        toast.success(`${"name" in item ? item.name : "Item"} added to your cart`);
       } else {
-        toast("Removed from cart");
+        toast("Removed from your cart");
       }
 
-      // Simply invalidate all bookmark queries
+      // Refresh every cart query (navbar count, dialog, cart page).
       queryClient.invalidateQueries({
         predicate: (query) =>
           Array.isArray(query.queryKey) && query.queryKey.includes("cart"),
@@ -71,7 +74,7 @@ const AddToCart = ({
 
   const handleClick = () => {
     if (!customerProfile) {
-      toast.info("You must be logged in to add to cart");
+      toast.info("Log in to add pieces to your cart.");
       return;
     }
 
@@ -85,22 +88,32 @@ const AddToCart = ({
 
   const button = (
     <Button
-      variant={"outline"}
-      size={"icon"}
+      size="lg"
       onClick={handleClick}
       disabled={isPending || !!disabledReason}
-      aria-label={disabledReason ?? (isInTheCart ? "Remove from cart" : "Add to cart")}
+      aria-label={isInTheCart ? "In your cart. Remove it" : undefined}
       className={cn(
-        "min-w-10 hover:text-white transition-colors",
-        isInTheCart
-          ? "bg-brandLight hover:bg-brandLight/70 dark:bg-brandDark text-white dark:text-gray-900"
-          : "bg-transparent dark:bg-transparent hover:bg-neutral-600",
-        isPending && "opacity-50 cursor-not-allowed",
+        "group/cart h-12 w-full flex-1 gap-2 rounded-full text-base transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]",
+        isInTheCart &&
+          "bg-brandLight text-white hover:bg-brandLight/85 dark:bg-brandDark dark:text-black dark:hover:bg-brandDark/85",
+        isPending && "opacity-70",
       )}
     >
-      <ShoppingCart
-        className={cn("transition-transform", isPending && "animate-pulse")}
-      />
+      {isInTheCart ? (
+        <>
+          <Check key="in" className="size-4 animate-count-bump" />
+          <span className="group-hover/cart:hidden">In your cart</span>
+          <span className="hidden group-hover/cart:inline">Remove from cart</span>
+        </>
+      ) : (
+        <>
+          <ShoppingBag className={cn("size-4", isPending && "animate-pulse")} />
+          {disabledReason ?? "Add to cart"}
+          {priceLabel && !disabledReason && (
+            <span className="font-normal opacity-70">· {priceLabel}</span>
+          )}
+        </>
+      )}
     </Button>
   );
 
@@ -111,7 +124,7 @@ const AddToCart = ({
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <span tabIndex={0} className="inline-flex">
+          <span tabIndex={0} className="flex flex-1">
             {button}
           </span>
         </TooltipTrigger>

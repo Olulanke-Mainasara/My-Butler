@@ -1,10 +1,86 @@
-import { ArrowRight, Factory } from "lucide-react";
+import Image from "next/image";
 import { Link } from "next-view-transitions";
+import { ArrowRight, MapPin } from "lucide-react";
 import { Brand } from "@/types/system-types/Brand";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { Button } from "@/components/Shad-UI/button";
-import Image from "next/image";
+import UserAvatar from "../Avatar/UserAvatar";
+import ProductImageFallback from "../Placeholders/ProductImageFallback";
 import LaunchPanel, { type LaunchContent } from "./LaunchPanel";
+import SectionHeader from "./SectionHeader";
+import { cn } from "@/lib/utils";
+
+/**
+ * One featured brand: an info panel beside a large photo. Rows alternate
+ * which side the photo is on; on phones the photo sits above the panel.
+ */
+function BrandRow({ brand, flip }: { brand: Brand; flip: boolean }) {
+  const href = `/brands/${brand.id}`;
+  const cover = brand.banner_image ?? brand.profile_picture;
+
+  const photo = (
+    <Link
+      href={href}
+      prefetch={false}
+      aria-label={`Visit ${brand.name}`}
+      className={cn(
+        "group relative block h-72 overflow-hidden rounded-2xl bg-neutral-100 md:col-span-3 md:h-[34rem] lg:col-span-2 dark:bg-neutral-900",
+        // The photo comes first in the markup so it sits above the panel on
+        // phones. From md up it moves after the panel on every other row,
+        // which is what makes the rows alternate.
+        !flip && "md:order-last",
+      )}
+    >
+      {cover ? (
+        <Image
+          src={cover}
+          alt=""
+          fill
+          sizes="(max-width: 768px) 100vw, 66vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        />
+      ) : (
+        <ProductImageFallback name={brand.name} />
+      )}
+    </Link>
+  );
+
+  return (
+    <div className="grid gap-4 md:grid-cols-5 md:items-center md:gap-8 lg:grid-cols-3 lg:gap-12 animate-rise-in">
+      {photo}
+      {/* As tall as its content and centred beside the photo, so the
+          button follows straight on from the description. */}
+      <div className="flex flex-col gap-8 rounded-2xl bg-neutral-100 p-6 md:col-span-2 md:p-8 lg:col-span-1 dark:bg-neutral-900">
+        <div className="space-y-5">
+          <UserAvatar src={brand.profile_picture} name={brand.name} kind="brand" size={56} />
+          <div className="space-y-2">
+            <h3 className="text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
+              {brand.name}
+            </h3>
+            {brand.location && (
+              <p className="flex items-center gap-1.5 text-sm text-neutral-500">
+                <MapPin className="size-4" />
+                {brand.location}
+              </p>
+            )}
+          </div>
+          {brand.description && (
+            <p className="line-clamp-4 text-lg leading-relaxed text-neutral-700 xl:text-xl dark:text-neutral-300">
+              {brand.description}
+            </p>
+          )}
+        </div>
+
+        <Button size="lg" className="group h-12 w-full rounded-full text-base" asChild>
+          <Link href={href} prefetch={false}>
+            Visit brand
+            <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 const FeaturedBrandsSection = ({
   brands,
@@ -16,137 +92,27 @@ const FeaturedBrandsSection = ({
   launch?: LaunchContent;
 }) => {
   return (
-    <section className="flex items-center justify-center">
-      <div className="w-full max-w-(--breakpoint-xl) mx-auto px-4 md:px-5">
-        <div className="flex flex-col md:flex-row md:items-center gap-4 justify-between">
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tighter">
-            Brands Worth <br className="hidden md:block" />
-            Discovering.
-          </h2>
-          {launch ? null : (
-            <Link
-              href="/brands"
-              className="uppercase flex items-center gap-2 font-semibold"
-            >
-              see all{" "}
-              <ArrowRight className="text-brandLight dark:text-brandDark" />
-            </Link>
-          )}
+    <section className="space-y-8 px-4 md:px-5">
+      <SectionHeader
+        title="Brands worth discovering."
+        href={launch ? undefined : "/brands"}
+      />
+
+      {isLoadingBrands ? (
+        <LoadingSkeleton
+          length={2}
+          className="md:grid-cols-1 xl:grid-cols-1"
+          height="h-72 md:h-[34rem]"
+        />
+      ) : launch ? (
+        <LaunchPanel {...launch} />
+      ) : (
+        <div className="space-y-10 md:space-y-16">
+          {brands.slice(0, 4).map((brand, index) => (
+            <BrandRow key={brand.id} brand={brand} flip={index % 2 === 1} />
+          ))}
         </div>
-
-        {isLoadingBrands ? (
-          <LoadingSkeleton
-            length={2}
-            className="mt-8 md:grid-cols-2 xl:grid-cols-2"
-            height="h-96 xl:h-130 "
-          />
-        ) : launch ? (
-          <LaunchPanel {...launch} className="mt-8" />
-        ) : (
-          (() => {
-            const featured = brands.slice(0, 4);
-            const rows: [Brand, Brand | undefined][] = (
-              [
-                [featured[0], featured[1]],
-                [featured[2], featured[3]],
-              ] as [Brand | undefined, Brand | undefined][]
-            ).filter(
-              (row): row is [Brand, Brand | undefined] => row[0] !== undefined,
-            );
-
-            return rows.map(([brandA, brandB], rowIndex) => (
-              <div
-                key={rowIndex}
-                className="mt-8 grid sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-3 gap-6 md:gap-20 items-center md:mb-20 last:mb-0"
-              >
-                <div className="bg-muted rounded-xl lg:p-6 col-span-1 md:col-span-2 lg:col-span-1">
-                  <div className="md:hidden mb-6 aspect-video w-full bg-background rounded-xl overflow-hidden">
-                    <Image
-                      src={brandA.profile_picture || "/placeholder.svg"}
-                      alt={brandA.name}
-                      width={500}
-                      height={300}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-
-                  <span className="text-3xl font-semibold tracking-tight">
-                    {brandA.name}
-                  </span>
-
-                  <div className="flex items-start gap-3 mt-6">
-                    <Factory className="shrink-0 text-brandLight dark:text-brandDark" />
-                    <p className="-mt-0.5 text-xl md:text-base xl:text-2xl line-clamp-3">
-                      {brandA.description}
-                    </p>
-                  </div>
-
-                  <Link href={`/brands/${brandA.id}`}>
-                    <Button className="mt-8 w-full py-6 text-lg cursor-pointer">
-                      Visit brand{" "}
-                      <ArrowRight className="size-6 text-brandLight dark:text-brandDark" />
-                    </Button>
-                  </Link>
-                </div>
-
-                <div className="hidden md:block bg-muted rounded-xl col-span-1 md:col-span-3 lg:col-span-2 overflow-hidden h-137.5 relative">
-                  <Image
-                    src={brandA.profile_picture || "/placeholder.svg"}
-                    alt={brandA.name}
-                    fill
-                    sizes="33vw"
-                    className="object-cover"
-                  />
-                </div>
-
-                {brandB && (
-                  <>
-                    <div className="hidden md:block bg-muted rounded-xl col-span-1 md:col-span-3 lg:col-span-2 overflow-hidden h-137.5 relative">
-                      <Image
-                        src={brandB.profile_picture || "/placeholder.svg"}
-                        alt={brandB.name}
-                        fill
-                        sizes="33vw"
-                        className="object-cover"
-                      />
-                    </div>
-
-                    <div className="bg-muted rounded-xl p-4 lg:p-6 col-span-1 md:col-span-2 lg:col-span-1">
-                      <div className="md:hidden mb-6 aspect-video w-full bg-background rounded-xl overflow-hidden">
-                        <Image
-                          src={brandB.profile_picture || "/placeholder.svg"}
-                          alt={brandB.name}
-                          width={500}
-                          height={300}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-
-                      <span className="text-3xl font-semibold tracking-tight">
-                        {brandB.name}
-                      </span>
-
-                      <div className="flex items-start gap-3 mt-6">
-                        <Factory className="shrink-0 text-brandLight dark:text-brandDark" />
-                        <p className="-mt-0.5 text-xl md:text-base xl:text-2xl line-clamp-3">
-                          {brandB.description}
-                        </p>
-                      </div>
-
-                      <Link href={`/brands/${brandB.id}`}>
-                        <Button className="mt-8 w-full py-6 text-lg cursor-pointer">
-                          Visit brand{" "}
-                          <ArrowRight className="size-6 text-brandLight dark:text-brandDark" />
-                        </Button>
-                      </Link>
-                    </div>
-                  </>
-                )}
-              </div>
-            ));
-          })()
-        )}
-      </div>
+      )}
     </section>
   );
 };

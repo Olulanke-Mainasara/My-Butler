@@ -11,7 +11,7 @@ import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 
 import Footer from "@/components/Custom-UI/Footer";
 import ShopByCategory from "@/components/Custom-UI/Home-Page/ShopByCategory";
-import PagesBentoSection from "@/components/Custom-UI/Home-Page/PagesBentoSection";
+import PhotoMosaic from "@/components/Custom-UI/Home-Page/PhotoMosaic";
 import TopStoriesSection from "@/components/Custom-UI/Home-Page/TopStoriesSection";
 import AnticipatedEventsSection from "@/components/Custom-UI/Home-Page/AnticipatedEventsSection";
 import FeaturedBrandsSection from "@/components/Custom-UI/Home-Page/FeaturedBrandsSection";
@@ -20,6 +20,7 @@ import HeroSection from "@/components/Custom-UI/Home-Page/HeroSection";
 import NewArrivalsSection from "@/components/Custom-UI/Home-Page/NewArrivalsSection";
 import { LAUNCH } from "@/components/Custom-UI/Home-Page/launch-content";
 import { sectionState } from "@/lib/launch-state";
+import { LAUNCH_MODE } from "@/lib/launch-mode";
 
 // Each section shows real items once it has at least this many; until then
 // it shows its launch version rather than a sparse or half-empty layout.
@@ -32,12 +33,16 @@ const MIN_ITEMS = {
   news: 1,
 };
 
+// In launch mode nothing is fetched: every section goes straight to its
+// launch version (see lib/launch-mode.ts).
+const live = { enabled: !LAUNCH_MODE };
+
 export default function HomePage() {
-  const collectionsQuery = useQuery(getCollections({ pageSize: 8 }));
-  const eventsQuery = useQuery(getEvents({ pageSize: 4 }));
-  const newsQuery = useQuery(getArticles({ pageSize: 4 }));
-  const brandsQuery = useQuery(getBrands({ pageSize: 4 }));
-  const productsQuery = useQuery(getProducts({ pageSize: 8 }));
+  const collectionsQuery = useQuery(getCollections({ pageSize: 8 }), live);
+  const eventsQuery = useQuery(getEvents({ pageSize: 4 }), live);
+  const newsQuery = useQuery(getArticles({ pageSize: 4 }), live);
+  const brandsQuery = useQuery(getBrands({ pageSize: 4 }), live);
+  const productsQuery = useQuery(getProducts({ pageSize: 8 }), live);
 
   const collections = collectionsQuery.data ?? [];
   const events = eventsQuery.data ?? [];
@@ -45,12 +50,14 @@ export default function HomePage() {
   const brands = brandsQuery.data ?? [];
   const products = productsQuery.data ?? [];
 
-  const heroState = sectionState(collectionsQuery, MIN_ITEMS.hero);
+  const stateOf = (query: Parameters<typeof sectionState>[0], min: number) =>
+    LAUNCH_MODE ? "launch" : sectionState(query, min);
+  const heroState = stateOf(collectionsQuery, MIN_ITEMS.hero);
   const launchIf = <K extends keyof typeof LAUNCH>(
     query: Parameters<typeof sectionState>[0],
     min: number,
     key: K,
-  ) => (sectionState(query, min) === "launch" ? LAUNCH[key] : undefined);
+  ) => (stateOf(query, min) === "launch" ? LAUNCH[key] : undefined);
 
   return (
     <>
@@ -61,13 +68,13 @@ export default function HomePage() {
 
         <NewArrivalsSection
           products={products}
-          isLoadingProducts={productsQuery.isLoading}
+          isLoadingProducts={!LAUNCH_MODE && productsQuery.isLoading}
           launch={launchIf(productsQuery, MIN_ITEMS.products, "newArrivals")}
         />
 
         <DiverseCollectionsSection
           collections={collections}
-          isLoadingCollections={collectionsQuery.isLoading}
+          isLoadingCollections={!LAUNCH_MODE && collectionsQuery.isLoading}
           launch={launchIf(
             collectionsQuery,
             MIN_ITEMS.collections,
@@ -77,21 +84,21 @@ export default function HomePage() {
 
         <FeaturedBrandsSection
           brands={brands}
-          isLoadingBrands={brandsQuery.isLoading}
+          isLoadingBrands={!LAUNCH_MODE && brandsQuery.isLoading}
           launch={launchIf(brandsQuery, MIN_ITEMS.brands, "brands")}
         />
 
         <AnticipatedEventsSection
           events={events}
-          isLoadingEvents={eventsQuery.isLoading}
+          isLoadingEvents={!LAUNCH_MODE && eventsQuery.isLoading}
           launch={launchIf(eventsQuery, MIN_ITEMS.events, "events")}
         />
 
-        <PagesBentoSection />
+        <PhotoMosaic />
 
         <TopStoriesSection
           news={news}
-          isLoadingNews={newsQuery.isLoading}
+          isLoadingNews={!LAUNCH_MODE && newsQuery.isLoading}
           launch={launchIf(newsQuery, MIN_ITEMS.news, "stories")}
         />
       </div>

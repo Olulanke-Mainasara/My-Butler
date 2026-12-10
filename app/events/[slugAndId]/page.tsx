@@ -1,37 +1,63 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
+import { Link } from "next-view-transitions";
 import {
-  Calendar,
-  MapPin,
+  ArrowUpRight,
+  CalendarDays,
+  Car,
   Clock,
-  Users,
-  Video,
+  Link2,
+  MapPin,
+  Mic2,
+  Store,
   Ticket,
-  Share2,
+  Users,
+  Wifi,
 } from "lucide-react";
-import { Button } from "@/components/Shad-UI/button";
-import { Badge } from "@/components/Shad-UI/badge";
-import { Card, CardContent } from "@/components/Shad-UI/card";
+import { toast } from "sonner";
 import { usePathname } from "next/navigation";
-import { getItemId } from "@/lib/utils";
-import { getEvent } from "@/lib/fetches";
-import { Icons } from "@/components/Custom-UI/icons";
-import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
-import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
+import { Button } from "@/components/Shad-UI/button";
+import {
+  cn,
+  convertRawDateToReadableTime,
+  convertRawPriceToReadablePrice,
+  getItemId,
+  safeExternalUrl,
+} from "@/lib/utils";
+import { getBrandsByIds, getEvent } from "@/lib/fetches";
+import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
+import ProductImageFallback from "@/components/Custom-UI/Placeholders/ProductImageFallback";
+import { EventSkeleton } from "@/components/Custom-UI/Skeletons/EventSkeleton";
+import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
+import { DateChip } from "@/components/Custom-UI/Cards/EventCard";
 
-// Mock data - replace with actual data fetching
+/** Share sheet where there is one; otherwise copy the link. */
+async function shareEvent(title: string) {
+  const url = window.location.href;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    toast.success("Link copied");
+  } catch {
+    // Closing the share sheet rejects; nothing to tell the visitor.
+  }
+}
 
 export default function EventPage() {
   const pathname = usePathname();
-  const [isRegistered, setIsRegistered] = useState(false);
-  const [isRegistering, setIsRegistering] = useState(false);
   const eventId = getItemId(pathname.split("/").pop() || "");
 
   const { data: event, isError } = useQuery(getEvent(eventId || ""), {
     enabled: !!eventId,
+  });
+  const { data: brands } = useQuery(getBrandsByIds([event?.brand_id ?? ""]), {
+    enabled: !!event?.brand_id,
   });
 
   // isError has to be checked before !event: a failed query leaves event
@@ -46,264 +72,189 @@ export default function EventPage() {
     );
   }
 
-  if (!event) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
-      </div>
-    );
-  }
+  if (!event) return <EventSkeleton />;
 
-  const handleRegister = async () => {
-    setIsRegistering(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsRegistered(true);
-    setIsRegistering(false);
-  };
+  const start = new Date(event.start_date);
+  const end = event.end_date ? new Date(event.end_date) : null;
+  const past = (end ?? start) < new Date();
+  const host = brands?.[0];
+  const free = !event.admission_price;
+  const ticketsUrl = safeExternalUrl(event.tickets_url);
 
-  const startDate = new Date(event.start_date || "");
-  const endDate = new Date(event.end_date || "");
+  const details = [
+    {
+      icon: CalendarDays,
+      label: "When",
+      value: start.toLocaleDateString("en-NG", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      sub: end
+        ? `${convertRawDateToReadableTime(event.start_date)} to ${convertRawDateToReadableTime(event.end_date!)}`
+        : convertRawDateToReadableTime(event.start_date),
+    },
+    {
+      icon: event.is_virtual ? Wifi : MapPin,
+      label: "Where",
+      value: event.is_virtual ? "Online" : (event.location ?? "Location to be announced"),
+      sub: event.is_virtual ? "The link comes with your ticket" : undefined,
+    },
+    {
+      icon: Ticket,
+      label: "Admission",
+      value: free ? "Free" : convertRawPriceToReadablePrice(event.admission_price!),
+      sub: event.registration_basis ?? undefined,
+    },
+    event.duration_hours
+      ? { icon: Clock, label: "Duration", value: `${event.duration_hours} hours` }
+      : null,
+    event.capacity
+      ? { icon: Users, label: "Capacity", value: `Up to ${event.capacity} guests` }
+      : null,
+    event.exhibitor_count
+      ? { icon: Store, label: "Exhibitors", value: `${event.exhibitor_count} brands` }
+      : null,
+    !event.is_virtual && event.parking_available != null
+      ? {
+          icon: Car,
+          label: "Parking",
+          value: event.parking_available ? "Parking on site" : "No parking on site",
+        }
+      : null,
+  ].filter((d): d is NonNullable<typeof d> => d !== null);
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <div className="relative h-[70vh] overflow-hidden">
-        <Image
-          src={event.display_image || "/placeholder.svg"}
-          alt={event.title}
-          fill
-          className="object-cover transition-transform duration-500 hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="absolute inset-0 flex items-center">
-          <div className="mx-auto px-4">
-            <div className={`max-w-3xl text-white`}>
-              <div className="flex items-center gap-3 mb-6">
-                <Badge className="border border-neutral-600 text-sm px-3 py-1">
-                  {event.is_virtual ? (
-                    <>
-                      <Video className="w-4 h-4 mr-2" />
-                      Virtual Event
-                    </>
-                  ) : (
-                    <>
-                      <MapPin className="w-4 h-4 mr-2" />
-                      In-Person Event
-                    </>
-                  )}
-                </Badge>
-                <Badge className="border border-neutral-600 text-sm px-3 py-1">
-                  Registration Open
-                </Badge>
-              </div>
+    <div className="px-4 pt-20 pb-16 md:px-5">
+      {/* Hero */}
+      <section className="relative h-[70dvh] min-h-[28rem] overflow-hidden rounded-2xl bg-neutral-900">
+        {event.display_image ? (
+          <Image
+            src={event.display_image}
+            alt={event.title}
+            fill
+            priority
+            sizes="100vw"
+            className={cn("object-cover", past && "grayscale")}
+          />
+        ) : (
+          <ProductImageFallback compact />
+        )}
+        <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-black/5" />
 
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-                {event.title}
-              </h1>
-
-              <div className="flex gap-4">
-                <Button
-                  size="lg"
-                  className="bg-white text-black hover:bg-neutral-300"
-                  onClick={handleRegister}
-                  disabled={isRegistering || isRegistered}
-                >
-                  {isRegistering ? (
-                    <Icons.spinner className="w-5 h-5 animate-spin" />
-                  ) : isRegistered ? (
-                    <Ticket className="w-5 h-5" />
-                  ) : (
-                    <Ticket className="w-5 h-5" />
-                  )}
-                  {isRegistered
-                    ? "Registered!"
-                    : isRegistering
-                    ? "Registering..."
-                    : "Register Now"}
-                </Button>
-
-                <Button size="icon" className="border hover:bg-neutral-600">
-                  <Share2 className="w-5 h-5" />
-                </Button>
-
-                <AddToBookmarks item={event} targetType="event" />
-              </div>
-            </div>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-5 p-6 text-white md:p-12">
+          <div className="flex items-center gap-3 animate-rise-in">
+            <DateChip date={event.start_date} />
+            <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-black">
+              {past ? "This event has ended" : event.is_virtual ? "Online event" : "In person"}
+            </span>
           </div>
+          <h1
+            className="max-w-4xl text-5xl font-semibold leading-[0.95] tracking-tight md:text-7xl animate-rise-in"
+            style={{ animationDelay: "100ms" }}
+          >
+            {event.title}
+          </h1>
+          {host && (
+            <p className="text-neutral-300 animate-rise-in" style={{ animationDelay: "180ms" }}>
+              Hosted by{" "}
+              <Link href={`/brands/${host.id}`} className="text-white underline-offset-4 hover:underline">
+                {host.name}
+              </Link>
+            </p>
+          )}
         </div>
-      </div>
+      </section>
 
-      {/* Event Details */}
-      <div className="px-4 py-16">
-        <div className="max-w-6xl mx-auto">
-          {/* Quick Info Cards */}
-          <div className="grid md:grid-cols-3 gap-6 mb-16 -mt-24 relative z-10">
-            {[
-              {
-                icon: Calendar,
-                title: "Date & Time",
-                content: startDate.toLocaleDateString("en-US", {
-                  weekday: "long",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                }),
-                detail: `${startDate.toLocaleTimeString("en-US", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  hour12: true,
-                })} - ${endDate.toLocaleTimeString("en-US", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  hour12: true,
-                })}`,
-              },
-              {
-                icon: MapPin,
-                title: "Location",
-                content: event.location,
-                detail: event.is_virtual
-                  ? "Limited to Google Meet"
-                  : event.parking_available
-                  ? "Parking available on-site"
-                  : "Limited parking available",
-              },
-              {
-                icon: Users,
-                title: "Capacity",
-                subtitle: "Expected Attendance",
-                content: `${event.capacity}+ attendees`,
-                detail:
-                  event.registration_basis || "First come, first served basis",
-              },
-            ].map((item, index) => (
-              <Card
-                key={index}
-                className={`dark:bg-neutral-900`}
-                style={{ transitionDelay: `${800 + index * 200}ms` }}
-              >
-                <CardContent className="p-6 text-center">
-                  <div className="flex items-center justify-center gap-3 mb-3">
-                    <div className="flex items-center gap-2">
-                      <item.icon
-                        className={`w-6 h-6 transition-transform duration-300 hover:scale-110`}
-                      />
-                      <h3 className="font-semibold text-lg">{item.title}</h3>
-                    </div>
+      <div className="mx-auto mt-10 grid max-w-6xl gap-10 lg:grid-cols-[1fr_360px] lg:gap-16">
+        {/* About */}
+        <div className="space-y-12">
+          {event.description && (
+            <section className="space-y-4">
+              <h2 className="text-3xl font-semibold tracking-tight">About this event</h2>
+              <p className="whitespace-pre-line text-lg leading-relaxed text-neutral-700 dark:text-neutral-300">
+                {event.description}
+              </p>
+            </section>
+          )}
+
+          {event.what_to_expect?.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-3xl font-semibold tracking-tight">What to expect</h2>
+              <ol className="divide-y border-y">
+                {event.what_to_expect.map((item, i) => (
+                  <li key={item} className="flex gap-5 py-4">
+                    <span className="text-sm text-brandLight tabular-nums dark:text-brandDark">
+                      0{i + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {(event.speakers || event.featured_speakers_description) && (
+            <section className="space-y-4">
+              <h2 className="text-3xl font-semibold tracking-tight">Speakers</h2>
+              {event.speakers && (
+                <p className="flex items-start gap-2 font-medium">
+                  <Mic2 className="mt-1 size-4 shrink-0 text-brandLight dark:text-brandDark" />
+                  {event.speakers}
+                </p>
+              )}
+              {event.featured_speakers_description && (
+                <p className="leading-relaxed text-neutral-700 dark:text-neutral-300">
+                  {event.featured_speakers_description}
+                </p>
+              )}
+            </section>
+          )}
+        </div>
+
+        {/* Details and actions */}
+        <aside className="h-fit space-y-4 lg:sticky lg:top-24">
+          <div className="rounded-2xl border p-6">
+            <dl className="space-y-5">
+              {details.map(({ icon: Icon, label, value, sub }) => (
+                <div key={label} className="flex gap-4">
+                  <Icon className="mt-0.5 size-5 shrink-0 text-brandLight dark:text-brandDark" />
+                  <div>
+                    <dt className="text-sm text-neutral-500">{label}</dt>
+                    <dd className="font-medium">{value}</dd>
+                    {sub && <dd className="text-sm text-neutral-500">{sub}</dd>}
                   </div>
-                  <p className="font-medium">{item.content}</p>
-                  <p className="text-neutral-600 text-sm">{item.detail}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          {/* Event Description */}
-          <div className="grid lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2">
-              <div
-                className={`rounded-xl md:p-12 shadow-sm md:border hover:shadow-md`}
-              >
-                <h2 className="text-3xl font-bold mb-6">About This Event</h2>
-                <div className="prose prose-lg max-w-none leading-relaxed space-y-6">
-                  <p className="animate-in fade-in duration-700 delay-1600">
-                    {event.description}
-                  </p>
-
-                  <h3 className="text-xl font-semibold mt-8 mb-4">
-                    What to Expect
-                  </h3>
-                  <ul className="space-y-3">
-                    {event.what_to_expect?.map((item, index) => (
-                      <li
-                        key={index}
-                        className={`flex items-start gap-3 animate-in slide-in-from-left duration-500`}
-                        style={{ animationDelay: `${2000 + index * 100}ms` }}
-                      >
-                        <div className="w-2 h-2 bg-neutral-400 rounded-full mt-2 transition-transform duration-300 hover:scale-150"></div>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <h3 className="text-xl font-semibold mt-8 mb-4">
-                    Featured Speakers
-                  </h3>
-                  <p className="animate-in fade-in duration-700 delay-2700">
-                    {event.featured_speakers_description}
-                  </p>
                 </div>
-              </div>
-            </div>
-
-            {/* Sidebar */}
-            <div className="space-y-6">
-              <Card className={`dark:bg-neutral-900`}>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-bold mb-4">Event Highlights</h3>
-                  <div className="space-y-4">
-                    {[
-                      event.duration_hours && {
-                        icon: React.createElement(Clock, {
-                          className: "w-5 h-5",
-                        }),
-                        text: `${event.duration_hours} hours of content`,
-                      },
-                      event.exhibitor_count && {
-                        icon: React.createElement(Users, {
-                          className: "w-5 h-5",
-                        }),
-                        text: `${event.exhibitor_count}+ exhibitors`,
-                      },
-                      {
-                        icon: React.createElement(Ticket, {
-                          className: "w-5 h-5",
-                        }),
-                        text:
-                          event.admission_price === 0 || !event.admission_price
-                            ? "Free admission"
-                            : `$${event.admission_price} admission`,
-                      },
-                    ]
-                      .filter((item) => item !== null && item !== 0)
-                      .map((item, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-3 transition-all duration-300 hover:scale-105 cursor-pointer"
-                        >
-                          {item.icon}
-                          <span>{item.text}</span>
-                        </div>
-                      ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className={`dark:bg-neutral-900`}>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-bold mb-4">
-                    {isRegistered ? "You're Registered!" : "Register Now"}
-                  </h3>
-                  <p className="mb-6">
-                    {isRegistered
-                      ? "Thank you for registering! We'll send you event updates and reminders."
-                      : "Secure your spot at this exclusive event. Registration is free but space is limited."}
-                  </p>
-
-                  <Button onClick={handleRegister} disabled={isRegistering}>
-                    {isRegistering ? (
-                      <Icons.spinner className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Ticket className="w-4 h-4" />
-                    )}
-                    {isRegistering ? "Registering..." : "Register for Free"}
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+              ))}
+            </dl>
           </div>
-        </div>
+
+          <div className="flex gap-2">
+            {ticketsUrl && !past ? (
+              <Button size="lg" className="group h-12 flex-1 rounded-full text-base" asChild>
+                <a href={ticketsUrl} target="_blank" rel="noopener noreferrer">
+                  {free ? "Reserve a spot" : "Get tickets"}
+                  <ArrowUpRight className="size-4 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
+              </Button>
+            ) : (
+              <p className="flex h-12 flex-1 items-center justify-center rounded-full bg-neutral-100 px-4 text-sm text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+                {past ? "This event has ended" : free ? "No ticket needed" : "Tickets coming soon"}
+              </p>
+            )}
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Share this event"
+              onClick={() => shareEvent(event.title)}
+              className="size-12 rounded-full bg-transparent transition-transform active:scale-90 dark:bg-transparent"
+            >
+              <Link2 className="size-5" />
+            </Button>
+            <AddToBookmarks item={event} targetType="event" />
+          </div>
+        </aside>
       </div>
     </div>
   );

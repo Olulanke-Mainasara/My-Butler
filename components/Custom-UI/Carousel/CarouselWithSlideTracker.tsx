@@ -1,4 +1,5 @@
 import React, { ReactElement } from "react";
+import { cn } from "@/lib/utils";
 import {
   Carousel,
   CarouselApi,
@@ -44,7 +45,7 @@ const CarouselWithSlideTracker = ({
   if (!isLoading && items.length === 0) return null;
 
   return (
-    <section className={`w-full h-60 px-4 md:px-5 ${className}`}>
+    <section className={cn("w-full h-60 px-4 md:px-5", className)}>
       {isLoading ? (
         <LoadingSkeleton length={1} className="md:grid-cols-1 xl:grid-cols-1" />
       ) : (
@@ -76,7 +77,7 @@ const CarouselWithSlideTracker = ({
                 className={`h-2 rounded-full transition-colors ${
                   current === index + 1
                     ? "bg-brandLight dark:bg-brandDark"
-                    : "bg-darkBackground dark:bg-white"
+                    : "bg-neutral-300 dark:bg-neutral-700"
                 }`}
               ></motion.div>
             ))}

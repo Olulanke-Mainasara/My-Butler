@@ -6,7 +6,7 @@ export default function ResetPage() {
   return (
     <AuthSplitLayout
       image={PasswordImage}
-      imageAlt="A woman in a kente outfit and headwrap seated against a stone wall"
+      imageAlt="A man in an orange and green dashiki seated on a stone balustrade"
     >
       <ResetPasswordForm />
     </AuthSplitLayout>

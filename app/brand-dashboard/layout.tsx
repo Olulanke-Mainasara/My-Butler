@@ -1,5 +1,6 @@
 "use client";
 
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 import { ProfileSidebar } from "@/components/Custom-UI/Sidebars/ProfileSidebar";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { Button } from "@/components/Shad-UI/button";
@@ -14,9 +15,7 @@ import {
   Receipt,
   Settings,
   ShoppingBag,
-  User,
 } from "lucide-react";
-import Image from "next/image";
 import NextLink from "next/link";
 import React from "react";
 import BrandLoadingSkeleton from "@/components/Custom-UI/Skeletons/BrandLoadingSkeleton";
@@ -87,20 +86,12 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         ) : (
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-6">
             <div className="flex items-center gap-2">
-              {brandProfile?.profile_picture ? (
-                <Image
-                  src={brandProfile.profile_picture}
-                  className="w-14 h-14 rounded-full object-cover"
-                  alt="Profile picture"
-                  width={40}
-                  height={40}
-                  quality={75}
-                />
-              ) : (
-                <span className="p-2 rounded-full bg-darkBackground text-white dark:bg-lightBackground dark:text-black">
-                  <User size={40} />
-                </span>
-              )}
+              <UserAvatar
+                src={brandProfile?.profile_picture}
+                name={brandProfile?.name}
+                kind="brand"
+                size={56}
+              />
               <div className="space-y-0.5">
                 <h2 className="text-3xl md:text-4xl">{brandProfile?.name}</h2>
                 <p className="opacity-70">{brandProfile?.email}</p>

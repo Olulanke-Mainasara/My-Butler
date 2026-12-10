@@ -1,3 +1,4 @@
+import SectionHeader from "./SectionHeader";
 import LaunchPanel, { type LaunchContent } from "./LaunchPanel";
 import LoadingSkeleton from "../Skeletons/LoadingSkeleton";
 import { Product } from "@/types/system-types/Product";
@@ -13,10 +14,8 @@ const NewArrivalsSection = ({
   launch?: LaunchContent;
 }) => {
   return (
-    <section className="space-y-6 px-4 md:px-5">
-      <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tighter">
-        New Arrivals.
-      </h2>
+    <section className="space-y-8 px-4 md:px-5">
+      <SectionHeader title="New arrivals." href={launch ? undefined : "/shop"} />
 
       {isLoadingProducts ? (
         <LoadingSkeleton length={4} height="md:h-[400px]" />

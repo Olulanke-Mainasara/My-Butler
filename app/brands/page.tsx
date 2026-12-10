@@ -1,4 +1,7 @@
 "use client";
+import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
+import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
+import { LAUNCH_MODE } from "@/lib/launch-mode";
 import BrandCard from "@/components/Custom-UI/Cards/BrandCard";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
@@ -9,7 +12,7 @@ import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 
-const Brands = () => {
+function BrandsLive() {
   // The newest brands feed the hero thumbnails; the full directory loads in
   // batches in the grid below. The count is exact so it only includes brands
   // the visitor can actually see.
@@ -23,10 +26,8 @@ const Brands = () => {
 
   const TextPanel = (
     <div className="rounded-2xl bg-darkBackground dark:bg-lightBackground text-white dark:text-black p-6 md:p-8 flex flex-col justify-center gap-3 md:col-span-2 md:row-span-2">
-      <span className="text-xs font-medium uppercase tracking-wide opacity-60">
-        The Directory
-      </span>
-      <h1 className="text-2xl md:text-4xl xl:text-5xl font-semibold leading-tight">
+      <span className="text-sm opacity-60">The directory</span>
+      <h1 className="text-4xl md:text-5xl xl:text-6xl font-semibold leading-[0.95] tracking-tight">
         One market,
         <br />
         every lane.
@@ -59,7 +60,7 @@ const Brands = () => {
                       src={
                         brand.banner_image ??
                         brand.profile_picture ??
-                        "/placeholder.svg"
+                        "/Photos/home/tile-brands.jpg"
                       }
                       alt={brand.name}
                       fill
@@ -84,7 +85,7 @@ const Brands = () => {
                     src={
                       heroBrands[0].banner_image ??
                       heroBrands[0].profile_picture ??
-                      "/placeholder.svg"
+                      "/Photos/home/tile-brands.jpg"
                     }
                     alt={heroBrands[0].name}
                     fill
@@ -104,7 +105,7 @@ const Brands = () => {
                     src={
                       heroBrands[1].banner_image ??
                       heroBrands[1].profile_picture ??
-                      "/placeholder.svg"
+                      "/Photos/home/tile-brands.jpg"
                     }
                     alt={heroBrands[1].name}
                     fill
@@ -124,7 +125,7 @@ const Brands = () => {
                     src={
                       heroBrands[2].banner_image ??
                       heroBrands[2].profile_picture ??
-                      "/placeholder.svg"
+                      "/Photos/home/tile-brands.jpg"
                     }
                     alt={heroBrands[2].name}
                     fill
@@ -136,7 +137,7 @@ const Brands = () => {
             </div>
           </>
         ) : isLoading ? (
-          <div className="w-full h-72 md:h-96 xl:h-128 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+          <div className="w-full h-72 md:h-96 xl:h-128 rounded-2xl bg-neutral-200 dark:bg-neutral-900 animate-pulse" />
         ) : (
           TextPanel
         )}
@@ -146,7 +147,7 @@ const Brands = () => {
         <CatalogGrid
           table="brands"
           itemLabel="brands"
-          gridClassName="grid grid-cols-2 md:grid-cols-4 gap-4"
+          gridClassName="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8 md:gap-x-5"
           renderItem={(brand) => <BrandCard item={brand} />}
           skeleton={
             <LoadingSkeleton
@@ -160,4 +161,7 @@ const Brands = () => {
     </main>
   );
 };
-export default Brands;
+export default function Brands() {
+  // Launch mode: no catalog queries, just the brands launch page.
+  return LAUNCH_MODE ? <LaunchPage {...LAUNCH_PAGES.brands} /> : <BrandsLive />;
+}

@@ -4,45 +4,67 @@ import {
   CarouselApi,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/Shad-UI/carousel";
-import { Link } from "next-view-transitions";
-import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/Shad-UI/button";
-import Image from "next/image";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
 import { motion } from "framer-motion";
 import { Collection } from "@/types/system-types/Collection";
 import type { SectionState } from "@/lib/launch-state";
-import { LaunchActions } from "./LaunchPanel";
+import { LaunchActions, type LaunchAction } from "./LaunchPanel";
 import { LAUNCH } from "./launch-content";
+import { buildItemSlugId } from "@/lib/utils";
 
-const HERO_HEIGHT = "mt-16 h-[calc(100dvh-4rem)] w-full";
+const HERO_HEIGHT = "h-dvh min-h-[34rem] w-full";
 
-// Shown until there's at least one real collection to feature.
-const HeroLaunchSlide = () => {
-  const { image, imageAlt, headline, body, actions } = LAUNCH.hero;
+type Slide = {
+  image: StaticImageData | string;
+  imageAlt: string;
+  headline: string;
+  body?: string | null;
+  actions: LaunchAction[];
+};
+
+/**
+ * One hero slide. The launch hero and every live collection slide use this
+ * same layout, so the hero looks the same with or without items.
+ */
+function HeroSlide({ slide, first }: { slide: Slide; first: boolean }) {
+  const Heading = first ? "h1" : "h2";
   return (
-    <section className={`${HERO_HEIGHT} relative overflow-hidden`}>
+    <div className="relative h-full w-full overflow-hidden">
       <Image
-        src={image}
-        alt={imageAlt}
+        src={slide.image}
+        alt={slide.imageAlt}
         fill
         sizes="100vw"
-        priority
+        priority={first}
         className="object-cover"
       />
-      <div className="absolute inset-0 bg-black/55" />
-      <div className="absolute bottom-16 left-8 right-8 md:left-12 flex max-w-xl flex-col gap-4 text-left text-white">
-        <h1 className="text-4xl md:text-7xl font-semibold tracking-tight">
-          {headline}
-        </h1>
-        <p className="max-w-sm text-neutral-200">{body}</p>
-        <LaunchActions actions={actions} tone="photo" />
+      {/* Shade rises from the bottom so the headline reads on the photo;
+          the top stays dark enough for the navbar's white text. */}
+      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-black/35" />
+      <div className="absolute bottom-12 left-5 right-5 md:bottom-16 md:left-12 flex max-w-3xl flex-col gap-5 text-left text-white">
+        <Heading className="text-5xl md:text-7xl xl:text-8xl font-semibold leading-[0.95] tracking-tight animate-rise-in">
+          {slide.headline}
+        </Heading>
+        {slide.body && (
+          <p
+            className="max-w-md text-lg text-neutral-200 line-clamp-3 animate-rise-in"
+            style={{ animationDelay: "120ms" }}
+          >
+            {slide.body}
+          </p>
+        )}
+        <div className="animate-rise-in" style={{ animationDelay: "220ms" }}>
+          <LaunchActions actions={slide.actions} tone="photo" />
+        </div>
       </div>
-    </section>
+    </div>
   );
-};
+}
+
+const ROUND =
+  "flex size-10 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white transition-[background-color,transform] duration-150 ease-out hover:bg-black/70 active:scale-90 disabled:opacity-40";
 
 const HeroSection = ({
   collections,
@@ -61,74 +83,81 @@ const HeroSection = ({
         api.off("select", onStoreChange);
       };
     },
-    () => (api ? api.selectedScrollSnap() + 1 : 0),
+    () => (api ? api.selectedScrollSnap() : 0),
     () => 0, // server snapshot
   );
 
   if (state === "loading") {
+    return <section aria-busy="true" className={`${HERO_HEIGHT} bg-neutral-900`} />;
+  }
+
+  if (state === "launch") {
+    const { image, imageAlt, headline, body, actions } = LAUNCH.hero;
     return (
-      <section
-        aria-busy="true"
-        className={`${HERO_HEIGHT} bg-neutral-200 dark:bg-neutral-900`}
-      />
+      <section className={`${HERO_HEIGHT} relative`}>
+        <HeroSlide
+          slide={{ image, imageAlt, headline: headline ?? "", body, actions }}
+          first
+        />
+      </section>
     );
   }
-  if (state === "launch") return <HeroLaunchSlide />;
 
-  const collectionsToDisplay = collections.slice(0, 4);
+  const slides: (Slide & { id: string })[] = collections.slice(0, 4).map((collection) => ({
+    id: collection.id,
+    image: collection.display_image || "/Photos/pages/collections-1.jpg",
+    imageAlt: collection.name,
+    headline: collection.name,
+    body: collection.description,
+    actions: [
+      {
+        label: "Visit collection",
+        href: `/collections/${buildItemSlugId(collection.slug, collection.id)}`,
+        variant: "default",
+      },
+      { label: "Ask Butler", href: "/butler", variant: "outline" },
+    ],
+  }));
 
   return (
-    <section className={`${HERO_HEIGHT} bg-white relative overflow-hidden`}>
-      <Carousel opts={{ align: "start" }} setApi={setApi} className="h-full">
+    <section className={`${HERO_HEIGHT} relative overflow-hidden bg-neutral-900`}>
+      <Carousel opts={{ align: "start", loop: slides.length > 1 }} setApi={setApi} className="h-full">
         <CarouselContent className="ml-0 h-full">
-          {collectionsToDisplay.map((collection) => (
-              <CarouselItem key={collection.id} className="h-full pl-0">
-                <div className="relative h-full w-full overflow-hidden">
-                  <Image
-                    src={collection.display_image || "/placeholder.svg"}
-                    alt={collection.name}
-                    fill
-                    sizes="100vw"
-                    priority
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/55" />
-                  <div className="absolute bottom-16 left-8 md:left-12 flex max-w-xl flex-col justify-end text-left text-white">
-                    <p className="text-4xl md:text-7xl font-semibold">
-                      {collection.name}
-                    </p>
-                    <p className="mt-3 max-w-sm text-neutral-200 line-clamp-2">
-                      {collection.description}
-                    </p>
-                    <Link
-                      href={`/collections/${collection.id}`}
-                      className="w-fit"
-                    >
-                      <Button className="mt-6 bg-white text-black hover:bg-neutral-300">
-                        Visit collection <ArrowRight className="size-4" />
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </CarouselItem>
+          {slides.map((slide, index) => (
+            <CarouselItem key={slide.id} className="h-full pl-0">
+              <HeroSlide slide={slide} first={index === 0} />
+            </CarouselItem>
           ))}
         </CarouselContent>
-        <div className="text-center w-full flex gap-1 items-center justify-center h-8 absolute bottom-6">
-          {Array.from({ length: collectionsToDisplay.length }).map(
-            (_, index) => (
-              <motion.div
-                key={index}
-                animate={{ width: current === index + 1 ? 20 : 8 }}
-                className={`h-2 rounded-full transition-colors ${
-                  current === index + 1 ? "bg-brandDark" : "bg-white/40"
-                }`}
-              ></motion.div>
-            ),
-          )}
-        </div>
-        <CarouselPrevious className="left-5 hidden md:flex border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white" />
-        <CarouselNext className="right-5 border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white hidden md:flex" />
       </Carousel>
+
+      {slides.length > 1 && (
+        <div className="absolute right-5 bottom-12 md:right-12 md:bottom-16 flex items-center gap-4">
+          <div className="hidden items-center gap-1.5 sm:flex">
+            {slides.map((slide, index) => (
+              <motion.button
+                key={slide.id}
+                type="button"
+                aria-label={`Show ${slide.headline}`}
+                aria-current={current === index}
+                onClick={() => api?.scrollTo(index)}
+                animate={{ width: current === index ? 22 : 8 }}
+                className={`h-2 rounded-full transition-colors ${
+                  current === index ? "bg-white" : "bg-white/40 hover:bg-white/70"
+                }`}
+              />
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <button type="button" aria-label="Previous" className={ROUND} onClick={() => api?.scrollPrev()}>
+              <ArrowLeft className="size-4" />
+            </button>
+            <button type="button" aria-label="Next" className={ROUND} onClick={() => api?.scrollNext()}>
+              <ArrowRight className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

@@ -52,7 +52,8 @@ confirmed by the checkout callback when the customer comes back.
       `create_checkout_order` (`1744246`). Live on 2026-12-09.
 - [ ] Database-backed rate limit for Butler chat; today's limiter lives in
       each server instance's memory (item 11).
-- [ ] Version the Storage buckets and policies in a migration (item 1).
+- [x] Version the Storage buckets and policies in a migration (item 1).
+      `20261210130000_create_storage_buckets_and_owner_policies` (2026-12-10).
 
 **Then:**
 

@@ -1,163 +1,182 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { Calendar, User, Clock, Tag, Share2 } from "lucide-react";
-import { Badge } from "@/components/Shad-UI/badge";
+import { Link } from "next-view-transitions";
+import { ArrowLeft, Link2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/Shad-UI/button";
-import { Separator } from "@/components/Shad-UI/separator";
 import { getArticle } from "@/lib/fetches";
-import { getItemId } from "@/lib/utils";
+import { convertRawDateToReadableDate, getItemId } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 import { Markdown } from "@/app/butler/[chat]/markdown";
-import { Icons } from "@/components/Custom-UI/icons";
 import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
+import { ArticleSkeleton } from "@/components/Custom-UI/Skeletons/ArticleSkeleton";
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
+
+/**
+ * A thin bar under the navbar that fills as the reader scrolls. It's
+ * scaled with a transform from a scroll listener, so reading never
+ * re-renders the article.
+ */
+function ReadingProgress() {
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return (
+    <div aria-hidden="true" className="fixed inset-x-0 top-16 z-40 h-0.5">
+      <div
+        ref={barRef}
+        className="h-full origin-left scale-x-0 bg-brandLight dark:bg-brandDark"
+      />
+    </div>
+  );
+}
+
+async function shareArticle(title: string) {
+  const url = window.location.href;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    toast.success("Link copied");
+  } catch {
+    // Closing the share sheet rejects; nothing to tell the reader.
+  }
+}
 
 export default function ArticlePage() {
   const pathname = usePathname();
-  const [readingProgress, setReadingProgress] = useState(0);
   const articleId = getItemId(pathname.split("/").pop() || "");
 
   const { data: article, isError } = useQuery(getArticle(articleId || ""), {
     enabled: !!articleId,
   });
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const progress = (scrollTop / docHeight) * 100;
-      setReadingProgress(Math.min(100, Math.max(0, progress)));
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   // isError has to be checked before !article: a failed query leaves it
   // undefined, so checking !article first would show "Loading" forever.
   if (!articleId || isError) {
     return (
       <ItemUnavailable
-        title="This article isn't available"
+        title="This story isn't available"
         backHref="/news"
         backLabel="Back to news"
       />
     );
   }
 
-  if (!article) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
-      </div>
-    );
-  }
+  if (!article) return <ArticleSkeleton />;
 
   return (
-    <div className="min-h-screen">
-      {/* Reading Progress Bar */}
-      <div className="fixed top-0 left-0 w-full h-1 bg-gray-200 z-50">
-        <div
-          className="h-full bg-brandLight dark:bg-brandDark transition-all duration-300 ease-out"
-          style={{ width: `${readingProgress}%` }}
-        />
-      </div>
+    <article className="px-4 pt-24 pb-20 md:px-5">
+      <ReadingProgress />
 
-      {/* Hero Section */}
-      <div className="relative h-[60vh] overflow-hidden">
-        <Image
-          src={article.display_image || "/placeholder.svg"}
-          alt={article.title}
-          fill
-          className="object-cover transition-transform duration-500 hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-black/55" />
-      </div>
+      <header className="mx-auto max-w-3xl space-y-6 animate-rise-in">
+        <Link
+          href="/news"
+          className="group inline-flex items-center gap-1.5 text-sm text-neutral-500 transition-colors hover:text-current"
+        >
+          <ArrowLeft className="size-4 transition-transform duration-200 ease-out group-hover:-translate-x-0.5" />
+          News
+        </Link>
 
-      {/* Article Content */}
-      <div className="px-4 -mt-32 relative z-10">
-        <div className="max-w-4xl mx-auto">
-          {/* Article Header */}
-          <div
-            className={`bg-white dark:bg-neutral-900 border rounded-xl p-8 md:p-12 mb-12`}
-          >
-            <div className="flex flex-wrap gap-2 mb-6">
-              {article.tags?.map((tag, index) => (
-                <Badge
-                  key={tag}
-                  variant="secondary"
-                  className={`bg-blue-50 text-blue-700 hover:bg-blue-100 transition-all duration-300 hover:scale-105 cursor-pointer`}
-                  style={{ animationDelay: `${300 + index * 100}ms` }}
-                >
-                  <Tag className="w-3 h-3 mr-1" />
-                  {tag}
-                </Badge>
-              ))}
-            </div>
+        {article.tags && article.tags.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {article.tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full bg-neutral-100 px-3 py-1 text-sm dark:bg-neutral-900"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
 
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-              {article.title}
-            </h1>
+        <h1 className="text-4xl font-semibold leading-[1.02] tracking-tight md:text-6xl">
+          {article.title}
+        </h1>
 
-            <p className="text-xl text-neutral-600 dark:text-neutral-500 mb-8 leading-relaxed">
-              {article.description}
-            </p>
+        {article.description && (
+          <p className="text-xl leading-relaxed text-neutral-600 md:text-2xl dark:text-neutral-400">
+            {article.description}
+          </p>
+        )}
 
-            <div className="flex flex-wrap items-center justify-between gap-6">
-              <div className="flex flex-wrap items-center gap-6 text-sm">
-                <div className="flex items-center gap-2">
-                  <User className="w-4 h-4" />
-                  <span>By {article.author}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  <span>
-                    {new Date(article.created_at || "").toLocaleDateString()}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  <span>{article.reading_time_minutes} min read</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm">
-                  <Share2 className="w-4 h-4" />
-                  Share
-                </Button>
-                <AddToBookmarks item={article} targetType="article" />
-              </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-y py-4">
+          <div className="flex items-center gap-3">
+            <UserAvatar name={article.author} size={40} />
+            <div className="text-sm leading-tight">
+              <p className="font-medium">{article.author ?? "Drape"}</p>
+              <p className="text-neutral-500">
+                {article.created_at ? convertRawDateToReadableDate(article.created_at) : "Unpublished"}
+                {article.reading_time_minutes ? ` · ${article.reading_time_minutes} min read` : ""}
+              </p>
             </div>
           </div>
-
-          {/* Article Body */}
-          <div className={`rounded-xl p-8 md:p-12 border`}>
-            <Markdown>{article.content}</Markdown>
-
-            <Separator className="my-12" />
-
-            {/* Author Bio */}
-            <div className="flex items-start gap-4 p-6 bg-neutral-100 dark:bg-neutral-900 rounded-xl transition-all duration-300 hover:shadow-md hover:scale-[1.02]">
-              <div className="w-16 h-16 bg-neutral-200 dark:bg-neutral-800 rounded-full flex items-center justify-center font-bold text-xl transition-transform duration-300 hover:scale-110">
-                {article.author?.charAt(0)}
-              </div>
-              <div>
-                <h4 className="font-semibold mb-2">
-                  {article.author}
-                </h4>
-                <p className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed">
-                  {article.author_bio || "No bio available"}
-                </p>
-              </div>
-            </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Share this story"
+              onClick={() => shareArticle(article.title)}
+              className="size-12 rounded-full bg-transparent transition-transform active:scale-90 dark:bg-transparent"
+            >
+              <Link2 className="size-5" />
+            </Button>
+            <AddToBookmarks item={article} targetType="article" />
           </div>
         </div>
+      </header>
+
+      {article.display_image && (
+        <div
+          className="relative mx-auto mt-10 aspect-video max-w-5xl overflow-hidden rounded-2xl bg-neutral-100 dark:bg-neutral-900 animate-rise-in"
+          style={{ animationDelay: "120ms" }}
+        >
+          <Image
+            src={article.display_image}
+            alt={article.title}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 1024px"
+            className="object-cover"
+          />
+        </div>
+      )}
+
+      <div className="mx-auto mt-12 max-w-2xl text-lg leading-relaxed [&_p]:my-5">
+        <Markdown>{article.content}</Markdown>
       </div>
-    </div>
+
+      <aside className="mx-auto mt-16 flex max-w-2xl items-start gap-4 rounded-2xl border p-6">
+        <UserAvatar name={article.author} size={56} />
+        <div className="space-y-1">
+          <p className="text-sm text-neutral-500">Written by</p>
+          <p className="text-lg font-semibold">{article.author ?? "Drape"}</p>
+          {article.author_bio && (
+            <p className="leading-relaxed text-neutral-600 dark:text-neutral-400">
+              {article.author_bio}
+            </p>
+          )}
+        </div>
+      </aside>
+    </article>
   );
 }

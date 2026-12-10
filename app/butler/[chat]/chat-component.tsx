@@ -19,6 +19,7 @@ import { Json } from "@/types/database.types";
 import { Icons } from "@/components/Custom-UI/icons";
 import { generateTitleFromUserMessage } from "./action";
 import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat-limits";
+import { toUIMessages } from "@/lib/chat-messages";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function ChatComponent() {
@@ -149,7 +150,7 @@ export default function ChatComponent() {
 
         if (cachedChat && cachedChat.messages) {
           isSavedRef.current = true;
-          setMessages(cachedChat.messages as unknown as UIMessage[]);
+          setMessages(toUIMessages(cachedChat.messages));
           setIsLoadingConversation(false);
           return;
         }
@@ -173,11 +174,12 @@ export default function ChatComponent() {
           Array.isArray(data.messages) &&
           data.messages.length > 0
         ) {
+          // Older chats store { role, content } messages; convert them to
+          // the parts-based shape the list below renders.
+          const loaded = toUIMessages(data.messages);
           isSavedRef.current = true;
-          setMessages(data.messages as unknown as UIMessage[]);
-          queryClient.setQueryData([`chat:${chatId}`], {
-            messages: data.messages,
-          });
+          setMessages(loaded);
+          queryClient.setQueryData([`chat:${chatId}`], { messages: loaded });
         } else {
           toast.error("Conversation is empty.");
           router.push("/butler");
@@ -315,7 +317,7 @@ export default function ChatComponent() {
       <div className="pb-4 bg-background">
         <form
           onSubmit={handleSubmit}
-          className="w-[97%] md:w-[93%] xl:w-3/5 max-w-3xl mx-auto rounded-full flex items-center px-2 pl-4 gap-4 border border-black dark:border-white"
+          className="w-[97%] md:w-[93%] xl:w-3/5 max-w-3xl mx-auto rounded-full flex items-center px-2 pl-4 gap-4 border border-neutral-300 dark:border-neutral-700 transition-colors focus-within:border-black dark:focus-within:border-white"
         >
           <Stars
             className={`${

@@ -1,124 +1,121 @@
 "use client";
-import CarouselWithSlideTracker from "@/components/Custom-UI/Carousel/CarouselWithSlideTracker";
-import ArticleCard from "@/components/Custom-UI/Cards/ArticleCard";
-import { getCatalogLead } from "@/lib/catalog";
-import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
+
 import Image from "next/image";
+import { Link } from "next-view-transitions";
+import { ArrowRight } from "lucide-react";
+import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
+import ArticleCard from "@/components/Custom-UI/Cards/ArticleCard";
+import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
-import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { Link } from "next-view-transitions";
-import { ArrowRight, CalendarDays } from "lucide-react";
+import ProductImageFallback from "@/components/Custom-UI/Placeholders/ProductImageFallback";
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
+import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
+import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
+import { LAUNCH_MODE } from "@/lib/launch-mode";
+import { getCatalogLead } from "@/lib/catalog";
 import { buildItemSlugId, convertRawDateToReadableDate } from "@/lib/utils";
 
-const News = () => {
-  // The newest stories feed the featured slot and the carousel; every story
-  // loads in batches in the "Latest" grid at the end of the page.
-  const { data: articles, isLoading, isError } = useQuery(
-    getCatalogLead("news"),
-  );
-
-  // Feature the newest article up top, then keep it out of the carousel
-  // directly below so the same headline doesn't repeat immediately.
-  const [featured, ...rest] = articles ?? [];
+function NewsLive() {
+  // The newest stories feed the lead and the row under it; every story
+  // loads in batches in the grid at the end of the page.
+  const { data: articles, isLoading, isError } = useQuery(getCatalogLead("news"));
+  const [lead, ...rest] = articles ?? [];
+  const next = rest.slice(0, 3);
 
   return (
-    <main className="mt-19 pb-5">
-      <section className="px-4 md:px-5">
-        {featured ? (
-          <Link
-            href={`/news/${buildItemSlugId(featured.slug, featured.id)}`}
-            prefetch={false}
-            className="group relative block w-full h-96 md:h-128 xl:h-144 rounded-2xl overflow-hidden"
-          >
-            <Image
-              src={featured.display_image ?? "/placeholder.svg"}
-              alt={featured.title}
-              fill
-              sizes="100vw"
-              priority
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-black/55" />
+    <main className="mt-19 space-y-16 px-4 pb-10 md:space-y-20 md:px-5">
+      <header className="flex flex-col gap-3 pt-6 md:flex-row md:items-end md:justify-between">
+        <h1 className="text-6xl font-semibold leading-none tracking-tight md:text-8xl">News</h1>
+        <p className="max-w-sm text-neutral-600 dark:text-neutral-400">
+          Brand stories, launch notes and style guides from the labels on Drape.
+        </p>
+      </header>
 
-            <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 xl:p-14 max-w-3xl flex flex-col gap-3 text-white">
-              <span className="w-fit text-xs font-medium uppercase tracking-wide px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
-                Featured Story
-              </span>
-              <h1 className="text-3xl md:text-5xl xl:text-6xl font-semibold leading-tight">
-                {featured.title}
-              </h1>
-              {featured.created_at && (
-                <p className="flex items-center gap-1.5 text-sm md:text-base opacity-85">
-                  <CalendarDays size={16} />
-                  {convertRawDateToReadableDate(featured.created_at)}
-                </p>
-              )}
-              <span className="inline-flex items-center gap-1.5 mt-1 text-sm md:text-base font-medium group-hover:gap-2.5 transition-all duration-300">
-                Read the story
-                <ArrowRight size={16} />
-              </span>
-            </div>
-          </Link>
-        ) : (
-          <div className="relative w-full max-w-(--breakpoint-lg) xl:max-w-full mx-auto">
-            <div className="py-5 px-4 rounded-xl bg-lightBackground dark:bg-darkBackground text-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-3/4 md:w-3/5 lg:w-2/4 xl:w-2/5 h-2/4 flex flex-col items-center justify-center">
-              <p className="text-xl md:text-2xl lg:text-3xl">
-                Fashion is a{" "}
-                <span className="text-brandLight dark:text-brandDark">
-                  story.
-                </span>
-              </p>
-              <p className="text-4xl md:text-6xl lg:text-7xl">
-                We&apos;re telling it{" "}
-                <span className="text-brandLight dark:text-brandDark">
-                  your
-                </span>{" "}
-                way.
-              </p>
-            </div>
-            <div className="h-75 md:h-128 rounded-xl relative object-cover object-top overflow-hidden">
+      {lead ? (
+        <Link
+          href={`/news/${buildItemSlugId(lead.slug, lead.id)}`}
+          prefetch={false}
+          className="group grid gap-6 border-t pt-8 md:grid-cols-5 md:gap-10"
+        >
+          <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-neutral-100 md:col-span-3 dark:bg-neutral-900">
+            {lead.display_image ? (
               <Image
-                src={"/Photos/pages/news-fallback.jpg"}
+                src={lead.display_image}
+                alt={lead.title}
                 fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 priority
-                alt="Rolls of colourful African print fabric"
-                className="w-full h-full object-cover object-top"
+                sizes="(max-width: 768px) 100vw, 60vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
-            </div>
+            ) : (
+              <ProductImageFallback name={lead.title} />
+            )}
           </div>
-        )}
-      </section>
+          <div className="flex flex-col justify-center gap-4 md:col-span-2">
+            <p className="text-sm text-neutral-500">
+              Lead story
+              {lead.created_at && ` · ${convertRawDateToReadableDate(lead.created_at)}`}
+              {lead.reading_time_minutes ? ` · ${lead.reading_time_minutes} min read` : ""}
+            </p>
+            <h2 className="text-4xl font-semibold leading-[1.05] tracking-tight decoration-2 underline-offset-[6px] group-hover:underline md:text-5xl">
+              {lead.title}
+            </h2>
+            {lead.description && (
+              <p className="line-clamp-4 text-lg text-neutral-600 dark:text-neutral-400">
+                {lead.description}
+              </p>
+            )}
+            {lead.author && (
+              <p className="flex items-center gap-2 text-sm">
+                <UserAvatar name={lead.author} size={28} />
+                {lead.author}
+              </p>
+            )}
+            <span className="mt-2 inline-flex items-center gap-1.5 font-medium">
+              Read the story
+              <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+            </span>
+          </div>
+        </Link>
+      ) : isLoading ? (
+        <div className="grid gap-6 border-t pt-8 md:grid-cols-5 md:gap-10">
+          <div className="aspect-4/3 animate-pulse rounded-2xl bg-neutral-200 md:col-span-3 dark:bg-neutral-900" />
+          <div className="space-y-4 md:col-span-2">
+            <div className="h-4 w-40 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+            <div className="h-12 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+            <div className="h-24 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+          </div>
+        </div>
+      ) : (
+        <ListPlaceholder label="stories" isError={isError} />
+      )}
 
-      <section className="space-y-10 xl:pt-10">
-        <CarouselWithSlideTracker items={rest} isLoading={isLoading}>
-          <ArticleCard />
-        </CarouselWithSlideTracker>
-        <section className="space-y-4 px-4 md:px-5">
-          <p className="text-center text-3xl md:text-4xl">The Fit Files</p>
-          <div className="grid md:grid-cols-3 gap-4 md:gap-5 mx-auto xl:w-full">
-            <div className="border rounded-xl col-span-2 xl:col-span-1 xl:row-span-2 h-44 xl:h-auto"></div>
-            <div className="border h-44 md:h-52 xl:h-60 rounded-xl"></div>
-            <div className="border h-44 md:h-52 xl:h-60 rounded-xl col-start-2"></div>
-            <div className="hidden md:block border rounded-xl row-start-1 col-start-3 row-span-2"></div>
-          </div>
+      {next.length > 0 && (
+        <section className="grid gap-8 border-t pt-8 md:grid-cols-3">
+          {next.map((article) => (
+            <ArticleCard key={article.id} item={article} />
+          ))}
         </section>
-        <section className="space-y-4 px-4 md:px-5">
-          <div className="flex items-center justify-between">
-            <p className="text-3xl md:text-4xl">Latest</p>
-          </div>
+      )}
+
+      {lead && (
+        <section className="space-y-8">
+          <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">All stories</h2>
           <CatalogGrid
             table="news"
             itemLabel="stories"
-            gridClassName="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8"
+            gridClassName="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10 xl:gap-x-8"
             renderItem={(article) => <ArticleCard item={article} />}
             skeleton={<LoadingSkeleton />}
-            emptyState={<ListPlaceholder label="articles" isError={isError} />}
           />
         </section>
-      </section>
+      )}
     </main>
   );
-};
-export default News;
+}
+
+export default function News() {
+  // Launch mode: no catalog queries, just the news launch page.
+  return LAUNCH_MODE ? <LaunchPage {...LAUNCH_PAGES.news} /> : <NewsLive />;
+}

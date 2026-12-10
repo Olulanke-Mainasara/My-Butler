@@ -55,7 +55,7 @@ const Footer = () => {
 
           {columns.map((column) => (
             <div key={column.title} className="space-y-4">
-              <p className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
+              <p className="text-sm font-medium text-neutral-500">
                 {column.title}
               </p>
               <ul className="space-y-3">

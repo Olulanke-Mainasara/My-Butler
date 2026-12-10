@@ -57,7 +57,7 @@ const Butler = () => {
         </div>
       ) : (
         <div className="flex justify-center">
-          <div className="border border-black dark:border-white w-[93%] xl:w-3/5 max-w-3xl rounded-full flex items-center justify-center overflow-hidden px-2 pl-4 gap-4">
+          <div className="border border-neutral-300 dark:border-neutral-700 transition-colors focus-within:border-black dark:focus-within:border-white w-[93%] xl:w-3/5 max-w-3xl rounded-full flex items-center justify-center overflow-hidden px-2 pl-4 gap-4">
             <Stars
               className={`${
                 loading ? "animate-pulse" : ""

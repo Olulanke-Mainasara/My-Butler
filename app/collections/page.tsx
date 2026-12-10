@@ -1,5 +1,14 @@
 "use client";
 
+import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
+import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
+import { LAUNCH_MODE } from "@/lib/launch-mode";
+import {
+  FeaturedChip,
+  HeroSkeleton,
+  HERO_FRAME,
+  HERO_SHADE,
+} from "@/components/Custom-UI/Catalog/CatalogHero";
 import CollectionCard from "@/components/Custom-UI/Cards/CollectionCard";
 import Image from "next/image";
 import { getCatalogLead } from "@/lib/catalog";
@@ -11,7 +20,7 @@ import { Link } from "next-view-transitions";
 import { ArrowRight } from "lucide-react";
 import { buildItemSlugId } from "@/lib/utils";
 
-const Collections = () => {
+function CollectionsLive() {
   // The newest collections feed the featured slot and the grid under it;
   // the full catalog loads in batches in the grid at the end of the page.
   const {
@@ -25,29 +34,27 @@ const Collections = () => {
   const [featured, ...rest] = collections ?? [];
 
   return (
-    <main className="space-y-10 mt-19 pb-5">
+    <main className="space-y-16 mt-19 pb-5">
       <section className="px-4 md:px-5">
         {featured ? (
           <Link
             href={`/collections/${buildItemSlugId(featured.slug, featured.id)}`}
             prefetch={false}
-            className="group relative block w-full h-96 md:h-128 xl:h-144 rounded-2xl overflow-hidden"
+            className={HERO_FRAME}
           >
             <Image
-              src={featured.display_image ?? "/placeholder.svg"}
+              src={featured.display_image ?? "/Photos/pages/collections-1.jpg"}
               alt={featured.name}
               fill
               sizes="100vw"
               priority
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-0 bg-black/55" />
+            <div className={HERO_SHADE} />
 
             <div className="absolute inset-x-0 bottom-0 p-6 md:p-10 xl:p-14 max-w-xl flex flex-col gap-3 text-white">
-              <span className="w-fit text-xs font-medium uppercase tracking-wide px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
-                Featured Collection
-              </span>
-              <h1 className="text-3xl md:text-5xl xl:text-6xl font-semibold leading-tight">
+              <FeaturedChip>Featured collection</FeaturedChip>
+              <h1 className="text-4xl md:text-6xl xl:text-7xl font-semibold leading-[0.95] tracking-tight">
                 {featured.name}
               </h1>
               {featured.description && (
@@ -55,14 +62,14 @@ const Collections = () => {
                   {featured.description}
                 </p>
               )}
-              <span className="inline-flex items-center gap-1.5 mt-1 text-sm md:text-base font-medium group-hover:gap-2.5 transition-all duration-300">
+              <span className="inline-flex items-center gap-1.5 mt-1 text-sm md:text-base font-medium">
                 Explore the collection
-                <ArrowRight size={16} />
+                <ArrowRight size={16} className="transition-transform duration-200 ease-out group-hover:translate-x-1" />
               </span>
             </div>
           </Link>
         ) : isLoading ? (
-          <div className="w-full h-96 md:h-128 xl:h-144 rounded-2xl bg-darkBackground/5 dark:bg-lightBackground/5 animate-pulse" />
+          <HeroSkeleton />
         ) : (
           <ListPlaceholder label="collections" isError={isError} />
         )}
@@ -70,7 +77,7 @@ const Collections = () => {
 
       <section className="px-4 md:px-5">
         {isLoading ? (
-          <LoadingSkeleton length={4} height="md:h-96" />
+          <LoadingSkeleton length={3} height="aspect-3/4 h-auto md:h-auto" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 xl:gap-8">
             {rest.slice(0, 6).map((collection) => (
@@ -91,11 +98,11 @@ const Collections = () => {
             className="w-full h-full object-cover object-top"
           />
         </div>
-        <p className="text-5xl md:text-6xl xl:text-8xl p-2">
+        <p className="font-display font-semibold tracking-tight text-5xl md:text-6xl xl:text-8xl p-2">
           Different{" "}
           <span className="text-brandLight dark:text-brandDark">styles</span>
         </p>
-        <p className="text-5xl md:text-6xl xl:text-8xl text-right p-2">
+        <p className="font-display font-semibold tracking-tight text-5xl md:text-6xl xl:text-8xl text-right p-2">
           Different{" "}
           <span className="text-brandLight dark:text-brandDark">stories</span>
         </p>
@@ -112,9 +119,9 @@ const Collections = () => {
       </section>
 
       <section className="space-y-4 pb-14 px-4 xl:px-5">
-        <p className="text-center text-3xl md:text-4xl">
+        <h2 className="text-center text-4xl md:text-5xl font-semibold tracking-tight">
           Everyone gets something
-        </p>
+        </h2>
         <div className="grid md:grid-cols-3 gap-4 md:gap-5 mx-auto xl:w-full">
           <div className="rounded-xl row-span-2 relative overflow-hidden">
             <Image
@@ -169,4 +176,7 @@ const Collections = () => {
   );
 };
 
-export default Collections;
+export default function Collections() {
+  // Launch mode: no catalog queries, just the collections launch page.
+  return LAUNCH_MODE ? <LaunchPage {...LAUNCH_PAGES.collections} /> : <CollectionsLive />;
+}

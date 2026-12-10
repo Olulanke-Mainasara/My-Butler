@@ -238,7 +238,7 @@ export const getCustomerOrders = (customerId: string) => {
   return supabase
     .from("orders")
     .select(
-      "id, created_at, paid_at, total_amount, status, order_items(id, product_name, variant_label, quantity, status)",
+      "id, created_at, paid_at, total_amount, status, order_items(id, product_id, brand_id, product_name, variant_label, quantity, status)",
     )
     .eq("customer_id", customerId)
     .eq("status", "paid")
