@@ -20,7 +20,7 @@ export const profileFormSchema = z.object({
 });
 
 export const appearanceFormSchema = z.object({
-  theme: z.enum(["light", "dark"], "Please select a theme."),
+  theme: z.enum(["light", "dark", "system"], "Please select a theme."),
 });
 
 export const brandProfileFormSchema = z.object({
@@ -119,6 +119,19 @@ export const resetPasswordRequestSchema = z.object({
 
 export const changePasswordSchema = z
   .object({
+    password: z.string().min(6, "Password must be at least 6 characters."),
+    confirmPassword: z.string().min(1, "Please confirm your password."),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
+
+// Changing the password from Settings. The current password is checked in
+// the form, and only for accounts that have one (Google-only accounts don't).
+export const accountPasswordSchema = z
+  .object({
+    currentPassword: z.string(),
     password: z.string().min(6, "Password must be at least 6 characters."),
     confirmPassword: z.string().min(1, "Please confirm your password."),
   })

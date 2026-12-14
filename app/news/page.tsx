@@ -25,7 +25,7 @@ function NewsLive() {
 
   return (
     <main className="mt-19 space-y-16 px-4 pb-10 md:space-y-20 md:px-5">
-      <header className="flex flex-col gap-3 pt-6 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-col gap-3 pt-6 md:flex-row md:items-center md:justify-between">
         <h1 className="text-6xl font-semibold leading-none tracking-tight md:text-8xl">News</h1>
         <p className="max-w-sm text-neutral-600 dark:text-neutral-400">
           Brand stories, launch notes and style guides from the labels on Drape.

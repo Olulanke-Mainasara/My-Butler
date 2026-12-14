@@ -48,7 +48,9 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const { isAdmin, isLoading } = useIsAdmin(user?.id);
 
   const handleSignout = async () => {
-    const { error } = await supabase.auth.signOut();
+    // Only this device. signOut() with no scope ends every session the
+    // account has, on every browser and phone.
+    const { error } = await supabase.auth.signOut({ scope: "local" });
 
     if (error) {
       console.error("Error signing out:", error.message);

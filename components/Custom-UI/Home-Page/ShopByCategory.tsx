@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 import { ArrowUp, ArrowDown, ArrowUpRight } from "lucide-react";
@@ -33,12 +33,16 @@ type ProductType = {
   image: StaticImageData;
 };
 
-const rows: ProductType[][] = [
+// Pages of four. A phone shows one page as a 2×2 grid; md and up lays each
+// page out as a row of four and shows two pages at once (a 4×2 grid).
+const pages: ProductType[][] = [
   [
     { name: "Dresses", image: DressesImage },
     { name: "Tops", image: TopsImage },
     { name: "Bottoms", image: BottomsImage },
     { name: "Outerwear", image: OuterwearImage },
+  ],
+  [
     { name: "Shoes", image: ShoesImage },
     { name: "Bags", image: BagsImage },
     { name: "Jewelry", image: JewelryImage },
@@ -49,6 +53,8 @@ const rows: ProductType[][] = [
     { name: "Hats", image: HatsImage },
     { name: "Belts", image: BeltsImage },
     { name: "Sunglasses", image: SunglassesImage },
+  ],
+  [
     { name: "Watches", image: WatchesImage },
     { name: "Sets", image: SetsImage },
     { name: "Loungewear", image: LoungewearImage },
@@ -56,11 +62,22 @@ const rows: ProductType[][] = [
   ],
 ];
 
+// A vertical carousel would take over the swipe people use to scroll the
+// page, so phones move it with the arrows only. From md up, mouse drag is
+// back on and each step moves both visible pages.
+const CAROUSEL_OPTIONS = {
+  align: "start",
+  watchDrag: false,
+  breakpoints: {
+    "(min-width: 48rem)": { watchDrag: true, slidesToScroll: 2 },
+  },
+} as const;
+
 function ProductTypeCard({ name, image }: ProductType) {
   return (
     <Link
       href="/shop"
-      className="group relative block h-72 w-full overflow-hidden rounded-xl"
+      className="group relative block h-full w-full overflow-hidden rounded-xl"
     >
       <Image
         src={image}
@@ -81,14 +98,39 @@ function ProductTypeCard({ name, image }: ProductType) {
 export default function ShopByCategory() {
   const [api, setApi] = useState<CarouselApi>();
 
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (!api) return () => {};
+      api.on("select", onChange);
+      api.on("reInit", onChange);
+      return () => {
+        api.off("select", onChange);
+        api.off("reInit", onChange);
+      };
+    },
+    [api],
+  );
+  const canScrollPrev = useSyncExternalStore(
+    subscribe,
+    () => api?.canScrollPrev() ?? false,
+    () => false,
+  );
+  const canScrollNext = useSyncExternalStore(
+    subscribe,
+    () => api?.canScrollNext() ?? true,
+    () => true,
+  );
+
   return (
     <section className="px-4 md:px-5">
-      <h2 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight flex items-center justify-center gap-5 mb-8">
+      <h2 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight flex items-center justify-center gap-3 sm:gap-5 mb-8">
         Shop by{" "}
         <Button
           variant="outline"
           size="icon"
           className="rounded-full"
+          aria-label="Previous categories"
+          disabled={!canScrollPrev}
           onClick={() => api?.scrollPrev()}
         >
           <ArrowUp className="size-4" />
@@ -96,17 +138,23 @@ export default function ShopByCategory() {
         category
       </h2>
 
+      {/* Phone height is worked out from the width so a 2×2 page of 3:4
+          cards fits exactly: two cards tall plus the row gap and the slide's
+          top padding. */}
       <Carousel
-        opts={{ align: "start" }}
+        opts={CAROUSEL_OPTIONS}
         orientation="vertical"
         setApi={setApi}
-        className="h-96 md:h-152.5 w-full"
+        className="h-[calc((100vw-3rem)*4/3+2rem)] md:h-152.5 w-full"
       >
-        <CarouselContent className="h-full space-y-5 mt-0">
-          {rows.map((row, index) => (
-            <CarouselItem key={index} className="pt-0">
-              <div className="grid h-full grid-cols-2 gap-4 md:grid-cols-4 md:gap-5 xl:gap-8">
-                {row.map((productType) => (
+        <CarouselContent className="h-full md:-mt-5 xl:-mt-8">
+          {pages.map((page, index) => (
+            <CarouselItem
+              key={index}
+              className="md:basis-1/2 md:pt-5 xl:pt-8"
+            >
+              <div className="grid h-full grid-cols-2 grid-rows-2 gap-4 md:grid-cols-4 md:grid-rows-1 md:gap-5 xl:gap-8">
+                {page.map((productType) => (
                   <ProductTypeCard key={productType.name} {...productType} />
                 ))}
               </div>
@@ -120,6 +168,8 @@ export default function ShopByCategory() {
           variant="outline"
           size="icon"
           className="rounded-full"
+          aria-label="More categories"
+          disabled={!canScrollNext}
           onClick={() => api?.scrollNext()}
         >
           <ArrowDown className="size-4" />

@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Settings moved under the profile; old links and bookmarks still land there.
+  redirects() {
+    return [
+      { source: "/settings", destination: "/profile/settings", permanent: false },
+      { source: "/settings/:path*", destination: "/profile/settings", permanent: false },
+    ];
+  },
   images: {
     // Next 16 blocks image optimization from private/local IPs by default
     // (SSRF protection) even when the host matches a remotePattern below -
