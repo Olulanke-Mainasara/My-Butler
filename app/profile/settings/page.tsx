@@ -35,12 +35,7 @@ export default function ProfileSettingsPage() {
 
   return (
     <div className="flex flex-col gap-8 pb-6">
-      <div className="space-y-1 text-center md:text-left">
-        <h1 className="text-4xl font-bold tracking-tight">Settings</h1>
-        <p className="text-neutral-400">How Drape looks, and how your account is kept safe.</p>
-      </div>
-
-      <section className="flex flex-col gap-6 border-t pt-6">
+      <section className="flex flex-col gap-6">
         <div className="space-y-1">
           <h2 className="text-2xl font-medium">Appearance</h2>
           <p className="opacity-70">Choose a light or dark theme, or match your device.</p>
