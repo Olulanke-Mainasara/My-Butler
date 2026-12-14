@@ -10,6 +10,8 @@ import { Collection } from "@/types/system-types/Collection";
 import { useBookmarks } from "@/components/Providers/AllProviders";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { useMemo } from "react";
+import { ProfilePageHeader } from "@/components/Custom-UI/Profile/ProfilePageHeader";
+import { SavedPlaceholder } from "@/components/Custom-UI/Placeholders/SavedPlaceholder";
 
 export default function Collections() {
   const bookmarks = useBookmarks();
@@ -47,44 +49,53 @@ export default function Collections() {
     );
   }, [bookmarkItems]);
 
-  // Loading state: only show loading when we have bookmarks and query is pending
-  const isLoading = hasProductBookmarks && isPending;
+  // Loading while the bookmarks themselves load (undefined), then while the
+  // saved items do. Without the first part the empty state flashed up first.
+  const isLoading = bookmarks === undefined || (hasProductBookmarks && isPending);
 
-  // No bookmarks at all (neither bookmarks loaded yet OR no product bookmarks)
-  const showEmptyState = !bookmarks || !hasProductBookmarks;
+  // Bookmarks have loaded and none are of this type.
+  const showEmptyState = bookmarks !== undefined && !hasProductBookmarks;
+
+  // Nothing to list once loaded, so the placeholder's own browse button is
+  // the only call to action on the page.
+  const listEmpty = showEmptyState || (!isLoading && !isError && collections.length === 0);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center justify-between">
-        <div className="space-y-1 text-center md:text-left">
-          <h1 className="text-4xl font-bold tracking-tight">Collections</h1>
-          <p className="text-neutral-400">
-            View all your bookmarked collections.
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/collections" className="flex items-center">
-            <PlusCircle />
-            Add Collection
-          </Link>
-        </Button>
-      </div>
+      <ProfilePageHeader
+        title="Collections"
+        description="View all your bookmarked collections."
+        action={
+          listEmpty ? undefined : (
+            <Button asChild className="w-full md:w-auto">
+              <Link href="/collections" className="flex items-center">
+                <PlusCircle />
+                Add Collection
+              </Link>
+            </Button>
+          )
+        }
+      />
 
       {showEmptyState ? (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <span className="text-brandLight dark:text-brandDark">
-            <BookCopy />
-          </span>
-          <p>You have no bookmarked collections. Start adding some!</p>
-        </div>
+        <SavedPlaceholder
+          icon={BookCopy}
+          noun="collections"
+          singular="collection"
+          browseHref="/collections"
+          browseLabel="Browse collections"
+        />
       ) : isLoading ? (
         <LoadingSkeleton />
       ) : isError ? (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <p className="text-red-500">
-            Error loading collections. Please try again.
-          </p>
-        </div>
+        <SavedPlaceholder
+          icon={BookCopy}
+          noun="collections"
+          singular="collection"
+          browseHref="/collections"
+          browseLabel="Browse collections"
+          variant="error"
+        />
       ) : collections.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 xl:gap-6">
           {collections.map((bookmark) => (
@@ -92,12 +103,14 @@ export default function Collections() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <span className="text-brandLight dark:text-brandDark">
-            <BookCopy />
-          </span>
-          <p>No collections found.</p>
-        </div>
+        <SavedPlaceholder
+          icon={BookCopy}
+          noun="collections"
+          singular="collection"
+          browseHref="/collections"
+          browseLabel="Browse collections"
+          variant="unavailable"
+        />
       )}
     </div>
   );

@@ -10,6 +10,8 @@ import { Article } from "@/types/system-types/Article";
 import { useBookmarks } from "@/components/Providers/AllProviders";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { useMemo } from "react";
+import { ProfilePageHeader } from "@/components/Custom-UI/Profile/ProfilePageHeader";
+import { SavedPlaceholder } from "@/components/Custom-UI/Placeholders/SavedPlaceholder";
 
 export default function Articles() {
   const bookmarks = useBookmarks();
@@ -43,42 +45,53 @@ export default function Articles() {
     );
   }, [bookmarkItems]);
 
-  // Loading state: only show loading when we have bookmarks and query is pending
-  const isLoading = hasArticleBookmarks && isPending;
+  // Loading while the bookmarks themselves load (undefined), then while the
+  // saved items do. Without the first part the empty state flashed up first.
+  const isLoading = bookmarks === undefined || (hasArticleBookmarks && isPending);
 
-  // No bookmarks at all (neither bookmarks loaded yet OR no article bookmarks)
-  const showEmptyState = !bookmarks || !hasArticleBookmarks;
+  // Bookmarks have loaded and none are of this type.
+  const showEmptyState = bookmarks !== undefined && !hasArticleBookmarks;
+
+  // Nothing to list once loaded, so the placeholder's own browse button is
+  // the only call to action on the page.
+  const listEmpty = showEmptyState || (!isLoading && !isError && articles.length === 0);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center justify-between">
-        <div className="space-y-1 text-center md:text-left">
-          <h1 className="text-4xl font-bold tracking-tight">Articles</h1>
-          <p className="text-neutral-400">View all your bookmarked articles.</p>
-        </div>
-        <Button asChild>
-          <Link href="/news" className="flex items-center">
-            <PlusCircle />
-            Add Article
-          </Link>
-        </Button>
-      </div>
+      <ProfilePageHeader
+        title="Articles"
+        description="View all your bookmarked articles."
+        action={
+          listEmpty ? undefined : (
+            <Button asChild className="w-full md:w-auto">
+              <Link href="/news" className="flex items-center">
+                <PlusCircle />
+                Add Article
+              </Link>
+            </Button>
+          )
+        }
+      />
 
       {showEmptyState ? (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <span className="text-brandLight dark:text-brandDark">
-            <Newspaper />
-          </span>
-          <p>You have no bookmarked articles. Start adding some!</p>
-        </div>
+        <SavedPlaceholder
+          icon={Newspaper}
+          noun="articles"
+          singular="article"
+          browseHref="/news"
+          browseLabel="Read the news"
+        />
       ) : isLoading ? (
         <LoadingSkeleton />
       ) : isError ? (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <p className="text-red-500">
-            Error loading articles. Please try again.
-          </p>
-        </div>
+        <SavedPlaceholder
+          icon={Newspaper}
+          noun="articles"
+          singular="article"
+          browseHref="/news"
+          browseLabel="Read the news"
+          variant="error"
+        />
       ) : articles.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-6">
           {articles.map((bookmark) => (
@@ -86,12 +99,14 @@ export default function Articles() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <span className="text-brandLight dark:text-brandDark">
-            <Newspaper />
-          </span>
-          <p>No articles found.</p>
-        </div>
+        <SavedPlaceholder
+          icon={Newspaper}
+          noun="articles"
+          singular="article"
+          browseHref="/news"
+          browseLabel="Read the news"
+          variant="unavailable"
+        />
       )}
     </div>
   );

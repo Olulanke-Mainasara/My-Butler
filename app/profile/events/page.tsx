@@ -10,6 +10,8 @@ import { useBookmarks } from "@/components/Providers/AllProviders";
 import { Event } from "@/types/system-types/Event";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { useMemo } from "react";
+import { ProfilePageHeader } from "@/components/Custom-UI/Profile/ProfilePageHeader";
+import { SavedPlaceholder } from "@/components/Custom-UI/Placeholders/SavedPlaceholder";
 
 export default function Events() {
   const bookmarks = useBookmarks();
@@ -43,42 +45,53 @@ export default function Events() {
     );
   }, [bookmarkItems]);
 
-  // Loading state: only show loading when we have bookmarks and query is pending
-  const isLoading = hasEventBookmarks && isPending;
+  // Loading while the bookmarks themselves load (undefined), then while the
+  // saved items do. Without the first part the empty state flashed up first.
+  const isLoading = bookmarks === undefined || (hasEventBookmarks && isPending);
 
-  // No bookmarks at all (neither bookmarks loaded yet OR no event bookmarks)
-  const showEmptyState = !bookmarks || !hasEventBookmarks;
+  // Bookmarks have loaded and none are of this type.
+  const showEmptyState = bookmarks !== undefined && !hasEventBookmarks;
+
+  // Nothing to list once loaded, so the placeholder's own browse button is
+  // the only call to action on the page.
+  const listEmpty = showEmptyState || (!isLoading && !isError && events.length === 0);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center justify-between">
-        <div className="space-y-1 text-center md:text-left">
-          <h1 className="text-4xl font-bold tracking-tight">Events</h1>
-          <p className="text-neutral-400">View all your bookmarked events.</p>
-        </div>
-        <Button asChild>
-          <Link href="/events" className="flex items-center">
-            <PlusCircle />
-            Add Event
-          </Link>
-        </Button>
-      </div>
+      <ProfilePageHeader
+        title="Events"
+        description="View all your bookmarked events."
+        action={
+          listEmpty ? undefined : (
+            <Button asChild className="w-full md:w-auto">
+              <Link href="/events" className="flex items-center">
+                <PlusCircle />
+                Add Event
+              </Link>
+            </Button>
+          )
+        }
+      />
 
       {showEmptyState ? (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <span className="text-brandLight dark:text-brandDark">
-            <PartyPopper />
-          </span>
-          <p>You have no bookmarked events. Start adding some!</p>
-        </div>
+        <SavedPlaceholder
+          icon={PartyPopper}
+          noun="events"
+          singular="event"
+          browseHref="/events"
+          browseLabel="Browse events"
+        />
       ) : isLoading ? (
         <LoadingSkeleton />
       ) : isError ? (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <p className="text-red-500">
-            Error loading events. Please try again.
-          </p>
-        </div>
+        <SavedPlaceholder
+          icon={PartyPopper}
+          noun="events"
+          singular="event"
+          browseHref="/events"
+          browseLabel="Browse events"
+          variant="error"
+        />
       ) : events.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-6">
           {events.map((bookmark) => (
@@ -86,12 +99,14 @@ export default function Events() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 border rounded-lg text-xl flex justify-center items-center gap-2">
-          <span className="text-brandLight dark:text-brandDark">
-            <PartyPopper />
-          </span>
-          <p>No events found.</p>
-        </div>
+        <SavedPlaceholder
+          icon={PartyPopper}
+          noun="events"
+          singular="event"
+          browseHref="/events"
+          browseLabel="Browse events"
+          variant="unavailable"
+        />
       )}
     </div>
   );

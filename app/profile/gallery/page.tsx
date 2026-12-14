@@ -1,5 +1,6 @@
 "use client";
 
+import { ProfilePageHeader } from "@/components/Custom-UI/Profile/ProfilePageHeader";
 import { useState } from "react";
 import { Link } from "next-view-transitions";
 import { Camera } from "lucide-react";
@@ -20,27 +21,30 @@ const GalleryPage = () => {
 
   return (
     <div className="flex flex-col gap-6 pb-6">
-      <div className="flex items-end justify-between gap-4">
-        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Gallery</h2>
-        {photos.length > 0 && (
-          <div className="flex items-center gap-3 pb-1">
-            <p className="text-sm text-neutral-500 tabular-nums">
-              {photos.length} {photos.length === 1 ? "photo" : "photos"}
-            </p>
-            <Button
-              asChild
-              size="sm"
-              variant="outline"
-              className="rounded-full transition-transform active:scale-[0.97]"
-            >
-              <Link href="/camera">
-                <Camera />
-                Open camera
-              </Link>
-            </Button>
-          </div>
-        )}
-      </div>
+      <ProfilePageHeader
+        title="Gallery"
+        description="Photos you've taken with the Drape camera."
+        action={
+          photos.length > 0 ? (
+            <div className="flex items-center gap-3">
+              <p className="text-sm text-neutral-500 tabular-nums">
+                {photos.length} {photos.length === 1 ? "photo" : "photos"}
+              </p>
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="rounded-full transition-transform active:scale-[0.97]"
+              >
+                <Link href="/camera">
+                  <Camera />
+                  Open camera
+                </Link>
+              </Button>
+            </div>
+          ) : undefined
+        }
+      />
 
       {isLoading ? (
         <GallerySkeleton count={12} className={GRID} />
