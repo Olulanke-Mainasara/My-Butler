@@ -9,7 +9,7 @@ import { Product } from "@/types/system-types/Product";
 import { Check, ShoppingBag } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
-import { toggleCart } from "@/lib/mutations";
+import { toggleCart } from "@/lib/data/mutations";
 import { toast } from "sonner";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { useCart } from "@/components/Providers/AllProviders";

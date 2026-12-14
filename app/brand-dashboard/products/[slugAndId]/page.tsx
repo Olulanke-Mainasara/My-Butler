@@ -5,7 +5,7 @@ import { useTransitionRouter } from "next-view-transitions";
 import { toast } from "sonner";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { getProductForEdit, getProductVariants } from "@/lib/fetches";
+import { getProductForEdit, getProductVariants } from "@/lib/data/fetches";
 import {
   getItemId,
   getStoragePathFromPublicUrl,

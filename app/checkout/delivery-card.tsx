@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { MapPin, Phone, StickyNote } from "lucide-react";
-import type { ShippingAddress } from "@/lib/checkout";
+import type { ShippingAddress } from "@/lib/commerce/checkout";
 
 /**
  * Where the order is going, on the review step: who receives it and the

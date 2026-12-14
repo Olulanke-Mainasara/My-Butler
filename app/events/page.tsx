@@ -1,7 +1,7 @@
 "use client";
 
 import EventCard from "@/components/Custom-UI/Cards/EventCard";
-import { getCatalogLead } from "@/lib/catalog";
+import { getCatalogLead } from "@/lib/data/catalog";
 import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import Image from "next/image";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
@@ -18,7 +18,7 @@ import {
 import EventSliderCard from "@/components/Custom-UI/Cards/EventSliderCard";
 import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
 import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
-import { LAUNCH_MODE } from "@/lib/launch-mode";
+import { LAUNCH_MODE } from "@/lib/launch/mode";
 import {
   FeaturedChip,
   HeroSkeleton,

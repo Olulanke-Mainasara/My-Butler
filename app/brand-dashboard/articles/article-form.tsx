@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { articleSchema } from "@/lib/schemas";
+import { articleSchema } from "@/lib/forms/schemas";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase/client";
 import Image from "next/image";

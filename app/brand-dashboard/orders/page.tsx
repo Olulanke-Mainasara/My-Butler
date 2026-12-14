@@ -18,9 +18,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/Shad-UI/alert-dialog";
-import { getBrandOrderItems } from "@/lib/fetches";
-import { cancelOrderItems, updateOrderItemStatus } from "@/lib/mutations";
-import { LINE_STATUS_LABEL } from "@/lib/orders";
+import { getBrandOrderItems } from "@/lib/data/fetches";
+import { cancelOrderItems, updateOrderItemStatus } from "@/lib/data/mutations";
+import { LINE_STATUS_LABEL } from "@/lib/commerce/orders";
 import { supabase } from "@/lib/supabase/client";
 import {
   convertRawDateToReadableDate,

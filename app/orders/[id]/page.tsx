@@ -7,14 +7,14 @@ import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { motion } from "framer-motion";
 import { ArrowRight, Clock, Package, XCircle } from "lucide-react";
 import { Link } from "next-view-transitions";
-import { getBrandsByIds, getOrder, getProductsByIds } from "@/lib/fetches";
+import { getBrandsByIds, getOrder, getProductsByIds } from "@/lib/data/fetches";
 import { Icons } from "@/components/Custom-UI/icons";
 import { Button } from "@/components/Shad-UI/button";
 import ProductImageFallback from "@/components/Custom-UI/Placeholders/ProductImageFallback";
 import { DeliveryCard } from "@/app/checkout/delivery-card";
-import { REFUND_STATUS_LABEL } from "@/lib/orders";
+import { REFUND_STATUS_LABEL } from "@/lib/commerce/orders";
 import { StageBar, StatusPill, orderStage } from "@/components/Custom-UI/Orders/OrderStatus";
-import { shippingAddressSchema } from "@/lib/checkout";
+import { shippingAddressSchema } from "@/lib/commerce/checkout";
 import { buildItemSlugId, cn, convertRawPriceToReadablePrice } from "@/lib/utils";
 
 const CONFIRM_POLL_MS = 3_000;

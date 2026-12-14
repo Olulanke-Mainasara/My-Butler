@@ -36,13 +36,13 @@ import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
 import { FeaturesInput } from "./features-input";
 import { SpecificationsInput } from "./specifications-input";
 import { Icons } from "@/components/Custom-UI/icons";
-import { productFormSchema } from "@/lib/schemas";
-import { getCategories, getCollections } from "@/lib/fetches";
+import { productFormSchema } from "@/lib/forms/schemas";
+import { getCategories, getCollections } from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { Product } from "@/types/system-types/Product";
 import type { ProductVariant } from "@/types/system-types/ProductVariant";
-import { StockChangedError, saveProductVariants } from "@/lib/mutations";
+import { StockChangedError, saveProductVariants } from "@/lib/data/mutations";
 import {
   VariantsInput,
   fromVariantDrafts,

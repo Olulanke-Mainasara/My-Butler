@@ -27,7 +27,7 @@ import EventsGele from "@/public/Photos/pages/shop-3.jpg";
 
 import NewsHero from "@/public/Photos/pages/news-fallback.jpg";
 
-// Launch versions of the catalog pages (see lib/launch-mode.ts). Each
+// Launch versions of the catalog pages (see lib/launch/mode.ts). Each
 // gallery mixes menswear and womenswear.
 const SELL = { label: "Start selling on Drape", href: SELL_HREF, variant: "default", signedOutOnly: true } as const;
 const BUTLER = { label: "Ask Butler", href: "/butler", variant: "outline" } as const;

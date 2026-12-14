@@ -1,7 +1,7 @@
 import "server-only";
-import { checkRateLimit } from "@/lib/rate-limit";
-import { PaystackError, resolveAccount } from "@/lib/paystack";
-import { type PayoutAccount, payoutAccountSchema } from "@/lib/schemas";
+import { checkRateLimit } from "@/lib/server/rate-limit";
+import { PaystackError, resolveAccount } from "@/lib/commerce/paystack";
+import { type PayoutAccount, payoutAccountSchema } from "@/lib/forms/schemas";
 
 // Shared by the payout routes: both look an account up on Paystack, and
 // Paystack limits lookups, so they share one budget per brand.

@@ -6,7 +6,7 @@ import { Link } from "next-view-transitions";
 import { ArrowLeft, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/Shad-UI/button";
-import { getArticle } from "@/lib/fetches";
+import { getArticle } from "@/lib/data/fetches";
 import { convertRawDateToReadableDate, getItemId } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";

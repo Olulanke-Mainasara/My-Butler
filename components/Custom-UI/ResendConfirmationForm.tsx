@@ -6,8 +6,8 @@ import { Button } from "@/components/Shad-UI/button";
 import { Input } from "@/components/Shad-UI/input";
 import { Icons } from "@/components/Custom-UI/icons";
 import { supabase } from "@/lib/supabase/client";
-import { resendSignupConfirmation } from "@/lib/mutations";
-import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { resendSignupConfirmation } from "@/lib/data/mutations";
+import { getAuthErrorMessage } from "@/lib/auth/errors";
 
 /**
  * Sends a fresh signup confirmation email. Without this, an expired or lost

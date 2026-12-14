@@ -7,7 +7,7 @@ import {
   getCustomersCount,
   getOrdersCount,
   getPendingBrands,
-} from "@/lib/fetches";
+} from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { NeedsAttention } from "./needs-attention";
 

@@ -1,102 +1,74 @@
 "use client";
-import { Dialog, DialogContent } from "@/components/Shad-UI/dialog";
-import { useCustomerProfile } from "@/components/Providers/UserProvider";
+
+import { useState } from "react";
+import { Link } from "next-view-transitions";
+import { Camera } from "lucide-react";
+import { Button } from "@/components/Shad-UI/button";
 import { ProfileStatusFallback } from "@/components/Custom-UI/Placeholders/ProfileStatusFallback";
 import { GalleryPlaceholder } from "@/components/Custom-UI/Placeholders/GalleryPlaceholder";
-import PictureDialogTrigger from "@/components/Custom-UI/Buttons/PictureDialogTrigger";
-import { toast } from "sonner";
-import { supabase } from "@/lib/supabase/client";
-import { useState } from "react";
-import { Icons } from "@/components/Custom-UI/icons";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
-import { getImages } from "@/lib/fetches";
-import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { deleteImage } from "@/lib/mutations";
+import { GalleryGrid, GallerySkeleton } from "@/components/Custom-UI/Gallery/GalleryGrid";
+import { PhotoViewer } from "@/components/Custom-UI/Gallery/PhotoViewer";
+import { useGalleryPhotos } from "@/hooks/use-gallery-photos";
+
+const GRID = "grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
 
 const GalleryPage = () => {
-  const customerProfile = useCustomerProfile();
-  const [deleting, setDeleting] = useState(false);
-  const queryClient = useQueryClient();
+  const { signedIn, photos, isLoading, isError, deletePhoto } = useGalleryPhotos();
+  const [viewing, setViewing] = useState<number | null>(null);
 
-  // Fetch images using React Query
-  const {
-    data: images,
-    isPending,
-    isError,
-  } = useQuery(getImages(customerProfile?.id || ""), {
-    enabled: !!customerProfile,
-  });
-
-  const { mutate: handleDelete } = useMutation({
-    mutationFn: (imagePath: string) => deleteImage(supabase, imagePath),
-
-    onSuccess: () => {
-      toast.success("Image deleted successfully.");
-
-      // Simply invalidate all image queries
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          Array.isArray(query.queryKey) &&
-          query.queryKey.includes("camera_pictures"),
-      });
-    },
-
-    onError: () => {
-      toast.error("Error deleting image, try again.");
-    },
-  });
-
-  const isLoading = customerProfile && isPending;
-
-  const showEmptyState = images && images.length === 0;
+  if (!signedIn) return <ProfileStatusFallback info="your saved photos" />;
 
   return (
-    <div className="flex flex-col h-full space-y-2">
-      <div className="flex flex-col items-center md:items-start gap-1">
-        <h1 className="text-4xl">Your Gallery</h1>
-        <p className="opacity-70">View and manage your saved photos</p>
+    <div className="flex flex-col gap-6 pb-6">
+      <div className="flex items-end justify-between gap-4">
+        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Gallery</h2>
+        {photos.length > 0 && (
+          <div className="flex items-center gap-3 pb-1">
+            <p className="text-sm text-neutral-500 tabular-nums">
+              {photos.length} {photos.length === 1 ? "photo" : "photos"}
+            </p>
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="rounded-full transition-transform active:scale-[0.97]"
+            >
+              <Link href="/camera">
+                <Camera />
+                Open camera
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
 
-      {!customerProfile ? (
-        <ProfileStatusFallback info="your saved photos" />
-      ) : isLoading ? (
-        <LoadingSkeleton />
+      {isLoading ? (
+        <GallerySkeleton count={12} className={GRID} />
       ) : isError ? (
-        <div className="text-center py-20 border rounded-lg">
-          <p className="text-red-500">
-            Error loading images. Please try again.
-          </p>
-        </div>
-      ) : showEmptyState ? (
-        <section>
+        <p className="rounded-2xl border border-dashed px-6 py-16 text-center text-red-600 dark:text-red-400">
+          Couldn’t load your photos. Please try again.
+        </p>
+      ) : photos.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed px-6 pb-10">
           <GalleryPlaceholder />
-        </section>
+          <Button asChild className="rounded-full transition-transform active:scale-[0.97]">
+            <Link href="/camera">
+              <Camera />
+              Open camera
+            </Link>
+          </Button>
+        </div>
       ) : (
-        <section className="overflow-y-scroll grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-[2px]">
-          {images?.map((imageData, index) => (
-            <PictureDialogTrigger
-              image={imageData}
-              key={imageData.id || index}
-              handleDelete={handleDelete}
-            />
-          ))}
-        </section>
+        <GalleryGrid photos={photos} onOpen={setViewing} className={GRID} />
       )}
 
-      {deleting && (
-        <Dialog open={deleting} onOpenChange={setDeleting}>
-          <DialogContent
-            className="bg-transparent dark:bg-transparent border-none flex items-center justify-center"
-            showX={false}
-          >
-            <p className="flex gap-2 text-xl">
-              <Icons.spinner className="animate-spin" />
-              Deleting
-            </p>
-          </DialogContent>
-        </Dialog>
-      )}
+      <PhotoViewer
+        photos={photos}
+        index={viewing}
+        onIndexChange={setViewing}
+        onClose={() => setViewing(null)}
+        onDelete={deletePhoto}
+      />
     </div>
   );
 };

@@ -6,7 +6,7 @@ import EventCard from "@/components/Custom-UI/Cards/EventCard";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import BrandLoadingSkeleton from "@/components/Custom-UI/Skeletons/BrandLoadingSkeleton";
 import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
-import { getBrand } from "@/lib/fetches";
+import { getBrand } from "@/lib/data/fetches";
 import { normalizeAndFormatPhoneNumber, safeExternalUrl } from "@/lib/utils";
 import {
   Globe,

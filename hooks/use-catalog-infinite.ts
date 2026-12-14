@@ -6,7 +6,7 @@ import {
   type CatalogCursor,
   type CatalogRow,
   type CatalogTable,
-} from "@/lib/catalog";
+} from "@/lib/data/catalog";
 
 // One catalog table, loaded a batch at a time. The query key contains the
 // table name, so the provider's catalog refetch-on-focus rule applies to it.

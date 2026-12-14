@@ -9,7 +9,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import { motion } from "framer-motion";
 import { Collection } from "@/types/system-types/Collection";
-import type { SectionState } from "@/lib/launch-state";
+import type { SectionState } from "@/lib/launch/state";
 import { LaunchActions, type LaunchAction } from "./LaunchPanel";
 import { LAUNCH } from "./launch-content";
 import { buildItemSlugId } from "@/lib/utils";

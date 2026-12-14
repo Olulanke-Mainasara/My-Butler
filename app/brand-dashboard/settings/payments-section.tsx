@@ -21,13 +21,13 @@ import {
 } from "@/components/Shad-UI/form";
 import { Icons } from "@/components/Custom-UI/icons";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
-import { getBrandPayout, getPaystackBanks } from "@/lib/fetches";
+import { getBrandPayout, getPaystackBanks } from "@/lib/data/fetches";
 import {
   resolvePayoutAccount,
   savePayoutAccount,
   setBrandDeliveryFee,
-} from "@/lib/mutations";
-import { deliveryFeeSchema, payoutAccountSchema, type PayoutAccount } from "@/lib/schemas";
+} from "@/lib/data/mutations";
+import { deliveryFeeSchema, payoutAccountSchema, type PayoutAccount } from "@/lib/forms/schemas";
 import { supabase } from "@/lib/supabase/client";
 import { cn, convertRawPriceToReadablePrice, invalidateTable } from "@/lib/utils";
 

@@ -1,4 +1,4 @@
-import { supabase } from "./supabase/client";
+import { supabase } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database.types";
 
 // Catalog pages load in batches with keyset ("cursor") pagination: each batch

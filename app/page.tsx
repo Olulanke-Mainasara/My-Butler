@@ -6,7 +6,7 @@ import {
   getCollections,
   getEvents,
   getProducts,
-} from "@/lib/fetches";
+} from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 
 import Footer from "@/components/Custom-UI/Footer";
@@ -19,8 +19,8 @@ import DiverseCollectionsSection from "@/components/Custom-UI/Home-Page/DiverseC
 import HeroSection from "@/components/Custom-UI/Home-Page/HeroSection";
 import NewArrivalsSection from "@/components/Custom-UI/Home-Page/NewArrivalsSection";
 import { LAUNCH } from "@/components/Custom-UI/Home-Page/launch-content";
-import { sectionState } from "@/lib/launch-state";
-import { LAUNCH_MODE } from "@/lib/launch-mode";
+import { sectionState } from "@/lib/launch/state";
+import { LAUNCH_MODE } from "@/lib/launch/mode";
 
 // Each section shows real items once it has at least this many; until then
 // it shows its launch version rather than a sparse or half-empty layout.
@@ -34,7 +34,7 @@ const MIN_ITEMS = {
 };
 
 // In launch mode nothing is fetched: every section goes straight to its
-// launch version (see lib/launch-mode.ts).
+// launch version (see lib/launch/mode.ts).
 const live = { enabled: !LAUNCH_MODE };
 
 export default function HomePage() {

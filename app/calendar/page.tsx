@@ -6,8 +6,8 @@ import { Link } from "next-view-transitions";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CalendarX, ChevronLeft, ChevronRight, Clock, MapPin, Wifi } from "lucide-react";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getEvents } from "@/lib/fetches";
-import { LAUNCH_MODE } from "@/lib/launch-mode";
+import { getEvents } from "@/lib/data/fetches";
+import { LAUNCH_MODE } from "@/lib/launch/mode";
 import { buildItemSlugId, cn, convertRawDateToReadableTime } from "@/lib/utils";
 import ProductImageFallback from "@/components/Custom-UI/Placeholders/ProductImageFallback";
 import type { Event } from "@/types/system-types/Event";
@@ -71,7 +71,7 @@ const CalendarPage = () => {
   const [selected, setSelected] = React.useState(today);
   const [direction, setDirection] = React.useState(1);
 
-  // Launch mode: no event queries (see lib/launch-mode.ts).
+  // Launch mode: no event queries (see lib/launch/mode.ts).
   const { data } = useQuery(getEvents(), { enabled: !LAUNCH_MODE });
   const events = React.useMemo(() => (data ?? []) as Event[], [data]);
 

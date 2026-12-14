@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
-import { PaystackError, verifyTransaction } from "@/lib/paystack";
-import { verifyPaystackWebhook } from "@/lib/paystack-signature";
+import { PaystackError, verifyTransaction } from "@/lib/commerce/paystack";
+import { verifyPaystackWebhook } from "@/lib/commerce/paystack-signature";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 
 // POST /api/paystack/webhook

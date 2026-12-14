@@ -19,7 +19,7 @@ import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 import { usePathname } from "next/navigation";
 import { cn, convertRawPriceToReadablePrice, getItemId } from "@/lib/utils";
 import AddToCart from "@/components/Custom-UI/Buttons/AddToCart";
-import { getBrandsByIds, getProduct, getProductVariants } from "@/lib/fetches";
+import { getBrandsByIds, getProduct, getProductVariants } from "@/lib/data/fetches";
 import type { ProductVariant } from "@/types/system-types/ProductVariant";
 import { VariantPicker } from "./variant-picker";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";

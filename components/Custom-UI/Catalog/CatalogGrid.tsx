@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/Shad-UI/button";
 import { useCatalogInfinite } from "@/hooks/use-catalog-infinite";
-import type { CatalogRow, CatalogTable } from "@/lib/catalog";
+import type { CatalogRow, CatalogTable } from "@/lib/data/catalog";
 
 // Batches 2 and 3 load on their own as the reader nears the end of the grid;
 // after that a button takes over so the footer and anything below stay

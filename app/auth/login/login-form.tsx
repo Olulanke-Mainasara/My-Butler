@@ -23,9 +23,9 @@ import { ThirdPartySignIn } from "@/components/Custom-UI/Buttons/ThirdPartySignI
 import { getURL } from "@/lib/utils";
 import { Provider } from "@supabase/supabase-js";
 import { AuthHeading } from "@/components/Custom-UI/Auth/AuthSplitLayout";
-import { ROLE_BRAND, getUserRole } from "@/lib/roles";
-import { loginSchema } from "@/lib/schemas";
-import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { ROLE_BRAND, getUserRole } from "@/lib/auth/roles";
+import { loginSchema } from "@/lib/forms/schemas";
+import { getAuthErrorMessage } from "@/lib/auth/errors";
 import { ResendConfirmationForm } from "@/components/Custom-UI/ResendConfirmationForm";
 
 type LoginFormValues = z.infer<typeof loginSchema>;

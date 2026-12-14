@@ -12,8 +12,8 @@ import ProductImageFallback from "@/components/Custom-UI/Placeholders/ProductIma
 import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
 import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
-import { LAUNCH_MODE } from "@/lib/launch-mode";
-import { getCatalogLead } from "@/lib/catalog";
+import { LAUNCH_MODE } from "@/lib/launch/mode";
+import { getCatalogLead } from "@/lib/data/catalog";
 import { buildItemSlugId, convertRawDateToReadableDate } from "@/lib/utils";
 
 function NewsLive() {

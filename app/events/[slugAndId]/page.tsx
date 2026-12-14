@@ -27,7 +27,7 @@ import {
   getItemId,
   safeExternalUrl,
 } from "@/lib/utils";
-import { getBrandsByIds, getEvent } from "@/lib/fetches";
+import { getBrandsByIds, getEvent } from "@/lib/data/fetches";
 import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import ProductImageFallback from "@/components/Custom-UI/Placeholders/ProductImageFallback";
 import { EventSkeleton } from "@/components/Custom-UI/Skeletons/EventSkeleton";

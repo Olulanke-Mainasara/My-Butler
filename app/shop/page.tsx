@@ -2,13 +2,13 @@
 
 import CarouselWithSlideTracker from "@/components/Custom-UI/Carousel/CarouselWithSlideTracker";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
-import { getCatalogLead } from "@/lib/catalog";
+import { getCatalogLead } from "@/lib/data/catalog";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
 import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
 import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
 import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
-import { LAUNCH_MODE } from "@/lib/launch-mode";
+import { LAUNCH_MODE } from "@/lib/launch/mode";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import Image from "next/image";
 import { Link } from "next-view-transitions";

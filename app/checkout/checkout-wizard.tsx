@@ -24,13 +24,13 @@ import { Icons } from "@/components/Custom-UI/icons";
 import CartItemCard from "@/components/Custom-UI/Cards/CartItemCard";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { useCartSummary } from "@/hooks/use-cart-summary";
-import { getUnfinishedOrder } from "@/lib/fetches";
+import { getUnfinishedOrder } from "@/lib/data/fetches";
 import {
   NIGERIAN_STATES,
   shippingAddressSchema,
   type ShippingAddress,
-} from "@/lib/checkout";
-import { startCheckout } from "@/lib/mutations";
+} from "@/lib/commerce/checkout";
+import { startCheckout } from "@/lib/data/mutations";
 import { convertRawPriceToReadablePrice } from "@/lib/utils";
 import { StepIndicator, type CheckoutStep } from "./step-indicator";
 import { DeliveryCard } from "./delivery-card";

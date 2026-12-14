@@ -4,7 +4,7 @@ import { PlusCircle, ShoppingBag } from "lucide-react";
 import { Link } from "next-view-transitions";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getBookmarkedItems } from "@/lib/fetches";
+import { getBookmarkedItems } from "@/lib/data/fetches";
 import { useBookmarks } from "@/components/Providers/AllProviders";
 import { Product } from "@/types/system-types/Product";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";

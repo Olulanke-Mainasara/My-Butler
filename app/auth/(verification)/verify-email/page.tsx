@@ -4,7 +4,7 @@ import React, { use } from "react";
 import { Button } from "@/components/Shad-UI/button";
 import { Link } from "next-view-transitions";
 import { useAuth } from "@/components/Providers/AllProviders";
-import { ROLE_BRAND, getUserRole } from "@/lib/roles";
+import { ROLE_BRAND, getUserRole } from "@/lib/auth/roles";
 import { ResendConfirmationForm } from "@/components/Custom-UI/ResendConfirmationForm";
 import AuthSplitLayout, {
   AuthHeading,

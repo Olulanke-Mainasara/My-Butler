@@ -9,7 +9,7 @@ import {
   getBookmarks,
   getChats,
   getIsAdmin,
-} from "@/lib/fetches";
+} from "@/lib/data/fetches";
 import { User } from "@supabase/supabase-js";
 import React, { useEffect } from "react";
 import { supabase } from "@/lib/supabase/client";
@@ -19,7 +19,7 @@ import { CartItem } from "@/types/system-types/CartItem";
 import { Notification } from "@/types/system-types/Notification";
 import { Bookmark } from "@/types/system-types/Bookmark";
 import { useQueryClient } from "@tanstack/react-query";
-import { ROLE_CUSTOMER, ROLE_BRAND, getUserRole } from "@/lib/roles";
+import { ROLE_CUSTOMER, ROLE_BRAND, getUserRole } from "@/lib/auth/roles";
 import { invalidateTable, newId } from "@/lib/utils";
 
 // Keeps the user's notifications live. Catalog data (products, events, ...)
