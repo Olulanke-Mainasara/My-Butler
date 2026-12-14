@@ -1,5 +1,6 @@
 "use client";
 
+import { ProfilePageHeader } from "@/components/Custom-UI/Profile/ProfilePageHeader";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 import { ArrowRight, Package } from "lucide-react";
@@ -46,19 +47,28 @@ export default function ProfileOrdersPage() {
   });
   const photoById = new Map((products ?? []).map((p) => [p.id, p.product_images?.[0]]));
   const brandName = new Map((brands ?? []).map((b) => [b.id, b.name]));
+  // Orders still to arrive: confirmed, preparing or shipped. Fully delivered
+  // and fully cancelled orders (stages 3 and 0) don't count.
+  const inProgress = (orders ?? []).filter((order) => {
+    const stage = orderStage(order.order_items ?? []);
+    return stage === 1 || stage === 2;
+  }).length;
 
   if (!customerProfile) return <ProfileStatusFallback info="your orders" />;
 
   return (
     <div className="space-y-6 pb-6">
-      <div className="flex items-end justify-between gap-4">
-        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Orders</h2>
-        {orders && orders.length > 0 && (
-          <p className="pb-1 text-sm text-neutral-500">
-            {orders.length} {orders.length === 1 ? "order" : "orders"}
-          </p>
-        )}
-      </div>
+      <ProfilePageHeader
+        title="Orders"
+        description="Everything you've bought, and where each delivery is."
+        action={
+          inProgress > 0 ? (
+            <p className="text-sm text-neutral-500">
+              {inProgress} {inProgress === 1 ? "order" : "orders"} in progress
+            </p>
+          ) : undefined
+        }
+      />
 
       {isLoading ? (
         <OrdersSkeleton />
