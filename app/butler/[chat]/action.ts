@@ -3,7 +3,7 @@
 import { generateText, type UIMessage } from "ai";
 import { google, type GoogleLanguageModelOptions } from "@ai-sdk/google";
 import { createClient } from "@/lib/supabase/server";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit } from "@/lib/server/rate-limit";
 
 const MAX_TITLE_INPUT_CHARS = 1_000;
 const MAX_TITLE_CHARS = 80;

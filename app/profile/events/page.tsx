@@ -4,7 +4,7 @@ import { Button } from "@/components/Shad-UI/button";
 import { PartyPopper, PlusCircle } from "lucide-react";
 import { Link } from "next-view-transitions";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getBookmarkedItems } from "@/lib/fetches";
+import { getBookmarkedItems } from "@/lib/data/fetches";
 import EventCard from "@/components/Custom-UI/Cards/EventCard";
 import { useBookmarks } from "@/components/Providers/AllProviders";
 import { Event } from "@/types/system-types/Event";

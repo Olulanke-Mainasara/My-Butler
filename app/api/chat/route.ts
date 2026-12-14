@@ -9,8 +9,8 @@ import {
 import { google, type GoogleLanguageModelOptions } from "@ai-sdk/google";
 import { butlerTools } from "./tools";
 import { createClient } from "@/lib/supabase/server";
-import { checkRateLimit } from "@/lib/rate-limit";
-import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat-limits";
+import { checkRateLimit } from "@/lib/server/rate-limit";
+import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat/limits";
 
 const SYSTEM_PROMPT = `You are Butler, the AI shopping assistant for Drape - a
 fashion discovery and shopping platform where independent brands sell

@@ -1,5 +1,5 @@
 import "server-only";
-import { PaystackError, createRefund } from "@/lib/paystack";
+import { PaystackError, createRefund } from "@/lib/commerce/paystack";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 
 export class RefundNotApprovable extends Error {}

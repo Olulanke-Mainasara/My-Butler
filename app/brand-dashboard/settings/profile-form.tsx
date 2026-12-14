@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { removeAvatar, updateBrandProfile } from "@/lib/mutations";
+import { removeAvatar, updateBrandProfile } from "@/lib/data/mutations";
 import { toast } from "sonner";
 import { Button } from "@/components/Shad-UI/button";
 import {
@@ -24,7 +24,7 @@ import { supabase } from "@/lib/supabase/client";
 import { useTransitionRouter } from "next-view-transitions";
 import { compareTwoObjects } from "@/lib/utils";
 import { Icons } from "@/components/Custom-UI/icons";
-import { brandProfileFormSchema } from "@/lib/schemas";
+import { brandProfileFormSchema } from "@/lib/forms/schemas";
 import { ProfilePictureUpload } from "@/components/Custom-UI/Cards/ProfilePictureUpload";
 import { LoginEmailField } from "@/components/Custom-UI/LoginEmailField";
 

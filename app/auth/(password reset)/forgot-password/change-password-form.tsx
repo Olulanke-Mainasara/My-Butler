@@ -20,7 +20,7 @@ import { supabase } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { AuthHeading } from "@/components/Custom-UI/Auth/AuthSplitLayout";
 import { useTransitionRouter } from "next-view-transitions";
-import { changePasswordSchema } from "@/lib/schemas";
+import { changePasswordSchema } from "@/lib/forms/schemas";
 
 type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 

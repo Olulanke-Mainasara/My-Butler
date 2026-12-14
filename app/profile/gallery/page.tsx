@@ -10,9 +10,9 @@ import { useState } from "react";
 import { Icons } from "@/components/Custom-UI/icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
-import { getImages } from "@/lib/fetches";
+import { getImages } from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { deleteImage } from "@/lib/mutations";
+import { deleteImage } from "@/lib/data/mutations";
 
 const GalleryPage = () => {
   const customerProfile = useCustomerProfile();

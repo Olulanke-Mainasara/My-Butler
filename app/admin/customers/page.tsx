@@ -1,7 +1,7 @@
 "use client";
 
 import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
-import { getAllCustomers } from "@/lib/fetches";
+import { getAllCustomers } from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Icons } from "@/components/Custom-UI/icons";
 import { convertRawDateToReadableDate } from "@/lib/utils";

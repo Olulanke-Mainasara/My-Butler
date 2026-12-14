@@ -23,7 +23,7 @@ import { getURL } from "@/lib/utils";
 import { useAuth } from "@/components/Providers/AllProviders";
 import { ChangePasswordForm } from "./change-password-form";
 import { AuthHeading } from "@/components/Custom-UI/Auth/AuthSplitLayout";
-import { resetPasswordRequestSchema } from "@/lib/schemas";
+import { resetPasswordRequestSchema } from "@/lib/forms/schemas";
 
 type ResetPasswordFormValues = z.infer<typeof resetPasswordRequestSchema>;
 

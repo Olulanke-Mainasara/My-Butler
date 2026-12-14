@@ -17,7 +17,7 @@ import {
 } from "@/components/Shad-UI/form";
 import { RadioGroup, RadioGroupItem } from "@/components/Shad-UI/radio-group";
 import { useTheme } from "next-themes";
-import { appearanceFormSchema } from "@/lib/schemas";
+import { appearanceFormSchema } from "@/lib/forms/schemas";
 import { useMounted } from "@/hooks/use-mounted";
 
 type AppearanceFormValues = z.infer<typeof appearanceFormSchema>;

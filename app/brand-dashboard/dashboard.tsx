@@ -17,7 +17,7 @@ import {
   getCollectionsCount,
   getEventsCount,
   getProductsCount,
-} from "@/lib/fetches";
+} from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 
 export default function DashboardPage() {

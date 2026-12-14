@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth/route-guards";
-import { RefundNotApprovable, approveRefund, refundErrorMessage } from "@/lib/refunds";
+import { RefundNotApprovable, approveRefund, refundErrorMessage } from "@/lib/commerce/refunds";
 
 // POST /api/admin/refunds/[id]/approve -> { ok: true } | 409/502 { error }
 export async function POST(_request: NextRequest, ctx: RouteContext<"/api/admin/refunds/[id]/approve">) {

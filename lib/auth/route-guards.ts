@@ -1,7 +1,7 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_BRAND, ROLE_CUSTOMER, getUserRole } from "@/lib/roles";
+import { ROLE_BRAND, ROLE_CUSTOMER, getUserRole } from "@/lib/auth/roles";
 
 // Guards for route handlers. Each returns the signed-in user and a
 // cookie-bound Supabase client, or a JSON Response (401 when signed out, 403

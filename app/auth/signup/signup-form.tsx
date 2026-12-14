@@ -20,10 +20,10 @@ import { ThirdPartySignIn } from "@/components/Custom-UI/Buttons/ThirdPartySignI
 import { Provider } from "@supabase/supabase-js";
 import { Link } from "next-view-transitions";
 import { AuthHeading } from "@/components/Custom-UI/Auth/AuthSplitLayout";
-import { ROLE_CUSTOMER, ROLE_BRAND } from "@/lib/roles";
-import { signupSchema } from "@/lib/schemas";
-import { getAuthErrorMessage } from "@/lib/auth-errors";
-import { getEmailConfirmRedirect } from "@/lib/mutations";
+import { ROLE_CUSTOMER, ROLE_BRAND } from "@/lib/auth/roles";
+import { signupSchema } from "@/lib/forms/schemas";
+import { getAuthErrorMessage } from "@/lib/auth/errors";
+import { getEmailConfirmRedirect } from "@/lib/data/mutations";
 
 type SignupFormValues = {
   fname?: string;

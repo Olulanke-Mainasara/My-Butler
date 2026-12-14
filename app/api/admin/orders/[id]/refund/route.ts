@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth/route-guards";
-import { approveRefund, refundErrorMessage } from "@/lib/refunds";
+import { approveRefund, refundErrorMessage } from "@/lib/commerce/refunds";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 
 // POST /api/admin/orders/[id]/refund -> { ok: true } | 409/502 { error }

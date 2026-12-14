@@ -18,8 +18,8 @@ import { toast } from "sonner";
 import { Json } from "@/types/database.types";
 import { Icons } from "@/components/Custom-UI/icons";
 import { generateTitleFromUserMessage } from "./action";
-import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat-limits";
-import { toUIMessages } from "@/lib/chat-messages";
+import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat/limits";
+import { toUIMessages } from "@/lib/chat/messages";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function ChatComponent() {

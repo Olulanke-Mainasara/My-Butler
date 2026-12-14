@@ -2,7 +2,7 @@
 
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useCart } from "@/components/Providers/AllProviders";
-import { getBrandsByIds, getProductsByIds, getVariantsByIds } from "@/lib/fetches";
+import { getBrandsByIds, getProductsByIds, getVariantsByIds } from "@/lib/data/fetches";
 import type { CartItem } from "@/types/system-types/CartItem";
 import type { Product } from "@/types/system-types/Product";
 import type { ProductVariant } from "@/types/system-types/ProductVariant";

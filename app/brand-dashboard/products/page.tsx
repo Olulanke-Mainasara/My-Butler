@@ -5,7 +5,7 @@ import { PlusCircle } from "lucide-react";
 import { Link } from "next-view-transitions";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
-import { getProducts } from "@/lib/fetches";
+import { getProducts } from "@/lib/data/fetches";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 

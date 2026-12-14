@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { PaystackError, verifyTransaction } from "@/lib/paystack";
+import { PaystackError, verifyTransaction } from "@/lib/commerce/paystack";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 
 // GET /api/checkout/callback?reference=...

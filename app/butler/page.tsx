@@ -7,7 +7,7 @@ import { useLocalStorage } from "react-use";
 import { generateUUID } from "@/lib/utils";
 import { useAuth, useAuthReady } from "@/components/Providers/AllProviders";
 import { Button } from "@/components/Shad-UI/button";
-import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat-limits";
+import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat/limits";
 
 const Butler = () => {
   const [prompt, setPrompt] = useState("");

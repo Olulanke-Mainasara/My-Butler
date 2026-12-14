@@ -24,9 +24,9 @@ import { toast } from "sonner";
 import { GalleryPlaceholder } from "../Placeholders/GalleryPlaceholder";
 import { ProfileStatusFallback } from "../Placeholders/ProfileStatusFallback";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deleteImage } from "@/lib/mutations";
+import { deleteImage } from "@/lib/data/mutations";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getImages } from "@/lib/fetches";
+import { getImages } from "@/lib/data/fetches";
 import LoadingSkeleton from "../Skeletons/LoadingSkeleton";
 
 export default function GalleryDrawerTrigger({

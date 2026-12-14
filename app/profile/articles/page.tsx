@@ -4,7 +4,7 @@ import { Button } from "@/components/Shad-UI/button";
 import { Newspaper, PlusCircle } from "lucide-react";
 import { Link } from "next-view-transitions";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getBookmarkedItems } from "@/lib/fetches";
+import { getBookmarkedItems } from "@/lib/data/fetches";
 import ArticleCard from "@/components/Custom-UI/Cards/ArticleCard";
 import { Article } from "@/types/system-types/Article";
 import { useBookmarks } from "@/components/Providers/AllProviders";

@@ -9,7 +9,7 @@ import { ProfileStatusFallback } from "@/components/Custom-UI/Placeholders/Profi
 import ProductImageFallback from "@/components/Custom-UI/Placeholders/ProductImageFallback";
 import { StageBar, StatusPill, orderStage } from "@/components/Custom-UI/Orders/OrderStatus";
 import { Button } from "@/components/Shad-UI/button";
-import { getBrandsByIds, getCustomerOrders, getProductsByIds } from "@/lib/fetches";
+import { getBrandsByIds, getCustomerOrders, getProductsByIds } from "@/lib/data/fetches";
 import { convertRawPriceToReadablePrice } from "@/lib/utils";
 
 const THUMBS = 4;

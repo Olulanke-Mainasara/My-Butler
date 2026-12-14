@@ -6,7 +6,7 @@ import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { toast } from "sonner";
 import { base64ToFile } from "@/lib/utils";
 import { supabase } from "@/lib/supabase/client";
-import { CAMERA_PICTURES_BUCKET } from "@/lib/mutations";
+import { CAMERA_PICTURES_BUCKET } from "@/lib/data/mutations";
 import { Check, Download, Share, X } from "lucide-react";
 import Image from "next/image";
 import React from "react";

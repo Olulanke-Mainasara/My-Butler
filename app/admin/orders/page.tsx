@@ -1,6 +1,6 @@
 "use client";
 
-import { getAllOrders } from "@/lib/fetches";
+import { getAllOrders } from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { Icons } from "@/components/Custom-UI/icons";
 import { Badge } from "@/components/Shad-UI/badge";

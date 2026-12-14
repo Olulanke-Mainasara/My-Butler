@@ -16,8 +16,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/Shad-UI/alert-dialog";
-import { getOrdersNeedingReview, getRefundsToApprove } from "@/lib/fetches";
-import { approveRefundRequest, markOrderReviewed, refundOrderInFull } from "@/lib/mutations";
+import { getOrdersNeedingReview, getRefundsToApprove } from "@/lib/data/fetches";
+import { approveRefundRequest, markOrderReviewed, refundOrderInFull } from "@/lib/data/mutations";
 import { convertRawPriceToReadablePrice, invalidateTable } from "@/lib/utils";
 
 const REASON_LABEL: Record<string, string> = {

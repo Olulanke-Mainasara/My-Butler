@@ -2,7 +2,7 @@
 
 import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
 import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
-import { LAUNCH_MODE } from "@/lib/launch-mode";
+import { LAUNCH_MODE } from "@/lib/launch/mode";
 import {
   FeaturedChip,
   HeroSkeleton,
@@ -11,7 +11,7 @@ import {
 } from "@/components/Custom-UI/Catalog/CatalogHero";
 import CollectionCard from "@/components/Custom-UI/Cards/CollectionCard";
 import Image from "next/image";
-import { getCatalogLead } from "@/lib/catalog";
+import { getCatalogLead } from "@/lib/data/catalog";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";

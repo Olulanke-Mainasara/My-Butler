@@ -4,13 +4,13 @@ import {
   CHECKOUT_FALLBACK_MESSAGE,
   checkoutErrorMessage,
   shippingAddressSchema,
-} from "@/lib/checkout";
+} from "@/lib/commerce/checkout";
 import {
   PaystackError,
   initializeTransaction,
   verifyTransaction,
   type PaystackSplit,
-} from "@/lib/paystack";
+} from "@/lib/commerce/paystack";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 
 type CheckoutPayload = {

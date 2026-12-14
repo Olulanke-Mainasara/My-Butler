@@ -1,7 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { getStoragePathFromPublicUrl, getURL, newId } from "@/lib/utils";
 import type { VariantInput } from "@/types/system-types/ProductVariant";
-import { planVariantWrites } from "@/lib/variant-writes";
+import { planVariantWrites } from "@/lib/data/variant-writes";
 
 /**
  * Where signup confirmation links send people. app/auth/confirm/route.ts

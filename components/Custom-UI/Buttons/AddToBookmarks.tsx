@@ -9,7 +9,7 @@ import { Product } from "@/types/system-types/Product";
 import { BookmarkIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
-import { toggleBookmark } from "@/lib/mutations";
+import { toggleBookmark } from "@/lib/data/mutations";
 import { toast } from "sonner";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { useBookmarks } from "@/components/Providers/AllProviders";

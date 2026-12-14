@@ -1,4 +1,4 @@
-import { supabase } from "./supabase/client";
+import { supabase } from "@/lib/supabase/client";
 
 // Customer Profile
 export const getCustomerProfile = (userId: string) => {

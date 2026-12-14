@@ -34,7 +34,7 @@ import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { useChats } from "@/hooks/use-user-info";
-import { deleteChat } from "@/lib/mutations";
+import { deleteChat } from "@/lib/data/mutations";
 import { supabase } from "@/lib/supabase/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 

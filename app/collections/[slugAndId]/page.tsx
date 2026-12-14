@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Badge } from "@/components/Shad-UI/badge";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getCollection, getProducts } from "@/lib/fetches";
+import { getCollection, getProducts } from "@/lib/data/fetches";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import { getItemId } from "@/lib/utils";
 import { usePathname } from "next/navigation";

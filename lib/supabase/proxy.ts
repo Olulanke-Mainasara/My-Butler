@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { ROLE_CUSTOMER, ROLE_BRAND, getUserRole } from "@/lib/roles";
+import { ROLE_CUSTOMER, ROLE_BRAND, getUserRole } from "@/lib/auth/roles";
 
 // /auth pages a signed-in user still needs, exempt from the role redirects:
 // - /auth/confirm signs people in from their confirmation email;

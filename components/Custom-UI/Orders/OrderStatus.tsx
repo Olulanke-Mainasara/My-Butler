@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { LINE_STATUS_LABEL } from "@/lib/orders";
+import { LINE_STATUS_LABEL } from "@/lib/commerce/orders";
 import { cn } from "@/lib/utils";
 
 export const ORDER_STAGES = ["Confirmed", "Preparing", "Shipped", "Delivered"] as const;

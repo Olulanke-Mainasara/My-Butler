@@ -38,8 +38,8 @@ import {
   invalidateTable,
   newId,
 } from "@/lib/utils";
-import { collectionFormSchema } from "@/lib/schemas";
-import { getCategories } from "@/lib/fetches";
+import { collectionFormSchema } from "@/lib/forms/schemas";
+import { getCategories } from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { Collection } from "@/types/system-types/Collection";

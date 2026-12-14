@@ -1,5 +1,5 @@
 import { requireBrand } from "@/lib/auth/route-guards";
-import { PaystackError, createSubaccount, listBanks, updateSubaccount } from "@/lib/paystack";
+import { PaystackError, createSubaccount, listBanks, updateSubaccount } from "@/lib/commerce/paystack";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import { limitLookups, lookUpAccount, readPayoutAccount } from "./shared";
 

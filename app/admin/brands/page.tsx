@@ -2,8 +2,8 @@
 
 import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
 import { useMemo, useState } from "react";
-import { getBrands } from "@/lib/fetches";
-import { updateBrandStatus } from "@/lib/mutations";
+import { getBrands } from "@/lib/data/fetches";
+import { updateBrandStatus } from "@/lib/data/mutations";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";

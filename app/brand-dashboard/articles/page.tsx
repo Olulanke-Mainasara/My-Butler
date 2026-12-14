@@ -7,7 +7,7 @@ import ArticleCard from "@/components/Custom-UI/Cards/ArticleCard";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getArticles } from "@/lib/fetches";
+import { getArticles } from "@/lib/data/fetches";
 
 export default function Collections() {
   const brandProfile = useBrandProfile();

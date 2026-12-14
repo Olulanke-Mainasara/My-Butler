@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Icons } from "@/components/Custom-UI/icons";
 import { User } from "lucide-react";
 import { getFileExtension } from "@/lib/utils";
-import { removeAvatar } from "@/lib/mutations";
+import { removeAvatar } from "@/lib/data/mutations";
 
 interface Props {
   userId: string;
