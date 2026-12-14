@@ -73,9 +73,15 @@ if (typeof window !== "undefined" && "startViewTransition" in document) {
     document,
   ) as StartViewTransition;
 
+  // Both mean "this cross-fade was skipped", never that navigation failed:
+  // AbortError when a newer transition interrupts it, InvalidStateError
+  // ("Transition was aborted because of invalid state") when the browser
+  // can't snapshot the page for it, as when clicking a chat in the Butler
+  // sidebar.
+  const SKIPPED = new Set(["AbortError", "InvalidStateError"]);
   const silenceSkipped = (promise: Promise<void>) =>
     promise.catch((error) => {
-      if (error instanceof DOMException && error.name === "AbortError") {
+      if (error instanceof DOMException && SKIPPED.has(error.name)) {
         return;
       }
       throw error;

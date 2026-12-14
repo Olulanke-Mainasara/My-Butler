@@ -90,7 +90,13 @@ export const getImages = (userId: string) =>
 
 // Chats
 export const getChats = (userId: string) => {
-  return supabase.from("chats").select("id,title").eq("user_id", userId);
+  // Newest first, like every chat app. Without an order the list came
+  // back in whatever order Postgres happened to read it.
+  return supabase
+    .from("chats")
+    .select("id,title")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
 };
 
 export const DEFAULT_PAGE_SIZE = 24;

@@ -3,7 +3,7 @@
 import React from "react";
 import { ChatSidebar } from "@/components/Custom-UI/Sidebars/ChatSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/Shad-UI/sidebar";
-import { Sidebar } from "lucide-react";
+import { PanelRight } from "lucide-react";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 
 export default function ButlerLayout({
@@ -15,14 +15,18 @@ export default function ButlerLayout({
   return (
     <SidebarProvider>
       {customerProfile && <ChatSidebar />}
-      <main className="flex h-screen w-full">
+      {/* A div, not <main>: the root layout already provides the page's main. */}
+      <div className="flex h-screen w-full">
         {children}
         {customerProfile && (
-          <SidebarTrigger className="absolute top-5 right-4 md:right-5 bg-lightBackground dark:bg-darkBackground z-50">
-            <Sidebar />
+          <SidebarTrigger
+            aria-label="Your chats"
+            className="absolute top-3.5 right-3 z-50 inline-flex size-9 items-center justify-center rounded-full bg-lightBackground transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-200/70 active:scale-[0.94] md:right-4 dark:bg-darkBackground dark:hover:bg-neutral-900"
+          >
+            <PanelRight className="size-5" />
           </SidebarTrigger>
         )}
-      </main>
+      </div>
     </SidebarProvider>
   );
 }

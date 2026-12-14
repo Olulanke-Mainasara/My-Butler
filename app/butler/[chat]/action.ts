@@ -24,7 +24,10 @@ export async function generateTitleFromUserMessage(
     .join(" ")
     .trim()
     .slice(0, MAX_TITLE_INPUT_CHARS);
-  const fallbackTitle = text.slice(0, MAX_TITLE_CHARS) || "New conversation";
+  const sharedPhoto = parts.some((part) => part.type === "file");
+  const fallbackTitle =
+    text.slice(0, MAX_TITLE_CHARS) ||
+    (sharedPhoto ? "Shared a photo" : "New conversation");
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();

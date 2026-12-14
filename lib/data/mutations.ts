@@ -2,6 +2,7 @@ import { SupabaseClient } from "@supabase/supabase-js";
 import { getStoragePathFromPublicUrl, getURL, newId } from "@/lib/utils";
 import type { VariantInput } from "@/types/system-types/ProductVariant";
 import { planVariantWrites } from "@/lib/data/variant-writes";
+import { CHAT_IMAGES_BUCKET } from "@/lib/chat/images";
 
 /**
  * Where signup confirmation links send people. app/auth/confirm/route.ts
@@ -177,8 +178,33 @@ export async function setBrandDeliveryFee(
   }
 }
 
-export const deleteChat = async (client: SupabaseClient, chatId: string) => {
-  return client.from("chats").delete().eq("id", chatId);
+/**
+ * Deletes a chat and, given the owner's id, the photos shared in it
+ * (stored under "<user id>/<chat id>/" in the chat-images bucket). The
+ * photos go only after the row does, and failing to remove them doesn't
+ * fail the delete: an orphaned file is invisible, a chat that won't delete
+ * is not.
+ */
+export const deleteChat = async (
+  client: SupabaseClient,
+  chatId: string,
+  userId?: string,
+) => {
+  const result = await client.from("chats").delete().eq("id", chatId);
+
+  if (!result.error && userId) {
+    const folder = `${userId}/${chatId}`;
+    const { data: files } = await client.storage
+      .from(CHAT_IMAGES_BUCKET)
+      .list(folder, { limit: 100 });
+    if (files?.length) {
+      await client.storage
+        .from(CHAT_IMAGES_BUCKET)
+        .remove(files.map((file) => `${folder}/${file.name}`));
+    }
+  }
+
+  return result;
 };
 
 // Storage bucket for camera photos. Note the hyphen: the database table that
