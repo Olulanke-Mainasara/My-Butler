@@ -37,21 +37,23 @@ export default function CollectionCard({ item }: { item?: Collection }) {
         <ProductImageFallback compact />
       )}
       <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/15 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
-        <div className="min-w-0 space-y-1">
-          {item.category && (
-            <p className="text-sm text-neutral-300">{item.category}</p>
-          )}
-          <p className="font-display text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
+      <div className="absolute inset-x-0 bottom-0 space-y-1 p-5 text-white">
+        {item.category && (
+          <p className="text-sm text-neutral-300">{item.category}</p>
+        )}
+        {/* The arrow shares the name's row so the two stay level, even while
+            the description below slides open on hover. */}
+        <div className="flex items-center justify-between gap-3">
+          <p className="min-w-0 font-display text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
             {item.name}
           </p>
-          {item.description && (
-            <p className="line-clamp-2 max-h-0 text-sm text-neutral-300 opacity-0 transition-all duration-500 ease-out group-hover:max-h-12 group-hover:opacity-100">
-              {item.description}
-            </p>
-          )}
+          <ArrowUpRight className="size-6 shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </div>
-        <ArrowUpRight className="size-6 shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        {item.description && (
+          <p className="line-clamp-2 max-h-0 text-sm text-neutral-300 opacity-0 transition-all duration-500 ease-out group-hover:max-h-12 group-hover:opacity-100">
+            {item.description}
+          </p>
+        )}
       </div>
     </Link>
   );
