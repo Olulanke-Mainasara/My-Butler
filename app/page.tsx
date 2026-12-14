@@ -18,6 +18,7 @@ import FeaturedBrandsSection from "@/components/Custom-UI/Home-Page/FeaturedBran
 import DiverseCollectionsSection from "@/components/Custom-UI/Home-Page/DiverseCollectionsSection";
 import HeroSection from "@/components/Custom-UI/Home-Page/HeroSection";
 import NewArrivalsSection from "@/components/Custom-UI/Home-Page/NewArrivalsSection";
+import ButlerPanel from "@/components/Custom-UI/Home-Page/ButlerPanel";
 import { LAUNCH } from "@/components/Custom-UI/Home-Page/launch-content";
 import { sectionState } from "@/lib/launch/state";
 import { LAUNCH_MODE } from "@/lib/launch/mode";
@@ -101,6 +102,8 @@ export default function HomePage() {
           isLoadingNews={!LAUNCH_MODE && newsQuery.isLoading}
           launch={launchIf(newsQuery, MIN_ITEMS.news, "stories")}
         />
+
+        <ButlerPanel />
       </div>
       <Footer />
     </>

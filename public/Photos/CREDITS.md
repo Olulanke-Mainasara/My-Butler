@@ -8,6 +8,7 @@ Unsplash photo id (older entries) or the photo's unsplash.com/photos/ slug.
 ## Homepage
 
 - home/hero-lagos-blue-coat.jpg: Ben Iwara (1787779334791-54d922c3b260)
+- home/butler-panel.jpg: Ninthgrid (Q4TM8vV2OSk), homepage Butler panel
 - home/launch-new-arrivals.jpg: Matteo Minoglio (z37c-pZJpKg)
 - home/launch-collections.jpg: Babarinde Tosin (1782528013483-5aa65adc6b3a)
 - home/launch-brands.jpg: Unsplash contributor (1790943780822-9918073fe9f1)
