@@ -14,7 +14,7 @@ import {
   Settings,
   ShoppingBag,
 } from "lucide-react";
-import { Link } from "next-view-transitions";
+import { EditProfileDialog } from "@/components/Custom-UI/Account/EditProfileDialog";
 import React from "react";
 
 const ProfileSidebarItems = [
@@ -56,7 +56,7 @@ const ProfileSidebarItems = [
   },
   {
     id: 6,
-    href: "/settings",
+    href: "/profile/settings",
     title: "Settings",
     icon: <Settings />,
   },
@@ -97,12 +97,14 @@ const ProfileLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         <div className="flex gap-4">
-          <Button asChild variant="outline" className="w-full rounded-full bg-transparent md:w-fit dark:bg-transparent">
-            <Link href={"/settings"}>
-              <Pencil />
-              Edit Profile
-            </Link>
-          </Button>
+          <EditProfileDialog
+            trigger={
+              <Button variant="outline" className="w-full rounded-full bg-transparent md:w-fit dark:bg-transparent">
+                <Pencil />
+                Edit profile
+              </Button>
+            }
+          />
         </div>
       </div>
       <hr />

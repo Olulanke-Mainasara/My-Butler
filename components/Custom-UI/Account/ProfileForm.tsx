@@ -22,7 +22,7 @@ import { Input } from "@/components/Shad-UI/input";
 import { useCustomerProfile } from "@/components/Providers/UserProvider";
 import { supabase } from "@/lib/supabase/client";
 import { useTransitionRouter } from "next-view-transitions";
-import { compareTwoObjects } from "@/lib/utils";
+import { cn, compareTwoObjects } from "@/lib/utils";
 import { Icons } from "@/components/Custom-UI/icons";
 import { profileFormSchema } from "@/lib/forms/schemas";
 import { ProfilePictureUpload } from "@/components/Custom-UI/Cards/ProfilePictureUpload";
@@ -30,7 +30,14 @@ import { LoginEmailField } from "@/components/Custom-UI/LoginEmailField";
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
-export function ProfileForm() {
+export function ProfileForm({
+  onSaved,
+  className,
+}: {
+  /** Runs after a successful save, e.g. to close the dialog holding the form. */
+  onSaved?: () => void;
+  className?: string;
+}) {
   // Only holds a picture uploaded during this visit. Saving falls back to the
   // stored URL, so editing other fields never blanks out the avatar.
   const [uploadedPicture, setUploadedPicture] = React.useState<string | null>(
@@ -74,7 +81,7 @@ export function ProfileForm() {
           Array.isArray(query.queryKey) && query.queryKey.includes("customers"),
       });
 
-      router.push("/profile");
+      onSaved?.();
     },
 
     onError: (error: Error) => {
@@ -142,7 +149,7 @@ export function ProfileForm() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-8 max-w-2xl"
+        className={cn("space-y-6", className)}
       >
         <ProfilePictureUpload
           userId={customerProfile?.supabase_user_id || ""}
@@ -222,7 +229,7 @@ export function ProfileForm() {
 
         <Button
           type="submit"
-          className="text-base w-full md:w-1/2"
+          className="text-base w-full rounded-full"
           disabled={loading}
         >
           {loading ? (
