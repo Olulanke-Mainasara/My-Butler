@@ -19,6 +19,9 @@ const HERO_HEIGHT = "h-dvh min-h-[34rem] w-full";
 type Slide = {
   image: StaticImageData | string;
   imageAlt: string;
+  /** CSS object-position: keeps the subject in frame when a tall screen
+   *  crops the sides of a wide photo. */
+  imagePosition?: string;
   headline: string;
   body?: string | null;
   actions: LaunchAction[];
@@ -39,6 +42,7 @@ function HeroSlide({ slide, first }: { slide: Slide; first: boolean }) {
         sizes="100vw"
         priority={first}
         className="object-cover"
+        style={{ objectPosition: slide.imagePosition }}
       />
       {/* Shade rises from the bottom so the headline reads on the photo;
           the top stays dark enough for the navbar's white text. */}
@@ -92,11 +96,11 @@ const HeroSection = ({
   }
 
   if (state === "launch") {
-    const { image, imageAlt, headline, body, actions } = LAUNCH.hero;
+    const { image, imageAlt, imagePosition, headline, body, actions } = LAUNCH.hero;
     return (
       <section className={`${HERO_HEIGHT} relative`}>
         <HeroSlide
-          slide={{ image, imageAlt, headline: headline ?? "", body, actions }}
+          slide={{ image, imageAlt, imagePosition, headline: headline ?? "", body, actions }}
           first
         />
       </section>

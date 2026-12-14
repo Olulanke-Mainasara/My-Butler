@@ -21,6 +21,10 @@ export const LAUNCH: Record<
   hero: {
     image: HeroImage,
     imageAlt: "A woman in a flowing blue coat and patterned dress standing on a Lagos street",
+    // She stands right of centre in a 3:2 photo; a centred crop on a portrait
+    // phone shows only the empty street. 30% down keeps her head in on
+    // ultra-wide screens, which crop top and bottom instead.
+    imagePosition: "82% 30%",
     headline: "Independent Nigerian fashion, all in one place.",
     body: "Drape is opening its doors to the labels shaping how Nigeria dresses.",
     actions: [
