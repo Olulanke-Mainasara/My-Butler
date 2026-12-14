@@ -53,33 +53,6 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Converts a Base64-encoded string into a File object.
- *
- * The function extracts the MIME type from the data URL and decodes the Base64
- * string into a binary Uint8Array. It then creates a File object using the
- * decoded data, the given filename, and the extracted MIME type.
- *
- * @param base64String The Base64-encoded string representing the file data.
- * @param filename The name to be given to the resulting File object.
- *
- * @returns A File object constructed from the Base64-encoded data.
- */
-
-export function base64ToFile(base64String: string, filename: string): File {
-  const arr = base64String.split(",");
-  const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png"; // Extract MIME type
-  const bstr = atob(arr[1]); // Decode Base64
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
-
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n);
-  }
-
-  return new File([u8arr], filename, { type: mime });
-}
-
-/**
  * Compares two objects to determine if they are equal.
  *
  * The objects must have the same key-value pairs, and the values must be strings.

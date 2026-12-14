@@ -168,6 +168,22 @@
   }
 }
 
+/* Camera ------------------------------------------------------------------ */
+
+/* The shutter flash: starts bright the instant the photo is taken. */
+@keyframes camera-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@utility animate-camera-flash {
+  animation: camera-flash 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
 /* Butler chat ------------------------------------------------------------ */
 
 /* Result and prompt cards: a short rise with a touch of scale, staggered

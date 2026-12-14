@@ -85,8 +85,13 @@ export const getBookmarkedItems = (
 };
 
 // Images
+// Newest first: the camera's gallery button shows the latest photo.
 export const getImages = (userId: string) =>
-  supabase.from("camera_pictures").select("*").eq("user_id", userId);
+  supabase
+    .from("camera_pictures")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
 
 // Chats
 export const getChats = (userId: string) => {

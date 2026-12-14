@@ -212,11 +212,59 @@ export const deleteChat = async (
 // left orphaned files in storage.
 export const CAMERA_PICTURES_BUCKET = "camera-pictures";
 
+/**
+ * Saves a photo to the signed-in customer's gallery: the file goes to the
+ * camera-pictures bucket under their id, then a camera_pictures row points
+ * at it (its id is the storage object's id). If the row can't be written,
+ * the file is removed again so nothing is left half-saved. Throws on error.
+ */
+export async function savePhotoToGallery(
+  client: SupabaseClient,
+  userId: string,
+  photo: Blob,
+) {
+  const { data, error } = await client.storage
+    .from(CAMERA_PICTURES_BUCKET)
+    .upload(`${userId}/${newId()}.jpg`, photo, {
+      contentType: "image/jpeg",
+      cacheControl: "31536000",
+    });
+  if (error) throw error;
+
+  const { data: urlData } = client.storage
+    .from(CAMERA_PICTURES_BUCKET)
+    .getPublicUrl(data.path);
+
+  const { error: insertError } = await client.from("camera_pictures").insert({
+    id: data.id,
+    image_url: urlData.publicUrl,
+    full_path: data.fullPath,
+    path: data.path,
+  });
+
+  if (insertError) {
+    await client.storage.from(CAMERA_PICTURES_BUCKET).remove([data.path]);
+    throw insertError;
+  }
+}
+
+/**
+ * Deletes a gallery photo. Removing the file also removes its
+ * camera_pictures row (the row's foreign key cascades).
+ *
+ * Storage answers a delete it wasn't allowed to make with an empty list,
+ * not an error, so an empty list is treated as a failure too. Before, both
+ * cases came back as "deleted".
+ */
 export const deleteImage = async (
   client: SupabaseClient,
-  imagePath: string
+  imagePath: string,
 ) => {
-  return client.storage.from(CAMERA_PICTURES_BUCKET).remove([imagePath]);
+  const { data, error } = await client.storage
+    .from(CAMERA_PICTURES_BUCKET)
+    .remove([imagePath]);
+  if (error) throw error;
+  if (!data?.length) throw new Error("The photo could not be deleted.");
 };
 
 export async function submitReview(
