@@ -7,7 +7,7 @@ import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import BrandLoadingSkeleton from "@/components/Custom-UI/Skeletons/BrandLoadingSkeleton";
 import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { getBrand } from "@/lib/data/fetches";
-import { normalizeAndFormatPhoneNumber, safeExternalUrl } from "@/lib/utils";
+import { normalizeAndFormatPhoneNumber, phoneHref, safeExternalUrl } from "@/lib/utils";
 import {
   Globe,
   MapPin,
@@ -112,10 +112,14 @@ function BrandMeta({ brand }: { brand: Brand }) {
         </a>
       )}
       {brand.contact && (
-        <span className="flex items-center gap-1.5">
+        // A link so a tap on a phone starts the call.
+        <a
+          href={phoneHref(brand.contact) ?? undefined}
+          className="flex items-center gap-1.5 transition-colors hover:text-current"
+        >
           <Phone size={16} />
           {normalizeAndFormatPhoneNumber(brand.contact)}
-        </span>
+        </a>
       )}
     </div>
   );
@@ -271,7 +275,7 @@ const BrandPage = () => {
         <div className="flex items-center gap-4 px-4 py-3 md:px-10">
           <div
             aria-hidden={!compact}
-            className={`hidden min-w-0 items-center gap-3 transition-[opacity,transform,max-width] duration-300 ease-out md:flex ${
+            className={`hidden min-w-0 items-center gap-3 transition-[opacity,transform,translate,max-width] duration-300 ease-out md:flex ${
               compact
                 ? "max-w-md translate-y-0 opacity-100"
                 : "pointer-events-none max-w-0 -translate-y-1 opacity-0"

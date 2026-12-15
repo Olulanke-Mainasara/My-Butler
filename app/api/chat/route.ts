@@ -48,7 +48,14 @@ not a long description, and try another keyword if the first finds
 nothing. Talk about the clothes, never the person's body or looks.
 
 Keep responses concise - a few recommendations with a short reason each
-beats a long list.`;
+beats a long list.
+
+STRICT FORMATTING RULE, NO EXCEPTIONS: never write two hyphens in a row
+("--") anywhere in a reply. That includes dashes between words or clauses,
+dividers or horizontal rules ("---"), list markers, ranges, sign-offs and
+code. Where you would reach for a dash, use a comma, a colon or a full stop
+instead, or start a new sentence. Check your reply for "--" before you send
+it and rewrite any sentence that has one.`;
 
 // Caps on what one request can cost. Gemini bills every token of history
 // sent with each message, so the history is trimmed, not just the reply.

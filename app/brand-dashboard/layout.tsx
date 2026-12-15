@@ -1,176 +1,95 @@
 "use client";
 
-import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
-import { ProfileSidebar } from "@/components/Custom-UI/Sidebars/ProfileSidebar";
-import { useBrandProfile } from "@/components/Providers/UserProvider";
-import { Button } from "@/components/Shad-UI/button";
-import { supabase } from "@/lib/supabase/client";
+import React from "react";
 import {
   BookCopy,
-  ChartColumnBig,
   Clock,
-  LogOut,
+  LayoutGrid,
   Newspaper,
   PartyPopper,
   Receipt,
   Settings,
   ShoppingBag,
+  XCircle,
 } from "lucide-react";
-import NextLink from "next/link";
-import React from "react";
-import BrandLoadingSkeleton from "@/components/Custom-UI/Skeletons/BrandLoadingSkeleton";
-
-const ProfileSidebarItems = [
-  {
-    id: 1,
-    href: "/brand-dashboard",
-    title: "Dashboard",
-    icon: <ChartColumnBig />,
-  },
-  {
-    id: 2,
-    href: "/brand-dashboard/products",
-    title: "Products",
-    icon: <ShoppingBag />,
-  },
-  {
-    id: 3,
-    href: "/brand-dashboard/collections",
-    title: "Collections",
-    icon: <BookCopy />,
-  },
-  {
-    id: 4,
-    href: "/brand-dashboard/articles",
-    title: "Articles",
-    icon: <Newspaper />,
-  },
-  {
-    id: 5,
-    href: "/brand-dashboard/events",
-    title: "Events",
-    icon: <PartyPopper />,
-  },
-  {
-    id: 6,
-    href: "/brand-dashboard/orders",
-    title: "Orders",
-    icon: <Receipt />,
-  },
-  {
-    id: 7,
-    href: "/brand-dashboard/settings",
-    title: "Settings",
-    icon: <Settings />,
-  },
-];
+import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
+import { useBrandProfile } from "@/components/Providers/UserProvider";
+import {
+  DashboardIdentity,
+  DashboardNotice,
+  DashboardShell,
+  type DashboardNavItem,
+} from "@/components/Custom-UI/Dashboard/DashboardShell";
+import { getBrandOrderItems } from "@/lib/data/fetches";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const brandProfile = useBrandProfile();
 
-  const handleSignout = async () => {
-    // Only this device. signOut() with no scope ends every session the
-    // account has, on every browser and phone.
-    const { error } = await supabase.auth.signOut({ scope: "local" });
+  // Shared with the overview and orders pages (same query, one fetch): the
+  // number of orders with something still to send, for the nav badge.
+  const { data: lines } = useQuery(getBrandOrderItems(brandProfile?.id ?? ""), {
+    enabled: !!brandProfile?.id,
+  });
+  const toSend = new Set(
+    (lines ?? []).filter((line) => line.status === "pending").map((line) => line.order_id),
+  ).size;
 
-    if (error) {
-      console.error("Error signing out:", error.message);
-    } else {
-      window.location.reload();
-    }
-  };
+  const nav: DashboardNavItem[] = [
+    { href: "/brand-dashboard", title: "Overview", icon: LayoutGrid, exact: true },
+    { href: "/brand-dashboard/orders", title: "Orders", icon: Receipt, badge: toSend },
+    { href: "/brand-dashboard/products", title: "Products", icon: ShoppingBag },
+    { href: "/brand-dashboard/collections", title: "Collections", icon: BookCopy },
+    { href: "/brand-dashboard/articles", title: "Articles", icon: Newspaper },
+    { href: "/brand-dashboard/events", title: "Events", icon: PartyPopper },
+    { href: "/brand-dashboard/settings", title: "Settings", icon: Settings },
+  ];
 
-  return (
-    <div className="px-3 pt-16 pb-4 xl:pb-5 lg:h-screen lg:overflow-y-scroll flex flex-col gap-4">
-      <div className="flex flex-col gap-4 lg:flex-row md:justify-between lg:items-center">
-        {!brandProfile ? (
-          <BrandLoadingSkeleton />
-        ) : (
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-6">
-            <div className="flex items-center gap-2">
-              <UserAvatar
-                src={brandProfile?.profile_picture}
-                name={brandProfile?.name}
-                kind="brand"
-                size={56}
-              />
-              <div className="space-y-0.5">
-                <h2 className="text-3xl md:text-4xl">{brandProfile?.name}</h2>
-                <p className="opacity-70">{brandProfile?.email}</p>
-              </div>
-            </div>
-            <div className="md:flex items-center">
-              <div className="p-2 xl:px-6 border-l border-l-neutral-500">
-                <p>{brandProfile?.description}</p>
-              </div>
-              <div className="p-2 xl:px-6 border-l border-l-neutral-500 hidden md:block">
-                <NextLink
-                  href={brandProfile?.url || ""}
-                  prefetch={false}
-                  target="_blank"
-                >
-                  {brandProfile?.url}
-                </NextLink>
-              </div>
-              <div className="p-2 xl:px-6 border-l border-l-neutral-500 hidden md:block">
-                <p>{brandProfile?.location}</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="flex gap-4">
-          <Button
-            onClick={handleSignout}
-            variant="outline"
-            className="w-full md:w-fit"
-          >
-            <span className="flex gap-1 items-center">
-              <LogOut /> Sign out
-            </span>
-          </Button>
-        </div>
-      </div>
-
-      {brandProfile && brandProfile.status === "pending" && (
-        <div className="flex items-start gap-3 rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-4">
-          <Clock className="shrink-0 text-yellow-600 dark:text-yellow-400 mt-0.5" />
-          <div>
-            <p className="font-semibold">Your application is under review</p>
-            <p className="text-sm opacity-80">
-              You can set up your products, collections, events, and articles
-              right now - but customers won&apos;t see any of it until your
-              brand is approved. We&apos;ll notify you as soon as a decision is
-              made.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {brandProfile && brandProfile.status === "rejected" && (
-        <div className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-          <Clock className="shrink-0 text-destructive mt-0.5" />
-          <div>
-            <p className="font-semibold">Your application was not approved</p>
-            <p className="text-sm opacity-80">
-              Your brand and its listings are not visible to customers. Contact
-              support if you have questions about this decision.
-            </p>
-          </div>
-        </div>
-      )}
-
-      <hr />
-      <div className="flex flex-col gap-4 lg:gap-8 lg:flex-row lg:space-y-0 h-full overflow-scroll">
-        <aside className="lg:w-2/12">
-          <ProfileSidebar
-            items={ProfileSidebarItems}
-            className="overflow-scroll scrollbar-hide"
-          />
-        </aside>
-        <div className="h-full overflow-y-scroll w-full">{children}</div>
+  const identity = brandProfile ? (
+    <DashboardIdentity
+      avatar={
+        <UserAvatar
+          src={brandProfile.profile_picture}
+          name={brandProfile.name}
+          kind="brand"
+          size={44}
+          priority
+        />
+      }
+      name={brandProfile.name}
+      detail={brandProfile.email}
+    />
+  ) : (
+    <div className="flex items-center gap-3">
+      <div className="size-11 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-800" />
+      <div className="space-y-2">
+        <div className="h-4 w-28 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-3 w-36 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
       </div>
     </div>
+  );
+
+  const banner =
+    brandProfile?.status === "pending" ? (
+      <DashboardNotice tone="warn" icon={Clock} title="Your application is under review">
+        Set up your products, collections, events and articles now. Customers see them as soon as
+        Drape approves your brand, and we&apos;ll let you know when that happens.
+      </DashboardNotice>
+    ) : brandProfile?.status === "rejected" ? (
+      <DashboardNotice tone="bad" icon={XCircle} title="Your application wasn't approved">
+        Your brand and its listings are hidden from customers. Contact support if you have
+        questions about the decision.
+      </DashboardNotice>
+    ) : null;
+
+  return (
+    <DashboardShell
+      identity={identity}
+      nav={nav}
+      banner={banner}
+    >
+      {children}
+    </DashboardShell>
   );
 };
 

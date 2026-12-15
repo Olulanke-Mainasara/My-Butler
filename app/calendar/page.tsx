@@ -133,7 +133,7 @@ const CalendarPage = () => {
                 type="button"
                 aria-label="Previous month"
                 onClick={() => shiftMonth(-1)}
-                className="flex size-10 items-center justify-center rounded-full border transition-[background-color,transform] hover:bg-neutral-100 active:scale-90 dark:hover:bg-neutral-900"
+                className="flex size-10 items-center justify-center rounded-full border transition-[background-color,transform,scale] hover:bg-neutral-100 active:scale-90 dark:hover:bg-neutral-900"
               >
                 <ChevronLeft className="size-4" />
               </button>
@@ -141,7 +141,7 @@ const CalendarPage = () => {
                 type="button"
                 aria-label="Next month"
                 onClick={() => shiftMonth(1)}
-                className="flex size-10 items-center justify-center rounded-full border transition-[background-color,transform] hover:bg-neutral-100 active:scale-90 dark:hover:bg-neutral-900"
+                className="flex size-10 items-center justify-center rounded-full border transition-[background-color,transform,scale] hover:bg-neutral-100 active:scale-90 dark:hover:bg-neutral-900"
               >
                 <ChevronRight className="size-4" />
               </button>

@@ -93,7 +93,7 @@ const AddToCart = ({
       disabled={isPending || !!disabledReason}
       aria-label={isInTheCart ? "In your cart. Remove it" : undefined}
       className={cn(
-        "group/cart h-12 w-full flex-1 gap-2 rounded-full text-base transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]",
+        "group/cart h-12 w-full flex-1 gap-2 rounded-full text-base transition-[background-color,transform,scale] duration-150 ease-out active:scale-[0.98]",
         isInTheCart &&
           "bg-brandLight text-white hover:bg-brandLight/85 dark:bg-brandDark dark:text-black dark:hover:bg-brandDark/85",
         isPending && "opacity-70",

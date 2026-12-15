@@ -1,115 +1,89 @@
 "use client";
 
-import { ProfileSidebar } from "@/components/Custom-UI/Sidebars/ProfileSidebar";
-import { useAuth } from "@/components/Providers/AllProviders";
-import { useIsAdmin } from "@/hooks/use-user-info";
-import { Button } from "@/components/Shad-UI/button";
-import { Icons } from "@/components/Custom-UI/icons";
-import { supabase } from "@/lib/supabase/client";
-import {
-  ChartColumnBig,
-  LogOut,
-  Receipt,
-  ShieldCheck,
-  Store,
-  Users,
-} from "lucide-react";
 import React from "react";
-
-const AdminSidebarItems = [
-  {
-    id: 1,
-    href: "/admin",
-    title: "Overview",
-    icon: <ChartColumnBig />,
-  },
-  {
-    id: 2,
-    href: "/admin/brands",
-    title: "Brands",
-    icon: <Store />,
-  },
-  {
-    id: 3,
-    href: "/admin/customers",
-    title: "Customers",
-    icon: <Users />,
-  },
-  {
-    id: 4,
-    href: "/admin/orders",
-    title: "Orders",
-    icon: <Receipt />,
-  },
-];
+import { LayoutGrid, Receipt, Settings, ShieldX, Store, Users } from "lucide-react";
+import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
+import { useAuth, useAuthReady } from "@/components/Providers/AllProviders";
+import UserAvatar from "@/components/Custom-UI/Avatar/UserAvatar";
+import {
+  DashboardIdentity,
+  DashboardShell,
+  type DashboardNavItem,
+} from "@/components/Custom-UI/Dashboard/DashboardShell";
+import { EmptyState } from "@/components/Custom-UI/Dashboard/kit";
+import {
+  getAdminProfile,
+  getOrdersNeedingReview,
+  getPendingBrands,
+  getRefundsToApprove,
+} from "@/lib/data/fetches";
+import { adminDisplayName } from "@/components/Custom-UI/Dashboard/admin-name";
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const user = useAuth();
-  const { isAdmin, isLoading } = useIsAdmin(user?.id);
+  const authReady = useAuthReady();
+  const { data: admin, isLoading } = useQuery(getAdminProfile(user?.id ?? ""), {
+    enabled: !!user?.id,
+  });
 
-  const handleSignout = async () => {
-    // Only this device. signOut() with no scope ends every session the
-    // account has, on every browser and phone.
-    const { error } = await supabase.auth.signOut({ scope: "local" });
+  // Shared with the overview's "Needs attention" (same queries, one fetch).
+  const { data: pendingBrands } = useQuery(getPendingBrands(), { enabled: !!admin });
+  const { data: refunds } = useQuery(getRefundsToApprove(), { enabled: !!admin });
+  const { data: reviews } = useQuery(getOrdersNeedingReview(), { enabled: !!admin });
 
-    if (error) {
-      console.error("Error signing out:", error.message);
-    } else {
-      window.location.reload();
-    }
-  };
-
-  if (!user || isLoading) {
+  if (!authReady || (user && isLoading)) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Icons.spinner className="w-6 h-6 animate-spin" />
+      <div className="min-h-dvh pt-16 lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+        <div className="hidden border-r lg:block" />
+        <div className="space-y-6 px-4 py-8 md:px-6 lg:px-10">
+          <div className="h-12 w-80 max-w-full animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-36 animate-pulse rounded-2xl bg-neutral-200/70 dark:bg-neutral-900" />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (!isAdmin) {
+  if (!admin) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-2">
-        <p className="text-2xl">Not authorized</p>
-        <p className="opacity-70">This page is only for site admins.</p>
+      <div className="grid min-h-dvh place-items-center px-4 pt-16">
+        <EmptyState icon={ShieldX} title="Not authorised" className="w-full max-w-md">
+          This part of Drape is for site admins only.
+        </EmptyState>
       </div>
     );
   }
+
+  const name = adminDisplayName(admin, user?.email);
+  const nav: DashboardNavItem[] = [
+    { href: "/admin", title: "Overview", icon: LayoutGrid, exact: true },
+    { href: "/admin/brands", title: "Brands", icon: Store, badge: pendingBrands?.length },
+    {
+      href: "/admin/orders",
+      title: "Orders",
+      icon: Receipt,
+      badge: (refunds?.length ?? 0) + (reviews?.length ?? 0),
+    },
+    { href: "/admin/customers", title: "Customers", icon: Users },
+    { href: "/admin/settings", title: "Settings", icon: Settings },
+  ];
 
   return (
-    <div className="px-3 pt-16 pb-4 xl:pb-5 lg:h-screen lg:overflow-y-scroll flex flex-col gap-4">
-      <div className="flex flex-col gap-4 lg:flex-row md:justify-between lg:items-center">
-        <div className="flex items-center gap-2">
-          <span className="p-2 rounded-full bg-darkBackground text-white dark:bg-lightBackground dark:text-black">
-            <ShieldCheck size={40} />
-          </span>
-          <h2 className="text-3xl md:text-4xl">Admin dashboard</h2>
-        </div>
-
-        <div className="flex gap-4">
-          <Button
-            onClick={handleSignout}
-            variant="outline"
-            className="w-full md:w-fit"
-          >
-            <span className="flex gap-1 items-center">
-              <LogOut /> Sign out
-            </span>
-          </Button>
-        </div>
-      </div>
-
-      <hr />
-      <div className="flex flex-col gap-4 lg:gap-8 lg:flex-row lg:space-y-0 h-full overflow-scroll">
-        <aside className="lg:w-2/12">
-          <ProfileSidebar
-            items={AdminSidebarItems}
-            className="overflow-scroll scrollbar-hide"
-          />
-        </aside>
-        <div className="h-full overflow-y-scroll w-full">{children}</div>
-      </div>
-    </div>
+    <DashboardShell
+      nav={nav}
+      identity={
+        <DashboardIdentity
+          avatar={<UserAvatar src={admin.profile_picture} name={name} size={44} priority />}
+          name={name}
+          detail="Drape admin"
+        />
+      }
+    >
+      {children}
+    </DashboardShell>
   );
 };
 

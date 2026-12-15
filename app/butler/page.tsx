@@ -119,7 +119,7 @@ const Butler = () => {
               <button
                 type="button"
                 onClick={() => composerRef.current?.openFilePicker()}
-                className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-neutral-600 transition-[background-color,color,transform] duration-150 ease-out hover:bg-neutral-200/60 hover:text-neutral-900 active:scale-[0.97] dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-neutral-600 transition-[background-color,color,transform,scale] duration-150 ease-out hover:bg-neutral-200/60 hover:text-neutral-900 active:scale-[0.97] dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white"
               >
                 <Camera className="size-4" />
                 Find pieces like a photo
@@ -136,7 +136,7 @@ const Butler = () => {
                 onClick={() => pick(item.prompt)}
                 disabled={starting}
                 style={{ animationDelay: `${240 + index * 60}ms` }}
-                className="group/prompt animate-card-in flex w-full flex-col overflow-hidden rounded-2xl border border-lightLine bg-lightSurface text-left transition-[transform,border-color] duration-150 ease-out hover:border-neutral-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:cursor-wait dark:border-darkLine dark:bg-darkSurface dark:hover:border-neutral-700"
+                className="group/prompt animate-card-in flex w-full flex-col overflow-hidden rounded-2xl border border-lightLine bg-lightSurface text-left transition-[transform,scale,border-color] duration-150 ease-out hover:border-neutral-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:cursor-wait dark:border-darkLine dark:bg-darkSurface dark:hover:border-neutral-700"
               >
                 <div className="relative aspect-square w-full overflow-hidden bg-neutral-100 md:aspect-4/5 dark:bg-neutral-900">
                   <Image
@@ -150,7 +150,7 @@ const Butler = () => {
                 </div>
                 <div className="flex items-start justify-between gap-2 p-3">
                   <span className="text-sm leading-snug font-medium">{item.title}</span>
-                  <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-neutral-400 transition-[transform,color] duration-200 ease-out group-hover/prompt:-translate-y-0.5 group-hover/prompt:translate-x-0.5 group-hover/prompt:text-neutral-900 dark:group-hover/prompt:text-white" />
+                  <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-neutral-400 transition-[transform,translate,color] duration-200 ease-out group-hover/prompt:-translate-y-0.5 group-hover/prompt:translate-x-0.5 group-hover/prompt:text-neutral-900 dark:group-hover/prompt:text-white" />
                 </div>
               </button>
             </li>

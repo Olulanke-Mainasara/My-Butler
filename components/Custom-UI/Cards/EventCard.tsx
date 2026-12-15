@@ -101,7 +101,7 @@ export default function EventCard({
           </span>
         </div>
       </div>
-      <ArrowUpRight className="absolute right-4 bottom-5 size-5 text-white opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+      <ArrowUpRight className="absolute right-4 bottom-5 size-5 text-white opacity-0 transition-[opacity,transform,translate] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
     </Link>
   );
 }

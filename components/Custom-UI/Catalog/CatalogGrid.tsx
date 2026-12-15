@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/Shad-UI/button";
 import { useCatalogInfinite } from "@/hooks/use-catalog-infinite";
-import type { CatalogRow, CatalogTable } from "@/lib/data/catalog";
+import type { CatalogFilters, CatalogRow, CatalogTable } from "@/lib/data/catalog";
 
 // Batches 2 and 3 load on their own as the reader nears the end of the grid;
 // after that a button takes over so the footer and anything below stay
@@ -23,6 +23,8 @@ type CatalogGridProps<T extends CatalogTable> = {
   skeleton: React.ReactNode;
   /** Shown when the first batch is empty or fails. Nothing by default. */
   emptyState?: React.ReactNode;
+  /** Narrows the grid; see CatalogFilters. */
+  filters?: CatalogFilters;
 };
 
 export function CatalogGrid<T extends CatalogTable>({
@@ -33,6 +35,7 @@ export function CatalogGrid<T extends CatalogTable>({
   renderItem,
   skeleton,
   emptyState = null,
+  filters,
 }: CatalogGridProps<T>) {
   const {
     items,
@@ -43,7 +46,7 @@ export function CatalogGrid<T extends CatalogTable>({
     isFetchNextPageError,
     hasNextPage,
     fetchNextPage,
-  } = useCatalogInfinite(table);
+  } = useCatalogInfinite(table, filters);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const shouldAutoLoad =

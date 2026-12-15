@@ -57,7 +57,7 @@ function RoundAction({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex size-12 items-center justify-center rounded-full bg-black/55 text-white ring-1 ring-white/15 transition-[background-color,transform] duration-150 ease-out hover:bg-black/70 active:scale-90 [&_svg]:size-[22px]"
+      className="flex size-12 items-center justify-center rounded-full bg-black/55 text-white ring-1 ring-white/15 transition-[background-color,transform,scale] duration-150 ease-out hover:bg-black/70 active:scale-90 [&_svg]:size-[22px]"
     >
       {children}
     </button>
@@ -160,7 +160,7 @@ export function PhotoReview({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: EASE_OUT, delay: 0.08 }}
-          className="flex h-11 items-center gap-2.5 rounded-full bg-black/55 pr-5 pl-4 text-sm font-medium text-white ring-1 ring-white/20 transition-[background-color,transform] duration-150 ease-out hover:bg-black/70 active:scale-[0.97] disabled:cursor-wait"
+          className="flex h-11 items-center gap-2.5 rounded-full bg-black/55 pr-5 pl-4 text-sm font-medium text-white ring-1 ring-white/20 transition-[background-color,transform,scale] duration-150 ease-out hover:bg-black/70 active:scale-[0.97] disabled:cursor-wait"
         >
           <ButlerMark size={20} thinking={asking} knotClassName="fill-brandDark" />
           {asking ? "Sending to Butler" : "Find pieces like this"}
@@ -181,7 +181,7 @@ export function PhotoReview({
             onClick={save}
             aria-busy={saveState === "saving"}
             className={cn(
-              "flex h-12 min-w-36 items-center justify-center overflow-hidden rounded-full px-6 text-base font-medium transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97]",
+              "flex h-12 min-w-36 items-center justify-center overflow-hidden rounded-full px-6 text-base font-medium transition-[background-color,color,transform,scale] duration-200 ease-out active:scale-[0.97]",
               saveState === "saved" ? "bg-white/90 text-black" : "bg-white text-black",
             )}
           >

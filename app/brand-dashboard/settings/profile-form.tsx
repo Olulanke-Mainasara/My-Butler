@@ -147,17 +147,16 @@ export function ProfileForm() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-8 max-w-2xl"
+        className="max-w-2xl space-y-6"
       >
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col gap-3">
           <ProfilePictureUpload
             userId={userProfile?.supabase_user_id || ""}
             currentImageUrl={userProfile?.profile_picture || ""}
             onUpload={handleProfilePictureUpload}
           />
-          <p className="text-sm text-muted-foreground">
-            Upload your brand logo or profile picture. Recommended size:
-            400x400px. Max file size: 2MB.
+          <p className="text-sm text-neutral-500">
+            Your logo, square, at least 400 × 400, up to 2 MB.
           </p>
         </div>
 
@@ -166,7 +165,7 @@ export function ProfileForm() {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Brand Name</FormLabel>
+              <FormLabel>Brand name</FormLabel>
               <FormControl>
                 <Input
                   placeholder="e.g., Acme Corp, TechBrand, Your Company"
@@ -189,7 +188,7 @@ export function ProfileForm() {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Brand Description</FormLabel>
+              <FormLabel>About the brand</FormLabel>
               <FormControl>
                 <Input
                   placeholder="e.g., Leading provider of innovative tech solutions"
@@ -236,7 +235,7 @@ export function ProfileForm() {
           name="contact"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Contact Number</FormLabel>
+              <FormLabel>Phone number</FormLabel>
               <FormControl>
                 <Input
                   type="tel"
@@ -283,7 +282,7 @@ export function ProfileForm() {
           name="url"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Website or Social Media</FormLabel>
+              <FormLabel>Website or Instagram</FormLabel>
               <FormControl>
                 <Input
                   type="url"
@@ -304,7 +303,7 @@ export function ProfileForm() {
 
         <Button
           type="submit"
-          className="text-base w-full md:w-1/2"
+          className="h-11 w-full rounded-full text-base md:w-auto md:px-8"
           disabled={loading}
         >
           {loading ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { eventSchema } from "@/lib/forms/schemas";
 import { z } from "zod";
@@ -14,30 +14,26 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
-  FormDescription,
 } from "@/components/Shad-UI/form";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/Shad-UI/card";
+  ChipInput,
+  FormPage,
+  FormSection,
+  PreviewCard,
+  SubmitButton,
+  ToggleRow,
+} from "@/components/Custom-UI/Dashboard/FormLayout";
 
 import { Input } from "@/components/Shad-UI/input";
 import { Textarea } from "@/components/Shad-UI/textarea";
-import { Button } from "@/components/Shad-UI/button";
 import { Checkbox } from "@/components/Shad-UI/checkbox";
 import { toast } from "sonner";
-import { Icons } from "@/components/Custom-UI/icons";
 import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { useState } from "react";
 import { useTransitionRouter } from "next-view-transitions";
 import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
-import { Badge } from "@/components/Shad-UI/badge";
-import { X } from "lucide-react";
+import { Globe, MapPin } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Event } from "@/types/system-types/Event";
 
@@ -61,8 +57,6 @@ export function EventForm({ initialData }: { initialData?: Event }) {
   const [expectations, setExpectations] = useState<string[]>(
     initialData?.what_to_expect ?? [],
   );
-  const [expectationInput, setExpectationInput] = useState("");
-
   const form = useForm<FormValues, unknown, FormOutput>({
     resolver: zodResolver(eventSchema),
     defaultValues: initialData
@@ -102,28 +96,9 @@ export function EventForm({ initialData }: { initialData?: Event }) {
         },
   });
 
-  const handleAddExpectation = () => {
-    const trimmed = expectationInput.trim();
-    if (trimmed && !expectations.includes(trimmed)) {
-      setExpectations([...expectations, trimmed]);
-      setExpectationInput("");
-    }
-  };
-
-  const handleRemoveExpectation = (item: string) => {
-    setExpectations(expectations.filter((exp) => exp !== item));
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleAddExpectation();
-    }
-  };
-
   const onSubmit = async (data: FormOutput) => {
     if (!isEditMode && !uploadedImageName) {
-      toast.info("Please upload an image for the event.");
+      toast.info("Upload a cover photo for the event.");
       return;
     }
 
@@ -172,8 +147,8 @@ export function EventForm({ initialData }: { initialData?: Event }) {
       invalidateTable(queryClient, "events");
       toast.success(
         isEditMode
-          ? "Event updated successfully!"
-          : "Event posted successfully!",
+          ? "Event saved."
+          : "Event posted.",
       );
       router.push("/brand-dashboard/events");
     } catch {
@@ -185,53 +160,61 @@ export function EventForm({ initialData }: { initialData?: Event }) {
     }
   };
 
+  const [title, startDate, location, isVirtual, price] = useWatch({
+    control: form.control,
+    name: ["title", "start_date", "location", "is_virtual", "admission_price"],
+  });
+  const previewImage = uploadedImageName
+    ? supabase.storage.from(`events/${brandProfile?.id}`).getPublicUrl(uploadedImageName).data.publicUrl
+    : initialData?.display_image;
+  const when = startDate
+    ? new Date(startDate).toLocaleString("en-NG", {
+        weekday: "short",
+        day: "numeric",
+        month: "long",
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : "Date to be set";
+
+  const busy = form.formState.isSubmitting;
+  const submit = (
+    <SubmitButton
+      busy={busy}
+      idle={isEditMode ? "Save changes" : "Post event"}
+      working={isEditMode ? "Saving" : "Posting"}
+    />
+  );
+
   return (
-    <Card className="bg-transparent dark:bg-transparent border-none xl:max-w-screen-sm">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardHeader className="px-0 pb-4 pt-0 text-center lg:text-left">
-            <CardTitle className="text-4xl">
-              {isEditMode ? "Edit Event" : "Post new Event"}
-            </CardTitle>
-            <CardDescription className="text-lg">
-              {isEditMode
-                ? "Update the details for this event."
-                : "Fill in the details to post a new event"}
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-6 p-0 pb-6">
-            <FormItem>
-              <FormLabel>Display Image</FormLabel>
-              {isEditMode &&
-                !uploadedImageName &&
-                initialData.display_image && (
-                  <div className="w-full max-w-xs aspect-video rounded-lg overflow-hidden bg-slate-100">
-                    <Image
-                      src={initialData.display_image}
-                      alt={initialData.title}
-                      width={400}
-                      height={225}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-              <ImageUpload
-                bucketName="events"
-                path={brandProfile?.id || ""}
-                maxFiles={1}
-                maxFileSize={5 * 1000 * 1000}
-                onUploadSuccess={(imageNames) =>
-                  setUploadedImageName(imageNames[0])
-                }
-              />
-              <FormDescription>
-                {isEditMode
-                  ? "Upload a new image to replace the current one."
-                  : "Upload an image for the event's display."}
-              </FormDescription>
-            </FormItem>
-
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <FormPage
+          back={{ href: "/brand-dashboard/events", label: "Events" }}
+          title={isEditMode ? "Edit event." : "New event."}
+          aside={isEditMode ? initialData.title : "A pop-up, a launch, a fitting."}
+          saveBar={submit}
+          side={
+            <PreviewCard
+              image={previewImage}
+              imageAspect="aspect-video"
+              eyebrow={when}
+              title={title ?? ""}
+              placeholderTitle="Event title"
+              lines={
+                <div className="space-y-1 text-sm text-neutral-500">
+                  <p className="flex items-center gap-1.5">
+                    {isVirtual ? <Globe className="size-3.5" /> : <MapPin className="size-3.5" />}
+                    {isVirtual ? "Online" : location || "Venue to be announced"}
+                  </p>
+                  <p>{price ? `₦${Number(price).toLocaleString("en-NG")} entry` : "Free entry"}</p>
+                </div>
+              }
+              footer={submit}
+            />
+          }
+        >
+          <FormSection title="The basics">
             <FormField
               control={form.control}
               name="title"
@@ -239,11 +222,7 @@ export function EventForm({ initialData }: { initialData?: Event }) {
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="Event title"
-                      {...field}
-                      disabled={form.formState.isSubmitting}
-                    />
+                    <Input placeholder="e.g. Harmattan trunk show" {...field} disabled={busy} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -258,30 +237,29 @@ export function EventForm({ initialData }: { initialData?: Event }) {
                   <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Event description..."
+                      placeholder="What's happening, who it's for, why they should come."
+                      className="min-h-32 xl:text-base"
                       {...field}
                       value={field.value ?? ""}
-                      disabled={form.formState.isSubmitting}
+                      disabled={busy}
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+          </FormSection>
 
-            <div className="grid grid-cols-2 gap-4">
+          <FormSection title="When">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="start_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Start Date</FormLabel>
+                    <FormLabel>Starts</FormLabel>
                     <FormControl>
-                      <Input
-                        type="datetime-local"
-                        {...field}
-                        disabled={form.formState.isSubmitting}
-                      />
+                      <Input type="datetime-local" {...field} disabled={busy} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -293,270 +271,162 @@ export function EventForm({ initialData }: { initialData?: Event }) {
                 name="end_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>End Date</FormLabel>
+                    <FormLabel>
+                      Ends <span className="font-normal text-neutral-500">(optional)</span>
+                    </FormLabel>
                     <FormControl>
-                      <Input
-                        className="w-full"
-                        type="datetime-local"
-                        {...field}
-                        value={field.value ?? ""}
-                        disabled={form.formState.isSubmitting}
-                      />
+                      <Input type="datetime-local" {...field} value={field.value ?? ""} disabled={busy} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-
-            <FormField
-              control={form.control}
-              name="location"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Location</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Event location or venue"
-                      {...field}
-                      value={field.value ?? ""}
-                      disabled={form.formState.isSubmitting}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="capacity"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Capacity</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={1}
-                        placeholder="100"
-                        {...field}
-                        value={field.value ?? 100}
-                        onChange={(e) =>
-                          field.onChange(parseInt(e.target.value) || 100)
-                        }
-                        disabled={form.formState.isSubmitting}
-                      />
-                    </FormControl>
-                    <FormDescription>Expected attendance</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
+            <div className="sm:max-w-[calc(50%-0.5rem)]">
               <FormField
                 control={form.control}
                 name="duration_hours"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Duration (hours)</FormLabel>
+                    <FormLabel>Length (hours)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
-                        min={1}
-                        placeholder="8"
+                        min={0}
+                        step={1}
                         {...field}
                         value={field.value ?? 8}
-                        onChange={(e) =>
-                          field.onChange(parseInt(e.target.value) || 8)
-                        }
-                        disabled={form.formState.isSubmitting}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || 8)}
+                        disabled={busy}
                       />
                     </FormControl>
-                    <FormDescription>Event duration</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
+          </FormSection>
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="exhibitor_count"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Exhibitors</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={0}
-                        placeholder="20"
-                        {...field}
-                        value={field.value ?? 0}
-                        onChange={(e) =>
-                          field.onChange(parseInt(e.target.value) || 0)
+          <FormSection title="Where">
+            <FormField
+              control={form.control}
+              name="is_virtual"
+              render={({ field }) => (
+                <FormItem>
+                  <ToggleRow
+                    title="It's online"
+                    description="Shoppers join from anywhere. Put the joining link in the tickets link below."
+                    control={
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} disabled={busy} />
+                      </FormControl>
+                    }
+                  />
+                </FormItem>
+              )}
+            />
+
+            {!isVirtual && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Venue</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="e.g. 12 Admiralty Way, Lekki, Lagos"
+                          {...field}
+                          value={field.value ?? ""}
+                          disabled={busy}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="parking_available"
+                  render={({ field }) => (
+                    <FormItem>
+                      <ToggleRow
+                        title="Parking on site"
+                        control={
+                          <FormControl>
+                            <Checkbox checked={field.value} onCheckedChange={field.onChange} disabled={busy} />
+                          </FormControl>
                         }
-                        disabled={form.formState.isSubmitting}
                       />
-                    </FormControl>
-                    <FormDescription>Number of exhibitors</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
+          </FormSection>
 
+          <FormSection title="Getting in">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="admission_price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Admission Price ($)</FormLabel>
+                    <FormLabel>Entry (₦, 0 for free)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         min={0}
-                        step="0.01"
-                        placeholder="0.00"
+                        step={0.01}
                         {...field}
                         value={field.value ?? 0}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                        disabled={form.formState.isSubmitting}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                        disabled={busy}
                       />
                     </FormControl>
-                    <FormDescription>0 for free events</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="capacity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Places</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={0}
+                        step={1}
+                        {...field}
+                        value={field.value ?? 100}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || 100)}
+                        disabled={busy}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-
-            <FormField
-              control={form.control}
-              name="is_virtual"
-              render={({ field }) => (
-                <FormItem className="flex items-center space-x-2">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                      disabled={form.formState.isSubmitting}
-                    />
-                  </FormControl>
-                  <FormLabel className="mt-0!">Virtual Event</FormLabel>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="parking_available"
-              render={({ field }) => (
-                <FormItem className="flex items-center space-x-2">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                      disabled={form.formState.isSubmitting}
-                    />
-                  </FormControl>
-                  <FormLabel className="mt-0!">
-                    Parking Available On-Site
-                  </FormLabel>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
             <FormField
               control={form.control}
               name="registration_basis"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Registration Basis</FormLabel>
+                  <FormLabel>How places are given</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="First come, first served basis"
+                      placeholder="First come, first served"
                       {...field}
                       value={field.value ?? ""}
-                      disabled={form.formState.isSubmitting}
+                      disabled={busy}
                     />
                   </FormControl>
-                  <FormDescription>
-                    How registration works for this event
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormItem>
-              <FormLabel>What to Expect</FormLabel>
-              <div className="space-y-2">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Add expectation (e.g., Live demonstrations)"
-                    value={expectationInput}
-                    onChange={(e) => setExpectationInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    disabled={form.formState.isSubmitting}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleAddExpectation}
-                    disabled={form.formState.isSubmitting}
-                  >
-                    Add
-                  </Button>
-                </div>
-                {expectations.length > 0 && (
-                  <div className="space-y-2">
-                    {expectations.map((exp) => (
-                      <Badge
-                        key={exp}
-                        variant="secondary"
-                        className="flex items-center justify-between w-full p-2"
-                      >
-                        <span className="flex-1">{exp}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveExpectation(exp)}
-                          className="ml-2 hover:text-destructive"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <FormDescription>
-                Add bullet points about what attendees can expect (press Enter
-                to add)
-              </FormDescription>
-            </FormItem>
-
-            <FormField
-              control={form.control}
-              name="featured_speakers_description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Featured Speakers</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Description of featured speakers or presenters..."
-                      {...field}
-                      value={field.value ?? ""}
-                      disabled={form.formState.isSubmitting}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Brief description of speakers or presenters (optional)
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -567,44 +437,110 @@ export function EventForm({ initialData }: { initialData?: Event }) {
               name="tickets_url"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tickets URL</FormLabel>
+                  <FormLabel>
+                    Tickets or sign-up link <span className="font-normal text-neutral-500">(optional)</span>
+                  </FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="https://tickets.example.com"
+                      type="url"
+                      placeholder="https://"
                       {...field}
                       value={field.value ?? ""}
-                      disabled={form.formState.isSubmitting}
+                      disabled={busy}
                     />
                   </FormControl>
-                  <FormDescription>
-                    External ticketing URL (optional)
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-          </CardContent>
+          </FormSection>
 
-          <CardFooter className="flex justify-center lg:justify-start px-0">
-            <Button
-              type="submit"
-              disabled={form.formState.isSubmitting}
-              className="w-full md:w-1/2 text-lg"
-            >
-              {form.formState.isSubmitting ? (
-                <span className="flex items-center gap-2">
-                  <Icons.spinner className="animate-spin" />
-                  {isEditMode ? "Saving" : "Posting"}
-                </span>
-              ) : isEditMode ? (
-                "Save Changes"
-              ) : (
-                "Post Event"
+          <FormSection title="The programme" description="All optional. It fills out the event's page.">
+            <FormItem>
+              <FormLabel>What to expect</FormLabel>
+              <ChipInput
+                label="Add something to expect"
+                value={expectations}
+                onChange={setExpectations}
+                placeholder="e.g. Live adire demonstration"
+                disabled={busy}
+              />
+            </FormItem>
+
+            <FormField
+              control={form.control}
+              name="featured_speakers_description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Speakers and guests</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Who's speaking, showing or performing."
+                      className="min-h-24"
+                      {...field}
+                      value={field.value ?? ""}
+                      disabled={busy}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
               )}
-            </Button>
-          </CardFooter>
-        </form>
-      </Form>
-    </Card>
+            />
+
+            <div className="sm:max-w-[calc(50%-0.5rem)]">
+              <FormField
+                control={form.control}
+                name="exhibitor_count"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Exhibiting brands</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={0}
+                        step={1}
+                        {...field}
+                        value={field.value ?? 0}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        disabled={busy}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="Cover photo"
+            description={
+              isEditMode
+                ? "Upload a new one to replace it. Wide photos work best, up to 5 MB."
+                : "Wide photos work best, up to 5 MB."
+            }
+          >
+            {isEditMode && !uploadedImageName && initialData.display_image && (
+              <div className="relative aspect-video w-full max-w-sm overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900">
+                <Image
+                  src={initialData.display_image}
+                  alt={initialData.title}
+                  fill
+                  sizes="384px"
+                  className="object-cover"
+                />
+              </div>
+            )}
+            <ImageUpload
+              bucketName="events"
+              path={brandProfile?.id || ""}
+              maxFiles={1}
+              maxFileSize={5 * 1000 * 1000} // 5 MB
+              onUploadSuccess={(imageNames) => setUploadedImageName(imageNames[0])}
+            />
+          </FormSection>
+        </FormPage>
+      </form>
+    </Form>
   );
 }

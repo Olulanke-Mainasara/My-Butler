@@ -314,7 +314,7 @@ export function ChatComposer({
                   aria-label="Add photos"
                   disabled={!canAddMore}
                   onClick={() => fileInputRef.current?.click()}
-                  className="size-9 rounded-full text-neutral-600 transition-[background-color,color,transform] duration-150 ease-out hover:text-neutral-900 active:scale-[0.94] dark:text-neutral-400 dark:hover:text-white [&_svg]:size-[18px]"
+                  className="size-9 rounded-full text-neutral-600 transition-[background-color,color,transform,scale] duration-150 ease-out hover:text-neutral-900 active:scale-[0.94] dark:text-neutral-400 dark:hover:text-white [&_svg]:size-[18px]"
                 >
                   <ImagePlus />
                 </InputGroupButton>
@@ -340,7 +340,7 @@ export function ChatComposer({
               onClick={busy ? onStop : undefined}
               disabled={!busy && !canSend}
               aria-label={busy ? "Stop Butler" : "Send message"}
-              className="size-9 overflow-hidden rounded-full transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.92] disabled:bg-neutral-200 disabled:text-neutral-400 disabled:opacity-100 dark:disabled:bg-neutral-800 dark:disabled:text-neutral-500"
+              className="size-9 overflow-hidden rounded-full transition-[background-color,color,transform,scale] duration-150 ease-out active:scale-[0.92] disabled:bg-neutral-200 disabled:text-neutral-400 disabled:opacity-100 dark:disabled:bg-neutral-800 dark:disabled:text-neutral-500"
             >
               <AnimatePresence initial={false} mode="popLayout" custom={busy}>
                 <motion.span

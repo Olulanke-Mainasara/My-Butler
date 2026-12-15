@@ -415,3 +415,8 @@ export function refundOrderInFull(orderId: string): Promise<{ ok: true }> {
 export function markOrderReviewed(orderId: string): Promise<{ ok: true }> {
   return postJson(`/api/admin/orders/${orderId}/reviewed`, {});
 }
+
+/** Admin: sets the commission Drape keeps on a brand's new orders, in percent. */
+export function setBrandCommission(brandId: string, rate: number): Promise<{ rate: number }> {
+  return postJson(`/api/admin/brands/${brandId}/commission`, { rate });
+}

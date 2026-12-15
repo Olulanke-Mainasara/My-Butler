@@ -101,7 +101,7 @@ function ChipRow({
               disabled={!available && !selected}
               onClick={() => onChange(selected ? null : option)}
               className={cn(
-                "h-10 min-w-12 rounded-full border px-4 text-sm transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-95",
+                "h-10 min-w-12 rounded-full border px-4 text-sm transition-[background-color,border-color,color,transform,scale] duration-150 ease-out active:scale-95",
                 selected
                   ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
                   : "border-neutral-300 hover:border-black dark:border-neutral-700 dark:hover:border-white",

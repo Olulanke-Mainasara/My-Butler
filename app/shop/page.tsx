@@ -1,11 +1,13 @@
 "use client";
 
+import { Suspense, useEffect, useRef } from "react";
 import CarouselWithSlideTracker from "@/components/Custom-UI/Carousel/CarouselWithSlideTracker";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import { getCatalogLead } from "@/lib/data/catalog";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
-import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
+import { CatalogBrowser, CatalogFilterHeader } from "@/components/Custom-UI/Catalog/CatalogBrowser";
+import { useCatalogFilters, type CatalogFilterState } from "@/hooks/use-catalog-filters";
 import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
 import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
 import { LAUNCH_MODE } from "@/lib/launch/mode";
@@ -23,7 +25,44 @@ const STRIP = [
   { src: "/Photos/pages/events-4.jpg", alt: "A man in a corduroy jacket, patterned tie and sunglasses" },
 ];
 
+const PRODUCT_GRID =
+  "grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8 md:gap-x-5 xl:gap-x-8";
+const PRODUCT_SKELETON = (
+  <LoadingSkeleton className="grid-cols-2" height="aspect-4/5 h-auto md:h-auto" />
+);
+
 function ShopLive() {
+  const state = useCatalogFilters();
+
+  // Turning a filter on swaps the editorial page for the results, and
+  // clearing swaps it back: start each at its top.
+  const wasActive = useRef(state.active);
+  useEffect(() => {
+    if (wasActive.current !== state.active) window.scrollTo({ top: 0 });
+    wasActive.current = state.active;
+  }, [state.active]);
+
+  return state.active ? <ShopResults state={state} /> : <ShopEditorial state={state} />;
+}
+
+/** The shop narrowed by category, brand, price or search. */
+function ShopResults({ state }: { state: CatalogFilterState }) {
+  return (
+    <main className="mt-19 space-y-6 px-4 pb-5 md:px-5">
+      <CatalogFilterHeader state={state} title="Shop" />
+      <CatalogBrowser
+        table="products"
+        state={state}
+        itemLabel="products"
+        gridClassName={PRODUCT_GRID}
+        renderItem={(product) => <ProductCard item={product} />}
+        skeleton={PRODUCT_SKELETON}
+      />
+    </main>
+  );
+}
+
+function ShopEditorial({ state }: { state: CatalogFilterState }) {
   // The newest products feed the featured slot and the carousel; the full
   // catalog loads in batches in the grid at the end of the page.
   const { data: products, isLoading, isError } = useQuery(getCatalogLead("products"));
@@ -150,13 +189,14 @@ function ShopLive() {
       </section>
 
       <section className="px-4 md:px-5">
-        <CatalogGrid
+        <CatalogBrowser
           table="products"
+          state={state}
           heading="All products"
           itemLabel="products"
-          gridClassName="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8 md:gap-x-5 xl:gap-x-8"
+          gridClassName={PRODUCT_GRID}
           renderItem={(product) => <ProductCard item={product} />}
-          skeleton={<LoadingSkeleton className="grid-cols-2" height="aspect-4/5 h-auto md:h-auto" />}
+          skeleton={PRODUCT_SKELETON}
         />
       </section>
     </main>
@@ -165,5 +205,19 @@ function ShopLive() {
 
 export default function Shop() {
   // Launch mode: no catalog queries, just the shop's launch page.
-  return LAUNCH_MODE ? <LaunchPage {...LAUNCH_PAGES.shop} /> : <ShopLive />;
+  // The live shop reads its filters from the URL, which needs a Suspense
+  // boundary for the build to prerender the page around it.
+  return LAUNCH_MODE ? (
+    <LaunchPage {...LAUNCH_PAGES.shop} />
+  ) : (
+    <Suspense
+      fallback={
+        <main className="mt-19 px-4 md:px-5">
+          <HeroSkeleton />
+        </main>
+      }
+    >
+      <ShopLive />
+    </Suspense>
+  );
 }

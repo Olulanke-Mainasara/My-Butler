@@ -33,9 +33,10 @@ import { cn, convertRawPriceToReadablePrice, invalidateTable } from "@/lib/utils
 
 const DEFAULT_COMMISSION_RATE = 10;
 
-// Same look as components/Shad-UI/input, for the native bank picker.
+// Same look as components/Shad-UI/input (and the dashboard's NativeSelect),
+// for the native bank picker.
 const selectClassName =
-  "flex h-10 w-full rounded-md border border-neutral-600 bg-transparent px-3 py-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-neutral-950 dark:ring-offset-neutral-950 dark:focus-visible:ring-neutral-300";
+  "flex h-10 w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 ring-offset-white transition-[border-color,box-shadow] duration-150 hover:border-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:border-neutral-600 dark:ring-offset-neutral-950 dark:focus-visible:ring-neutral-300 [&>option]:bg-lightSurface dark:[&>option]:bg-darkSurface";
 
 export function PaymentsSection() {
   const brand = useBrandProfile();

@@ -291,7 +291,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 const actionClass =
-  "inline-flex size-8 items-center justify-center rounded-full text-neutral-500 transition-[background-color,color,transform] duration-150 ease-out hover:bg-neutral-200/70 hover:text-neutral-900 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white";
+  "inline-flex size-8 items-center justify-center rounded-full text-neutral-500 transition-[background-color,color,transform,scale] duration-150 ease-out hover:bg-neutral-200/70 hover:text-neutral-900 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white";
 
 function AssistantMessage({
   message,
@@ -436,7 +436,7 @@ export function UnansweredRow({ onRetry }: { onRetry: () => void }) {
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-200/60 active:scale-[0.97] dark:border-neutral-700 dark:hover:bg-neutral-900"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-sm font-medium transition-[background-color,transform,scale] duration-150 ease-out hover:bg-neutral-200/60 active:scale-[0.97] dark:border-neutral-700 dark:hover:bg-neutral-900"
         >
           <RotateCcw className="size-3.5" />
           Get a reply
@@ -466,7 +466,7 @@ export function ErrorRow({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-200/60 active:scale-[0.97] dark:border-neutral-700 dark:hover:bg-neutral-900"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-sm font-medium transition-[background-color,transform,scale] duration-150 ease-out hover:bg-neutral-200/60 active:scale-[0.97] dark:border-neutral-700 dark:hover:bg-neutral-900"
         >
           <RotateCcw className="size-3.5" />
           Try again

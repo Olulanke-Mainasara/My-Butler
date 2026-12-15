@@ -94,7 +94,7 @@ export default function ProductCard({
               fill
               sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
               className={cn(
-                "object-cover transition-[transform,opacity] duration-700 ease-out group-hover:scale-[1.03]",
+                "object-cover transition-[transform,scale,opacity] duration-700 ease-out group-hover:scale-[1.03]",
                 second && "group-hover:opacity-0",
                 soldOut && "grayscale-[60%]",
               )}
@@ -105,7 +105,7 @@ export default function ProductCard({
                 alt=""
                 fill
                 sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                className="object-cover opacity-0 transition-[transform,opacity] duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
+                className="object-cover opacity-0 transition-[transform,scale,opacity] duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
               />
             )}
           </>

@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { useTransitionRouter } from "next-view-transitions";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import * as z from "zod";
 import Image from "next/image";
 
-import { Button } from "@/components/Shad-UI/button";
 import {
   Form,
   FormControl,
@@ -20,24 +19,17 @@ import {
 import { Input } from "@/components/Shad-UI/input";
 import { toast } from "sonner";
 import { Textarea } from "@/components/Shad-UI/textarea";
+import { NativeSelect } from "@/components/Custom-UI/Dashboard/NativeSelect";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/Shad-UI/card";
-import { Icons } from "@/components/Custom-UI/icons";
+  FormPage,
+  FormSection,
+  PreviewCard,
+  SubmitButton,
+} from "@/components/Custom-UI/Dashboard/FormLayout";
 import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { supabase } from "@/lib/supabase/client";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
-import {
-  generateItemSlug,
-  generateSlug,
-  invalidateTable,
-  newId,
-} from "@/lib/utils";
+import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
 import { collectionFormSchema } from "@/lib/forms/schemas";
 import { getCategories } from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
@@ -77,7 +69,7 @@ export function CollectionForm({ initialData }: { initialData?: Collection }) {
 
   async function onSubmit(data: CollectionFormValues) {
     if (!isEditMode && !uploadedImageName) {
-      toast.info("Please upload an image for the collection.");
+      toast.info("Upload a cover photo for the collection.");
       return;
     }
 
@@ -132,15 +124,11 @@ export function CollectionForm({ initialData }: { initialData?: Collection }) {
       invalidateTable(queryClient, "collections");
 
       if (isEditMode) {
-        toast.success("Collection updated successfully!");
+        toast.success("Collection saved.");
         router.push("/brand-dashboard/collections");
       } else {
-        toast.success("Collection created successfully!");
-        router.push(
-          `/brand-dashboard/products/new?collectionID=${
-            generateSlug(collectionData.name) + "/" + collectionData.id
-          }`,
-        );
+        toast.success("Collection created. Add its first product.");
+        router.push(`/brand-dashboard/products/new?collection=${collectionData.id}`);
       }
     } catch {
       toast.error(
@@ -151,39 +139,59 @@ export function CollectionForm({ initialData }: { initialData?: Collection }) {
     }
   }
 
-  return (
-    <Card className="bg-transparent dark:bg-transparent border-none xl:max-w-screen-sm">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardHeader className="px-0 pb-4 pt-0 text-center lg:text-left">
-            <CardTitle className="text-4xl">
-              {isEditMode ? "Edit Collection" : "Add New Collection"}
-            </CardTitle>
-            <CardDescription className="text-lg">
-              {isEditMode
-                ? "Update the details for this collection."
-                : "Create a new collection to organize and showcase your products"}
-            </CardDescription>
-          </CardHeader>
+  const [name, description, categoryId] = useWatch({
+    control: form.control,
+    name: ["name", "description", "category_id"],
+  });
+  const previewImage = uploadedImageName
+    ? supabase.storage.from(`collections/${brandProfile?.id}`).getPublicUrl(uploadedImageName).data
+        .publicUrl
+    : initialData?.display_image;
+  const categoryName = categories?.find((c) => c.id === Number(categoryId))?.name;
 
-          <CardContent className="space-y-6 p-0 pb-6">
+  const busy = form.formState.isSubmitting;
+  const submit = (
+    <SubmitButton
+      busy={busy}
+      idle={isEditMode ? "Save changes" : "Create collection"}
+      working={isEditMode ? "Saving" : "Creating"}
+    />
+  );
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <FormPage
+          back={{ href: "/brand-dashboard/collections", label: "Collections" }}
+          title={isEditMode ? "Edit collection." : "New collection."}
+          aside={isEditMode ? initialData.name : "A drop, a season, an occasion."}
+          saveBar={submit}
+          side={
+            <PreviewCard
+              image={previewImage}
+              imageAspect="aspect-4/3"
+              eyebrow={categoryName ?? "No category yet"}
+              title={name ?? ""}
+              placeholderTitle="Collection name"
+              lines={
+                description ? (
+                  <p className="line-clamp-3 text-sm text-neutral-500">{description}</p>
+                ) : null
+              }
+              footer={submit}
+            />
+          }
+        >
+          <FormSection title="The basics" description="Shown on the collection's page in the shop.">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Collection Name</FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="e.g., Summer 2024, Premium Series, Best Sellers"
-                      {...field}
-                      disabled={form.formState.isSubmitting}
-                    />
+                    <Input placeholder="e.g. Harmattan Drop, Sunday Best" {...field} disabled={busy} />
                   </FormControl>
-                  <FormDescription>
-                    Choose a descriptive name that represents this collection.
-                    This will be displayed to customers.
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -194,20 +202,17 @@ export function CollectionForm({ initialData }: { initialData?: Collection }) {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>
+                    Story <span className="font-normal text-neutral-500">(optional)</span>
+                  </FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Describe what makes this collection special, the theme, or the type of products it contains..."
-                      className="resize-none min-h-24 xl:text-base"
+                      placeholder="What ties these pieces together: the theme, the fabric, the moment it's for."
+                      className="min-h-28 resize-none xl:text-base"
                       {...field}
-                      disabled={form.formState.isSubmitting}
+                      disabled={busy}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Provide a compelling description that helps customers
-                    understand what this collection offers (optional but
-                    recommended).
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -220,86 +225,63 @@ export function CollectionForm({ initialData }: { initialData?: Collection }) {
                 <FormItem>
                   <FormLabel>Category</FormLabel>
                   <FormControl>
-                    <select
-                      className="flex h-10 w-full bg-transparent rounded-md border border-neutral-600 px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    <NativeSelect
                       value={field.value}
-                      onChange={(e) =>
-                        field.onChange(parseInt(e.target.value) || 0)
-                      }
+                      onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                       onBlur={field.onBlur}
                       name={field.name}
                       ref={field.ref}
-                      disabled={form.formState.isSubmitting}
+                      disabled={busy}
+                      wrapperClassName="sm:max-w-xs"
                     >
-                      <option value={0}>Select a category</option>
-                      {categories &&
-                        categories.map((category) => (
-                          <option key={category.id} value={category.id}>
-                            {category.name}
-                          </option>
-                        ))}
-                    </select>
+                      <option value={0} disabled>
+                        Choose a category
+                      </option>
+                      {categories?.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
                   </FormControl>
                   <FormDescription>
-                    Choose the category that best fits this collection.
+                    What most of it is. Shoppers filter collections by this.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
+          </FormSection>
 
-            <FormItem>
-              <FormLabel>Display Image</FormLabel>
-              {isEditMode &&
-                !uploadedImageName &&
-                initialData.display_image && (
-                  <div className="w-full max-w-xs aspect-video rounded-lg overflow-hidden bg-slate-100">
-                    <Image
-                      src={initialData.display_image}
-                      alt={initialData.name}
-                      width={400}
-                      height={225}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-              <ImageUpload
-                bucketName="collections"
-                path={brandProfile?.id || ""}
-                maxFiles={1}
-                maxFileSize={5 * 1000 * 1000} // 5 MB
-                onUploadSuccess={(imageNames) =>
-                  setUploadedImageName(imageNames[0])
-                }
-              />
-              <FormDescription>
-                {isEditMode
-                  ? "Upload a new image to replace the current one. Recommended size: 1200x600px or larger. Max file size: 5MB."
-                  : "Upload a banner or hero image for this collection. Recommended size: 1200x600px or larger. Max file size: 5MB."}
-              </FormDescription>
-            </FormItem>
-          </CardContent>
-
-          <CardFooter className="flex justify-center lg:justify-start px-0">
-            <Button
-              type="submit"
-              disabled={form.formState.isSubmitting}
-              className="w-full md:w-1/2 text-lg"
-            >
-              {form.formState.isSubmitting ? (
-                <span className="flex items-center gap-2">
-                  <Icons.spinner className="animate-spin" />
-                  {isEditMode ? "Saving" : "Creating Collection"}
-                </span>
-              ) : isEditMode ? (
-                "Save Changes"
-              ) : (
-                "Create Collection"
-              )}
-            </Button>
-          </CardFooter>
-        </form>
-      </Form>
-    </Card>
+          <FormSection
+            title="Cover photo"
+            description={
+              isEditMode
+                ? "Upload a new one to replace it. Wide works best, 1200 × 900 or larger, up to 5 MB."
+                : "Wide works best, 1200 × 900 or larger, up to 5 MB."
+            }
+          >
+            {isEditMode && !uploadedImageName && initialData.display_image && (
+              <div className="relative aspect-4/3 w-full max-w-sm overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900">
+                <Image
+                  src={initialData.display_image}
+                  alt={initialData.name}
+                  fill
+                  sizes="384px"
+                  className="object-cover"
+                />
+              </div>
+            )}
+            <ImageUpload
+              bucketName="collections"
+              path={brandProfile?.id || ""}
+              maxFiles={1}
+              maxFileSize={5 * 1000 * 1000} // 5 MB
+              onUploadSuccess={(imageNames) => setUploadedImageName(imageNames[0])}
+            />
+          </FormSection>
+        </FormPage>
+      </form>
+    </Form>
   );
 }

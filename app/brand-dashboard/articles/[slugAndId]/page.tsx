@@ -12,7 +12,7 @@ import {
   invalidateTable,
 } from "@/lib/utils";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
-import { Icons } from "@/components/Custom-UI/icons";
+import { FormSkeleton } from "@/components/Custom-UI/Dashboard/FormLayout";
 import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { supabase } from "@/lib/supabase/client";
 import { ArticleForm } from "../article-form";
@@ -55,9 +55,7 @@ export default function EditArticlePage() {
 
   if (!article) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
-      </div>
+      <FormSkeleton />
     );
   }
 
@@ -101,19 +99,19 @@ export default function EditArticlePage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <ArticleForm initialData={article} />
 
-      <div className="xl:max-w-screen-sm space-y-2 pt-6 border-t border-destructive/30">
-        <h3 className="text-lg font-semibold text-destructive">Danger Zone</h3>
-        <p className="text-sm opacity-70">
+      <section className="space-y-3 rounded-2xl border border-red-500/30 p-5 md:p-6 lg:mr-[21.5rem] xl:mr-[24.5rem]">
+        <h2 className="text-lg font-semibold tracking-tight">Delete this article</h2>
+        <p className="max-w-xl text-sm text-neutral-500">
           Deleting an article removes it permanently and cannot be undone.
         </p>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="destructive">
+            <Button variant="destructive" className="rounded-full">
               <Trash2 className="w-4 h-4" />
-              Delete Article
+              Delete article
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -132,7 +130,7 @@ export default function EditArticlePage() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </div>
+      </section>
     </div>
   );
 }

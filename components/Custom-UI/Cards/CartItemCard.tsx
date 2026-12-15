@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import ProductImageFallback from "../Placeholders/ProductImageFallback";
 
 const STEP_BUTTON =
-  "flex size-7 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-200 active:scale-90 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800";
+  "flex size-7 items-center justify-center rounded-full transition-[background-color,transform,scale] duration-150 ease-out hover:bg-neutral-200 active:scale-90 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800";
 
 const CartItemCard = ({
   cartItem,
