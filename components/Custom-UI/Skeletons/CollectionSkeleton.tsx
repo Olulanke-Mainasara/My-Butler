@@ -1,52 +1,54 @@
+const BLOCK = "animate-pulse bg-neutral-200 dark:bg-neutral-900";
+
+/**
+ * Product cards standing in for a collection's products while they load:
+ * the photo frame, then the name and price lines, laid out like ProductCard.
+ */
+export function CollectionProductsSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 md:gap-5" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i}>
+          <div className={`aspect-4/5 rounded-xl ${BLOCK}`} />
+          <div className="mt-3 flex items-start justify-between gap-3">
+            <div className={`h-4 w-3/5 rounded ${BLOCK}`} />
+            <div className={`h-4 w-16 rounded ${BLOCK}`} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A collection page while it loads, in the page's own layout: the photo
+ * half with the category, name and description at its foot, and the
+ * products half with its heading and a grid of cards.
+ */
 export function CollectionSkeleton() {
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section Skeleton */}
-      <div className="relative h-[70vh] bg-neutral-200 dark:bg-neutral-800 animate-pulse">
-        <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
-        <div className="absolute inset-0 flex items-center">
-          <div className="container mx-auto px-4">
-            <div className="max-w-2xl">
-              <div className="w-24 h-6 bg-white/20 rounded-full mb-4"></div>
-              <div className="h-16 bg-white/20 rounded-lg mb-6"></div>
-              <div className="w-40 h-12 bg-white/20 rounded-lg"></div>
-            </div>
+    <div
+      className="flex flex-col pt-14 xl:h-screen xl:flex-row"
+      role="status"
+      aria-label="Loading collection"
+    >
+      <div className={`relative h-[30vh] w-full xl:h-full xl:w-1/2 ${BLOCK}`}>
+        <div className="absolute inset-x-0 bottom-0 space-y-3 px-4 pb-4 md:px-5 md:pb-5">
+          <div className="flex items-center gap-3">
+            <div className="size-12 rounded-full bg-neutral-300 dark:bg-neutral-800" />
+            <div className="h-6 w-24 rounded-full bg-neutral-300 dark:bg-neutral-800" />
           </div>
+          <div className="h-10 w-3/5 rounded-lg bg-neutral-300 md:h-14 dark:bg-neutral-800" />
+          <div className="h-4 w-4/5 max-w-md rounded bg-neutral-300 dark:bg-neutral-800" />
         </div>
       </div>
 
-      <div className="p-4">
-        {/* Collection Info Skeleton */}
-        <div className="bg-neutral-100 dark:bg-neutral-900 rounded-xl p-8 md:p-12">
-          <div className="h-4 w-48 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse mb-4"></div>
-          <div className="h-8 w-64 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse mb-4"></div>
-          <div className="space-y-2">
-            <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse"></div>
-            <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse w-3/4"></div>
-            <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse w-1/2"></div>
-          </div>
-        </div>
-
-        {/* Collection Details Skeleton */}
-        <div className="py-16">
-          <div className="text-center mb-16 max-w-4xl mx-auto">
-            <div className="h-12 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse mb-4 mx-auto w-96"></div>
-            <div className="space-y-2">
-              <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse"></div>
-              <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse w-2/3 mx-auto"></div>
-            </div>
-          </div>
-
-          {/* Products Grid Skeleton */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
-            {[...Array(4)].map((_, index) => (
-              <div key={index} className="space-y-4">
-                <div className="aspect-square rounded-xl bg-neutral-200 dark:bg-neutral-800 animate-pulse"></div>
-                <div className="h-6 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse"></div>
-                <div className="h-8 w-20 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse"></div>
-              </div>
-            ))}
-          </div>
+      <div className="w-full px-4 pt-2 md:px-5 xl:w-1/2 xl:overflow-hidden">
+        <div className="space-y-2">
+          <h2 className="text-3xl font-semibold tracking-tighter text-neutral-300 md:text-4xl dark:text-neutral-700">
+            Products
+          </h2>
+          <CollectionProductsSkeleton />
         </div>
       </div>
     </div>

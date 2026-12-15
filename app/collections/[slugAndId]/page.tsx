@@ -7,7 +7,10 @@ import { getCollection, getProducts } from "@/lib/data/fetches";
 import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import { getItemId } from "@/lib/utils";
 import { usePathname } from "next/navigation";
-import { Icons } from "@/components/Custom-UI/icons";
+import {
+  CollectionProductsSkeleton,
+  CollectionSkeleton,
+} from "@/components/Custom-UI/Skeletons/CollectionSkeleton";
 import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import AddToBookmarks from "@/components/Custom-UI/Buttons/AddToBookmarks";
 
@@ -41,12 +44,10 @@ export default function CollectionPage() {
     );
   }
 
-  if (!collection || !products) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Icons.spinner className="w-6 h-6 animate-spin" /> Loading
-      </div>
-    );
+  // The whole page in outline until the collection arrives; after that its
+  // products fill in on their own.
+  if (!collection) {
+    return <CollectionSkeleton />;
   }
 
   return (
@@ -89,11 +90,19 @@ export default function CollectionPage() {
             </h2>
 
             {/* Products Grid */}
-            <div className="grid md:grid-cols-2 gap-4 md:gap-5">
-              {products?.map((product) => (
-                <ProductCard item={product} key={product.id} />
-              ))}
-            </div>
+            {!products ? (
+              <CollectionProductsSkeleton />
+            ) : products.length === 0 ? (
+              <p className="py-10 text-neutral-500">
+                No products in this collection yet.
+              </p>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-4 md:gap-5">
+                {products.map((product) => (
+                  <ProductCard item={product} key={product.id} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
