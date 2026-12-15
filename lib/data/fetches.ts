@@ -214,6 +214,27 @@ export const getProductForEdit = (productId: string) => {
   return supabase.from("products").select("*").eq("id", productId).single();
 };
 
+// A brand's own products for its dashboard, newest first, with what the
+// product table and the overview show.
+export const getBrandProducts = (brandId: string) => {
+  return supabase
+    .from("products")
+    .select(
+      "id, name, slug, price, stock_quantity, product_images, category_id, collection_id, free_shipping, rating, reviews_count, created_at",
+    )
+    .eq("brand_id", brandId)
+    .order("created_at", { ascending: false });
+};
+
+// Stock for every size and colour of a brand's products, for low-stock
+// warnings. Products with variants sell from these, not the product's stock.
+export const getBrandVariantStock = (brandId: string) => {
+  return supabase
+    .from("product_variants")
+    .select("id, product_id, size, color, stock_quantity, products!inner(brand_id)")
+    .eq("products.brand_id", brandId);
+};
+
 // Articles
 export const getArticles = (params: PageParams = {}) => {
   return paginate(supabase.from("news").select("*"), params);

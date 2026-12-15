@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { articleSchema } from "@/lib/forms/schemas";
 import { z } from "zod";
@@ -14,29 +14,23 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
-  FormDescription,
 } from "@/components/Shad-UI/form";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/Shad-UI/card";
+  ChipInput,
+  FormPage,
+  FormSection,
+  PreviewCard,
+  SubmitButton,
+} from "@/components/Custom-UI/Dashboard/FormLayout";
 
 import { Input } from "@/components/Shad-UI/input";
 import { Textarea } from "@/components/Shad-UI/textarea";
-import { Button } from "@/components/Shad-UI/button";
 import { toast } from "sonner";
-import { Icons } from "@/components/Custom-UI/icons";
 import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { useState } from "react";
 import { useTransitionRouter } from "next-view-transitions";
 import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
-import { Badge } from "@/components/Shad-UI/badge";
-import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Article } from "@/types/system-types/Article";
 
@@ -52,8 +46,6 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
     null,
   );
   const [tags, setTags] = useState<string[]>(initialData?.tags ?? []);
-  const [tagInput, setTagInput] = useState("");
-
   const form = useForm<FormValues, unknown, FormOutput>({
     resolver: zodResolver(articleSchema),
     defaultValues: initialData
@@ -75,28 +67,9 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
         },
   });
 
-  const handleAddTag = () => {
-    const trimmedTag = tagInput.trim();
-    if (trimmedTag && !tags.includes(trimmedTag)) {
-      setTags([...tags, trimmedTag]);
-      setTagInput("");
-    }
-  };
-
-  const handleRemoveTag = (tagToRemove: string) => {
-    setTags(tags.filter((tag) => tag !== tagToRemove));
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleAddTag();
-    }
-  };
-
   const onSubmit = async (data: FormOutput) => {
     if (!isEditMode && !uploadedImageName) {
-      toast.info("Please upload an image for the article.");
+      toast.info("Upload a cover photo for the article.");
       return;
     }
 
@@ -139,8 +112,8 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
       invalidateTable(queryClient, "news");
       toast.success(
         isEditMode
-          ? "Article updated successfully!"
-          : "Article published successfully!",
+          ? "Article saved."
+          : "Article published.",
       );
       router.push("/brand-dashboard/articles");
     } catch {
@@ -152,53 +125,48 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
     }
   };
 
+  const [title, description, readingTime] = useWatch({
+    control: form.control,
+    name: ["title", "description", "reading_time_minutes"],
+  });
+  const previewImage = uploadedImageName
+    ? supabase.storage.from(`news/${brandProfile?.id}`).getPublicUrl(uploadedImageName).data.publicUrl
+    : initialData?.display_image;
+
+  const busy = form.formState.isSubmitting;
+  const submit = (
+    <SubmitButton
+      busy={busy}
+      idle={isEditMode ? "Save changes" : "Publish article"}
+      working={isEditMode ? "Saving" : "Publishing"}
+    />
+  );
+
   return (
-    <Card className="bg-transparent dark:bg-transparent border-none xl:max-w-screen-sm">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardHeader className="px-0 pb-4 pt-0 text-center lg:text-left">
-            <CardTitle className="text-4xl">
-              {isEditMode ? "Edit Article" : "Publish new Article"}
-            </CardTitle>
-            <CardDescription className="text-lg">
-              {isEditMode
-                ? "Update the details for this article."
-                : "Fill in the details to publish a new article"}
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-6 p-0 pb-6">
-            <FormItem>
-              <FormLabel>Display Image</FormLabel>
-              {isEditMode &&
-                !uploadedImageName &&
-                initialData.display_image && (
-                  <div className="w-full max-w-xs aspect-video rounded-lg overflow-hidden bg-slate-100">
-                    <Image
-                      src={initialData.display_image}
-                      alt={initialData.title}
-                      width={400}
-                      height={225}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-              <ImageUpload
-                bucketName="news"
-                path={brandProfile?.id || ""}
-                maxFiles={1}
-                maxFileSize={5 * 1000 * 1000} // 5 MB
-                onUploadSuccess={(imageNames) =>
-                  setUploadedImageName(imageNames[0])
-                }
-              />
-              <FormDescription>
-                {isEditMode
-                  ? "Upload a new image to replace the current one."
-                  : "Upload an image for the article's display."}
-              </FormDescription>
-            </FormItem>
-
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <FormPage
+          back={{ href: "/brand-dashboard/articles", label: "Articles" }}
+          title={isEditMode ? "Edit article." : "New article."}
+          aside={isEditMode ? initialData.title : "Tell shoppers your story."}
+          saveBar={submit}
+          side={
+            <PreviewCard
+              image={previewImage}
+              imageAspect="aspect-video"
+              eyebrow={readingTime ? `${readingTime} min read` : undefined}
+              title={title ?? ""}
+              placeholderTitle="Article title"
+              lines={
+                description ? (
+                  <p className="line-clamp-3 text-sm text-neutral-500">{description}</p>
+                ) : null
+              }
+              footer={submit}
+            />
+          }
+        >
+          <FormSection title="The story">
             <FormField
               control={form.control}
               name="title"
@@ -206,53 +174,8 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="Article title"
-                      {...field}
-                      disabled={form.formState.isSubmitting}
-                    />
+                    <Input placeholder="e.g. How we dye a bolt of adire" {...field} disabled={busy} />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="author"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Author</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Author name"
-                      {...field}
-                      value={field.value ?? ""}
-                      disabled={form.formState.isSubmitting}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="author_bio"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Author Bio</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Brief author biography..."
-                      {...field}
-                      value={field.value ?? ""}
-                      disabled={form.formState.isSubmitting}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    A short description about the author (optional)
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -263,13 +186,35 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>
+                    Summary <span className="font-normal text-neutral-500">(optional)</span>
+                  </FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Short summary"
+                      placeholder="One or two lines shown under the title in News."
+                      className="min-h-20 xl:text-base"
                       {...field}
                       value={field.value ?? ""}
-                      disabled={form.formState.isSubmitting}
+                      disabled={busy}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="content"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Article</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Write it here. Markdown works: ## for a heading, **bold**, - for a list."
+                      className="min-h-80 font-mono text-sm leading-relaxed"
+                      {...field}
+                      disabled={busy}
                     />
                   </FormControl>
                   <FormMessage />
@@ -281,118 +226,102 @@ export function ArticleForm({ initialData }: { initialData?: Article }) {
               control={form.control}
               name="reading_time_minutes"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Reading Time (minutes)</FormLabel>
+                <FormItem className="sm:max-w-48">
+                  <FormLabel>Reading time (minutes)</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       min={1}
-                      placeholder="5"
+                      step={1}
                       {...field}
                       value={field.value ?? 5}
-                      onChange={(e) =>
-                        field.onChange(parseInt(e.target.value) || 5)
-                      }
-                      disabled={form.formState.isSubmitting}
+                      onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
+                      disabled={busy}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Estimated reading time in minutes
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
+          </FormSection>
 
-            <FormItem>
-              <FormLabel>Tags</FormLabel>
-              <div className="space-y-2">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Add a tag (e.g., Technology, Audio)"
-                    value={tagInput}
-                    onChange={(e) => setTagInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    disabled={form.formState.isSubmitting}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleAddTag}
-                    disabled={form.formState.isSubmitting}
-                  >
-                    Add
-                  </Button>
-                </div>
-                {tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {tags.map((tag) => (
-                      <Badge
-                        key={tag}
-                        variant="secondary"
-                        className="flex items-center gap-1"
-                      >
-                        {tag}
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveTag(tag)}
-                          className="ml-1 hover:text-destructive"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                )}
+          <FormSection
+            title="Cover photo"
+            description={
+              isEditMode
+                ? "Upload a new one to replace it. Wide photos work best, up to 5 MB."
+                : "Wide photos work best, up to 5 MB."
+            }
+          >
+            {isEditMode && !uploadedImageName && initialData.display_image && (
+              <div className="relative aspect-video w-full max-w-sm overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900">
+                <Image
+                  src={initialData.display_image}
+                  alt={initialData.title}
+                  fill
+                  sizes="384px"
+                  className="object-cover"
+                />
               </div>
-              <FormDescription>
-                Add tags to categorize your article (press Enter to add)
-              </FormDescription>
-            </FormItem>
+            )}
+            <ImageUpload
+              bucketName="news"
+              path={brandProfile?.id || ""}
+              maxFiles={1}
+              maxFileSize={5 * 1000 * 1000} // 5 MB
+              onUploadSuccess={(imageNames) => setUploadedImageName(imageNames[0])}
+            />
+          </FormSection>
+
+          <FormSection title="Byline" description="Who wrote it.">
+            <FormField
+              control={form.control}
+              name="author"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Author</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Name" {...field} disabled={busy} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}
-              name="content"
+              name="author_bio"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Content</FormLabel>
+                  <FormLabel>
+                    About the author <span className="font-normal text-neutral-500">(optional)</span>
+                  </FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Full article content in markdown format..."
-                      className="min-h-40"
+                      placeholder="e.g. Founder and head dyer at the studio."
+                      className="min-h-20"
                       {...field}
-                      disabled={form.formState.isSubmitting}
+                      value={field.value ?? ""}
+                      disabled={busy}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Write your article content in markdown format
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-          </CardContent>
+          </FormSection>
 
-          <CardFooter className="flex justify-center lg:justify-start px-0">
-            <Button
-              type="submit"
-              disabled={form.formState.isSubmitting}
-              className="w-full md:w-1/2 text-lg"
-            >
-              {form.formState.isSubmitting ? (
-                <span className="flex items-center gap-2">
-                  <Icons.spinner className="animate-spin" />
-                  {isEditMode ? "Saving" : "Publishing"}
-                </span>
-              ) : isEditMode ? (
-                "Save Changes"
-              ) : (
-                "Publish Article"
-              )}
-            </Button>
-          </CardFooter>
-        </form>
-      </Form>
-    </Card>
+          <FormSection title="Tags" description="Help shoppers find it, e.g. Adire, Behind the scenes.">
+            <ChipInput
+              label="Add a tag"
+              value={tags}
+              onChange={setTags}
+              placeholder="Type a tag and press Enter"
+              disabled={busy}
+            />
+          </FormSection>
+        </FormPage>
+      </form>
+    </Form>
   );
 }

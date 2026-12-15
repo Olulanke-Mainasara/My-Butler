@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useTransitionRouter } from "next-view-transitions";
+import { Link, useTransitionRouter } from "next-view-transitions";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import * as z from "zod";
 import Image from "next/image";
+import { Truck } from "lucide-react";
 
-import { Button } from "@/components/Shad-UI/button";
 import {
   Form,
   FormControl,
@@ -20,22 +20,22 @@ import {
 import { Input } from "@/components/Shad-UI/input";
 import { toast } from "sonner";
 import { Textarea } from "@/components/Shad-UI/textarea";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/Shad-UI/card";
 import { ImageUpload } from "@/components/Custom-UI/Cards/ImageUpload";
 import { Checkbox } from "@/components/Shad-UI/checkbox";
+import { NativeSelect } from "@/components/Custom-UI/Dashboard/NativeSelect";
+import {
+  FormPage,
+  FormSection,
+  PreviewCard,
+  SubmitButton,
+  ToggleRow,
+} from "@/components/Custom-UI/Dashboard/FormLayout";
+import { naira } from "@/components/Custom-UI/Dashboard/kit";
 import { supabase } from "@/lib/supabase/client";
 import { useBrandProfile } from "@/components/Providers/UserProvider";
 import { generateItemSlug, invalidateTable, newId } from "@/lib/utils";
 import { FeaturesInput } from "./features-input";
 import { SpecificationsInput } from "./specifications-input";
-import { Icons } from "@/components/Custom-UI/icons";
 import { productFormSchema } from "@/lib/forms/schemas";
 import { getCategories, getCollections } from "@/lib/data/fetches";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
@@ -53,12 +53,21 @@ import {
 type ProductFormValues = z.input<typeof productFormSchema>;
 type ProductFormOutput = z.output<typeof productFormSchema>;
 
+// A number input's value as the form keeps it: a number, or undefined while
+// the box is empty (so the schema says "Enter a price" rather than a type
+// error).
+const asNumber = (e: React.ChangeEvent<HTMLInputElement>) =>
+  Number.isNaN(e.target.valueAsNumber) ? undefined : e.target.valueAsNumber;
+
 export function ProductForm({
   initialData,
   initialVariants,
+  defaultCollectionId,
 }: {
   initialData?: Product;
   initialVariants?: ProductVariant[];
+  /** Pre-picks a collection, e.g. right after one was created. */
+  defaultCollectionId?: string;
 }) {
   const isEditMode = !!initialData;
   const router = useTransitionRouter();
@@ -102,10 +111,10 @@ export function ProductForm({
       : {
           name: "",
           description: "",
-          price: 0,
-          stock_quantity: 0,
+          price: undefined,
+          stock_quantity: undefined,
           category_id: 0,
-          collection_id: "",
+          collection_id: defaultCollectionId ?? "",
           features: [],
           specifications: {},
           free_shipping: false,
@@ -114,9 +123,23 @@ export function ProductForm({
         },
   });
 
+  const [name, price, categoryId, freeShipping] = useWatch({
+    control: form.control,
+    name: ["name", "price", "category_id", "free_shipping"],
+  });
+
+  // The preview's photo: the first new upload, else the saved cover.
+  const imageUrl = (imageName: string) =>
+    supabase.storage.from(`products/${brandProfile?.id}`).getPublicUrl(imageName).data
+      .publicUrl;
+  const previewImage = uploadedImageNames?.[0]
+    ? imageUrl(uploadedImageNames[0])
+    : initialData?.product_images?.[0];
+  const categoryName = categories?.find((c) => c.id === Number(categoryId))?.name;
+
   async function onSubmit(data: ProductFormOutput) {
     if (!isEditMode && !uploadedImageNames) {
-      toast.error("Please upload an image for the product.");
+      toast.error("Upload at least one photo of the product.");
       return;
     }
 
@@ -130,12 +153,7 @@ export function ProductForm({
       // Newly uploaded images replace the existing ones; if nothing new was
       // uploaded in edit mode, keep what's already there.
       const productImageUrls = uploadedImageNames
-        ? uploadedImageNames.map((imageName) => {
-            const { data } = supabase.storage
-              .from(`products/${brandProfile?.id}`)
-              .getPublicUrl(imageName);
-            return data.publicUrl;
-          })
+        ? uploadedImageNames.map(imageUrl)
         : (initialData?.product_images ?? []);
 
       // New products get their id here rather than from the DB default so
@@ -220,11 +238,7 @@ export function ProductForm({
 
       invalidateTable(queryClient, "products");
       invalidateTable(queryClient, "product_variants");
-      toast.success(
-        isEditMode
-          ? "Product updated successfully!"
-          : "Product added successfully!",
-      );
+      toast.success(isEditMode ? "Product saved." : "Product added to the shop.");
       router.push(`/brand-dashboard/products`);
     } catch {
       toast.error(
@@ -235,34 +249,54 @@ export function ProductForm({
     }
   }
 
-  return (
-    <Card className="bg-transparent dark:bg-transparent border-none xl:max-w-screen-sm">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardHeader className="px-0 pb-4 pt-0 text-center lg:text-left">
-            <CardTitle className="text-4xl">
-              {isEditMode ? "Edit Product" : "Add New Product"}
-            </CardTitle>
-            <CardDescription className="text-lg">
-              {isEditMode
-                ? "Update the details for this product."
-                : "Fill in the details to add a new product."}
-            </CardDescription>
-          </CardHeader>
+  const busy = form.formState.isSubmitting;
+  const submit = (
+    <SubmitButton
+      busy={busy}
+      idle={isEditMode ? "Save changes" : "Add product"}
+      working={isEditMode ? "Saving" : "Adding"}
+    />
+  );
 
-          <CardContent className="space-y-6 p-0 pb-6">
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <FormPage
+          back={{ href: "/brand-dashboard/products", label: "Products" }}
+          title={isEditMode ? "Edit product." : "New product."}
+          aside={isEditMode ? initialData.name : "What are you selling?"}
+          saveBar={submit}
+          side={
+            <PreviewCard
+              image={previewImage}
+              eyebrow={categoryName ?? "No category yet"}
+              title={name ?? ""}
+              placeholderTitle="Product name"
+              lines={
+                <p className="flex items-center gap-2 text-neutral-600 dark:text-neutral-300">
+                  <span className="font-semibold tabular-nums">
+                    {typeof price === "number" ? naira(price) : "₦—"}
+                  </span>
+                  {freeShipping ? (
+                    <span className="inline-flex items-center gap-1 text-sm text-neutral-500">
+                      <Truck className="size-3.5" /> Free delivery
+                    </span>
+                  ) : null}
+                </p>
+              }
+              footer={submit}
+            />
+          }
+        >
+          <FormSection title="The basics" description="What shoppers see first.">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Product Name</FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="Enter product name"
-                      {...field}
-                      disabled={form.formState.isSubmitting}
-                    />
+                    <Input placeholder="e.g. Indigo adire shirt" {...field} disabled={busy} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -277,58 +311,62 @@ export function ProductForm({
                   <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Enter product description"
-                      className="min-h-32 xl:text-base"
+                      placeholder="The fabric, the fit, how it's made, how to wear it."
+                      className="min-h-36 xl:text-base"
                       {...field}
-                      disabled={form.formState.isSubmitting}
+                      disabled={busy}
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+          </FormSection>
 
-            <FormItem>
-              <FormLabel>Product Images</FormLabel>
-              <FormDescription>
-                {isEditMode
-                  ? "Current images shown below. Upload new ones to replace them (the first will be the cover)."
-                  : "Upload images of the product (the first one will be the cover)."}
-              </FormDescription>
-              {isEditMode &&
-                !uploadedImageNames &&
-                initialData.product_images &&
-                initialData.product_images.length > 0 && (
-                  <div className="grid grid-cols-4 gap-3 pb-2">
-                    {initialData.product_images
-                      .slice(0, 4)
-                      .map((image, index) => (
-                        <div
-                          key={index}
-                          className="aspect-square rounded-lg overflow-hidden bg-slate-100"
-                        >
-                          <Image
-                            src={image || "/placeholder.svg"}
-                            alt={`${initialData.name} image ${index + 1}`}
-                            width={150}
-                            height={150}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      ))}
-                  </div>
-                )}
-              <ImageUpload
-                bucketName="products"
-                path={brandProfile?.id || ""}
-                maxFiles={5}
-                maxFileSize={5 * 1000 * 1000} // 5 MB
-                onUploadSuccess={(imageNames) =>
-                  setUploadedImageNames(imageNames)
-                }
-              />
-            </FormItem>
+          <FormSection
+            title="Photos"
+            description={
+              isEditMode
+                ? "Uploading new photos replaces the ones below. The first is the cover."
+                : "Up to 5, at most 5 MB each. The first is the cover."
+            }
+          >
+            {isEditMode &&
+              !uploadedImageNames &&
+              initialData.product_images &&
+              initialData.product_images.length > 0 && (
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+                  {initialData.product_images.slice(0, 5).map((image, index) => (
+                    <div
+                      key={index}
+                      className="relative aspect-4/5 overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900"
+                    >
+                      <Image
+                        src={image || "/placeholder.svg"}
+                        alt={`${initialData.name} photo ${index + 1}`}
+                        fill
+                        sizes="160px"
+                        className="object-cover"
+                      />
+                      {index === 0 ? (
+                        <span className="absolute top-2 left-2 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-black">
+                          Cover
+                        </span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              )}
+            <ImageUpload
+              bucketName="products"
+              path={brandProfile?.id || ""}
+              maxFiles={5}
+              maxFileSize={5 * 1000 * 1000} // 5 MB
+              onUploadSuccess={(imageNames) => setUploadedImageNames(imageNames)}
+            />
+          </FormSection>
 
+          <FormSection title="Price and stock">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
@@ -339,13 +377,19 @@ export function ProductForm({
                     <FormControl>
                       <Input
                         type="number"
+                        inputMode="decimal"
                         min={0}
                         step={0.01}
-                        placeholder="0.00"
-                        {...field}
-                        disabled={form.formState.isSubmitting}
+                        placeholder="25000"
+                        name={field.name}
+                        ref={field.ref}
+                        onBlur={field.onBlur}
+                        value={field.value ?? ""}
+                        onChange={(e) => field.onChange(asNumber(e))}
+                        disabled={busy}
                       />
                     </FormControl>
+                    <FormDescription>Drape&apos;s commission comes out of this.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -356,110 +400,149 @@ export function ProductForm({
                 name="stock_quantity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Stock Quantity</FormLabel>
+                    <FormLabel>In stock</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
+                        inputMode="numeric"
                         min={0}
                         step={1}
-                        placeholder="0"
-                        {...field}
-                        disabled={form.formState.isSubmitting}
+                        placeholder="10"
+                        name={field.name}
+                        ref={field.ref}
+                        onBlur={field.onBlur}
+                        value={field.value ?? ""}
+                        onChange={(e) => field.onChange(asNumber(e))}
+                        disabled={busy}
                       />
                     </FormControl>
-                    {variants.length > 0 && (
-                      <FormDescription>
-                        Not used while the product has variants: each one has
-                        its own stock.
-                      </FormDescription>
-                    )}
+                    <FormDescription>
+                      {variants.length > 0
+                        ? "Not used while the product has sizes or colours: each has its own stock."
+                        : "Goes down by itself as it sells."}
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
 
-            <FormItem>
-              <FormLabel>Sizes and colours</FormLabel>
-              <FormDescription>
-                Add a row for each size and colour you sell, with its own
-                stock. Leave the price empty to use the product&apos;s price.
-                Customers must pick one before adding to cart.
-              </FormDescription>
-              <VariantsInput
-                value={variants}
-                onChange={setVariants}
-                disabled={form.formState.isSubmitting}
-              />
-            </FormItem>
-
             <FormField
               control={form.control}
-              name="category_id"
+              name="free_shipping"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
-                  <FormControl>
-                    <select
-                      className="flex h-10 w-full bg-transparent rounded-md border border-neutral-600 px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                      {...field}
-                      disabled={form.formState.isSubmitting}
-                    >
-                      <option value={0}>Select a category</option>
-                      {categories &&
-                        categories.map((category) => (
+                  <ToggleRow
+                    title="Free delivery"
+                    description="Your delivery fee isn't charged when every item a customer buys from you has this."
+                    control={
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          disabled={busy}
+                        />
+                      </FormControl>
+                    }
+                  />
+                </FormItem>
+              )}
+            />
+          </FormSection>
+
+          <FormSection
+            title="Sizes and colours"
+            description="Add a row for each size and colour you sell, with its own stock. Leave the price empty to use the product's price. Shoppers pick one before adding to cart."
+          >
+            <VariantsInput value={variants} onChange={setVariants} disabled={busy} />
+          </FormSection>
+
+          <FormSection
+            title="Where it shows"
+            description="The category decides which shop filter and homepage tile the product appears under."
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="category_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Category</FormLabel>
+                    <FormControl>
+                      <NativeSelect
+                        name={field.name}
+                        ref={field.ref}
+                        onBlur={field.onBlur}
+                        value={field.value ?? 0}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                        disabled={busy}
+                      >
+                        <option value={0} disabled>
+                          Choose a category
+                        </option>
+                        {categories?.map((category) => (
                           <option key={category.id} value={category.id}>
                             {category.name}
                           </option>
                         ))}
-                    </select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                      </NativeSelect>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="collection_id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Collection</FormLabel>
-                  <FormControl>
-                    <select
-                      className="flex h-10 w-full bg-transparent rounded-md border border-neutral-600 px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                      {...field}
-                      disabled={form.formState.isSubmitting}
-                    >
-                      <option value={0}>Select a category</option>
-                      {collections &&
-                        collections.map((collection) => (
+              <FormField
+                control={form.control}
+                name="collection_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      Collection <span className="font-normal text-neutral-500">(optional)</span>
+                    </FormLabel>
+                    <FormControl>
+                      <NativeSelect
+                        name={field.name}
+                        ref={field.ref}
+                        onBlur={field.onBlur}
+                        value={field.value ?? ""}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        disabled={busy}
+                      >
+                        <option value="">Not in a collection</option>
+                        {collections?.map((collection) => (
                           <option key={collection.id} value={collection.id}>
                             {collection.name}
                           </option>
                         ))}
-                    </select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                      </NativeSelect>
+                    </FormControl>
+                    <FormDescription>
+                      <Link
+                        href="/brand-dashboard/collections/new"
+                        className="underline underline-offset-4 hover:text-current"
+                      >
+                        Create a collection
+                      </Link>
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </FormSection>
 
+          <FormSection title="Details" description="Shown on the product page, under the description.">
             <FormField
               control={form.control}
               name="features"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Product Features</FormLabel>
+                  <FormLabel>Features</FormLabel>
                   <FormControl>
-                    <FeaturesInput
-                      value={field.value ?? null}
-                      onChange={field.onChange}
-                    />
+                    <FeaturesInput value={field.value ?? null} onChange={field.onChange} />
                   </FormControl>
-                  <FormDescription>
-                    Add key features of the product.
-                  </FormDescription>
+                  <FormDescription>Short points, e.g. &quot;Hand-dyed in Abeokuta&quot;.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -470,125 +553,71 @@ export function ProductForm({
               name="specifications"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Product Specifications</FormLabel>
+                  <FormLabel>Specifications</FormLabel>
                   <FormControl>
                     <SpecificationsInput
                       value={field.value ?? {}}
                       onChange={(newSpecs) => field.onChange(newSpecs)}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Add technical specifications as key-value pairs.
-                  </FormDescription>
+                  <FormDescription>At least one, e.g. Material: 100% cotton.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
+          </FormSection>
 
-            {/* Trust Badge Section */}
-            <div className="space-y-4 pt-4 border-t">
-              <h3 className="text-lg font-semibold">Trust Badges & Policies</h3>
-
+          <FormSection title="Returns and warranty" description="Shown as badges on the product page. 0 means none.">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
-                name="free_shipping"
+                name="return_days"
                 render={({ field }) => (
-                  <FormItem className="flex items-center space-x-2">
+                  <FormItem>
+                    <FormLabel>Returns window (days)</FormLabel>
                     <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        disabled={form.formState.isSubmitting}
+                      <Input
+                        type="number"
+                        min={0}
+                        step={1}
+                        placeholder="0"
+                        {...field}
+                        value={field.value ?? 0}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        disabled={busy}
                       />
                     </FormControl>
-                    <FormLabel className="mt-0!">
-                      Free Shipping Available
-                    </FormLabel>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="warranty_years"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Warranty (years)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          min={0}
-                          step={1}
-                          placeholder="0"
-                          {...field}
-                          value={field.value ?? 0}
-                          onChange={(e) =>
-                            field.onChange(parseInt(e.target.value) || 0)
-                          }
-                          disabled={form.formState.isSubmitting}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        Warranty duration (0 for no warranty)
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="return_days"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Return Policy (days)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          min={0}
-                          step={1}
-                          placeholder="0"
-                          {...field}
-                          value={field.value ?? 0}
-                          onChange={(e) =>
-                            field.onChange(parseInt(e.target.value) || 0)
-                          }
-                          disabled={form.formState.isSubmitting}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        Return window (0 for no returns)
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              <FormField
+                control={form.control}
+                name="warranty_years"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Warranty (years)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={0}
+                        step={1}
+                        placeholder="0"
+                        {...field}
+                        value={field.value ?? 0}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        disabled={busy}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-          </CardContent>
-
-          <CardFooter className="flex justify-center lg:justify-start px-0">
-            <Button
-              type="submit"
-              disabled={form.formState.isSubmitting}
-              className="w-full md:w-1/2 text-lg"
-            >
-              {form.formState.isSubmitting ? (
-                <span className="flex items-center gap-2">
-                  <Icons.spinner className="animate-spin" />
-                  {isEditMode ? "Saving" : "Adding"}
-                </span>
-              ) : isEditMode ? (
-                "Save Changes"
-              ) : (
-                "Add Product"
-              )}
-            </Button>
-          </CardFooter>
-        </form>
-      </Form>
-    </Card>
+          </FormSection>
+        </FormPage>
+      </form>
+    </Form>
   );
 }

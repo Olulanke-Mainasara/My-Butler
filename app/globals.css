@@ -14,6 +14,11 @@
   --color-darkLine: #222222;
   --color-brandDark: #65d1fd;
   --color-brandLight: #008cba;
+  /* Dashboard chart marks. brandDark is too light for a bar on black, so
+     dark mode uses a deeper sky that passes the dataviz lightness and
+     contrast checks against darkSurface. */
+  --color-chartLight: #008cba;
+  --color-chartDark: #24abe0;
 
   --breakpoint-xs: 320px;
 
@@ -99,6 +104,17 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
     --width: 300px;
     --height: 300px;
+  }
+
+  /* Chart marks and gridlines, as variables so Recharts can use them as
+     SVG fill and stroke values. */
+  :root {
+    --chart-series: var(--color-chartLight);
+    --chart-grid: var(--color-lightLine);
+  }
+  .dark {
+    --chart-series: var(--color-chartDark);
+    --chart-grid: var(--color-darkLine);
   }
 
   .dark {

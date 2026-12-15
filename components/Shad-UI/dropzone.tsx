@@ -61,12 +61,12 @@ const Dropzone = ({
       <div
         {...getRootProps({
           className: cn(
-            "border-2 border-gray-300 rounded-lg p-6 text-center bg-white transition-colors duration-300 dark:bg-neutral-950",
+            "border-2 border-neutral-300 rounded-lg p-6 text-center bg-white transition-colors duration-300 dark:border-neutral-700 dark:bg-neutral-950",
             className,
             isSuccess ? "border-solid" : "border-dashed",
             isActive &&
-              "border-primary bg-neutral-900/10' dark:bg-neutral-50/10",
-            isInvalid && "border-destructive bg-red-500/10' dark:bg-red-900/10"
+              "border-neutral-900 bg-neutral-900/10 dark:border-neutral-100 dark:bg-neutral-50/10",
+            isInvalid && "border-red-500 bg-red-500/10 dark:bg-red-900/10"
           ),
         })}
       >

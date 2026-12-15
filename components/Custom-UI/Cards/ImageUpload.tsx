@@ -50,11 +50,12 @@ export const ImageUpload = ({
   }, [onUploadSuccess, uploadedNames]);
 
   return (
-    <div className="w-full p-10 md:p-20 bg-neutral-900 rounded-lg">
-      <Dropzone {...props}>
-        <DropzoneEmptyState />
-        <DropzoneContent />
-      </Dropzone>
-    </div>
+    <Dropzone
+      {...props}
+      className="w-full rounded-2xl bg-neutral-50 px-6 py-10 hover:border-neutral-400 dark:bg-neutral-950 dark:hover:border-neutral-500"
+    >
+      <DropzoneEmptyState />
+      <DropzoneContent />
+    </Dropzone>
   );
 };

@@ -55,13 +55,19 @@ export const collectionFormSchema = z.object({
   display_image: z.string().optional(),
 });
 
+// Number inputs hand the form a number (see the product form's onChange),
+// or undefined while empty, which reads as "required" rather than a type
+// error. A product doesn't have to be in a collection: "" means none.
 export const productFormSchema = z.object({
-  name: z.string().min(1, "Product name is required"),
-  description: z.string().min(1, "Description is required"),
-  price: z.number().min(0, "Price must be a positive number"),
-  stock_quantity: z.number().min(0, "Stock quantity must be non-negative"),
-  category_id: z.number().min(1, "Please select a category"),
-  collection_id: z.uuid().optional(),
+  name: z.string().trim().min(1, "Give the product a name."),
+  description: z.string().trim().min(1, "Describe the product."),
+  price: z.number({ error: "Enter a price." }).min(0, "The price can't be negative."),
+  stock_quantity: z
+    .number({ error: "Enter how many you have." })
+    .int("Stock is a whole number.")
+    .min(0, "Stock can't be negative."),
+  category_id: z.number({ error: "Choose a category." }).min(1, "Choose a category."),
+  collection_id: z.union([z.uuid(), z.literal("")]).optional(),
   features: z.array(z.string(), "At least one feature is required."),
   specifications: z
     .record(z.string(), z.string().min(1, "Value is required"))
@@ -189,3 +195,4 @@ export const deliveryFeeSchema = z.object({
     .min(0, { message: "The fee can't be negative." })
     .max(100_000, { message: "The fee can be at most ₦100,000." }),
 });
+
