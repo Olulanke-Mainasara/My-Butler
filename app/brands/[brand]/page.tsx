@@ -7,7 +7,7 @@ import ProductCard from "@/components/Custom-UI/Cards/ProductCard";
 import BrandLoadingSkeleton from "@/components/Custom-UI/Skeletons/BrandLoadingSkeleton";
 import { ItemUnavailable } from "@/components/Custom-UI/Placeholders/ItemUnavailable";
 import { getBrand } from "@/lib/data/fetches";
-import { normalizeAndFormatPhoneNumber, safeExternalUrl } from "@/lib/utils";
+import { normalizeAndFormatPhoneNumber, phoneHref, safeExternalUrl } from "@/lib/utils";
 import {
   Globe,
   MapPin,
@@ -112,10 +112,14 @@ function BrandMeta({ brand }: { brand: Brand }) {
         </a>
       )}
       {brand.contact && (
-        <span className="flex items-center gap-1.5">
+        // A link so a tap on a phone starts the call.
+        <a
+          href={phoneHref(brand.contact) ?? undefined}
+          className="flex items-center gap-1.5 transition-colors hover:text-current"
+        >
           <Phone size={16} />
           {normalizeAndFormatPhoneNumber(brand.contact)}
-        </span>
+        </a>
       )}
     </div>
   );

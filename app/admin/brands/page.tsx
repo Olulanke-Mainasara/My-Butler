@@ -41,7 +41,7 @@ import {
 } from "@/lib/data/fetches";
 import { setBrandCommission, updateBrandStatus } from "@/lib/data/mutations";
 import { supabase } from "@/lib/supabase/client";
-import { invalidateTable, safeExternalUrl } from "@/lib/utils";
+import { invalidateTable, phoneHref, safeExternalUrl } from "@/lib/utils";
 import type { Brand } from "@/types/system-types/Brand";
 
 const DEFAULT_COMMISSION_RATE = 10;
@@ -294,7 +294,7 @@ function BrandDetail({ brand, payout, stats }: { brand: Brand; payout?: Payout; 
             {brand.contact ? (
               <li className="flex items-center gap-2">
                 <Phone className="size-4 text-neutral-400" />
-                <a href={`tel:${brand.contact}`} className="hover:underline">
+                <a href={phoneHref(brand.contact) ?? undefined} className="hover:underline">
                   {brand.contact}
                 </a>
               </li>

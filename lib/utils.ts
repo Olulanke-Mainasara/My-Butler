@@ -233,6 +233,19 @@ export function normalizeAndFormatPhoneNumber(input: string | null) {
 }
 
 /**
+ * A tel: link for a phone number as people type it ("0818 244 5786",
+ * "+234-818-244-5786"): spaces and dashes go, and a local Nigerian number
+ * gets +234 so it dials from abroad too. Null when there's nothing to dial.
+ */
+export function phoneHref(input: string | null | undefined): string | null {
+  if (!input) return null;
+  let cleaned = input.replace(/[^\d+]/g, "");
+  if (/^0\d{10}$/.test(cleaned)) cleaned = "+234" + cleaned.slice(1);
+  if (/^234\d{10}$/.test(cleaned)) cleaned = "+" + cleaned;
+  return /\d{7,}/.test(cleaned) ? `tel:${cleaned}` : null;
+}
+
+/**
  * Converts a raw date string to a readable date string.
  *
  * The function takes a raw date string (in the format of "YYYY-MM-DDTHH:MM:SS.SSSZ") and

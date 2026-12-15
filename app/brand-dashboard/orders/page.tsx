@@ -34,7 +34,7 @@ import {
 import { getBrandOrderItems, getBrandProducts } from "@/lib/data/fetches";
 import { cancelOrderItems, updateOrderItemStatus } from "@/lib/data/mutations";
 import { supabase } from "@/lib/supabase/client";
-import { invalidateTable } from "@/lib/utils";
+import { invalidateTable, phoneHref } from "@/lib/utils";
 
 type Address = {
   fullName?: string;
@@ -223,7 +223,7 @@ export default function BrandOrdersPage() {
                         {address.phone ? (
                           <p className="flex items-center gap-1.5 md:justify-end">
                             <Phone className="size-3.5 text-neutral-400" />
-                            <a href={`tel:${address.phone}`} className="hover:underline">
+                            <a href={phoneHref(address.phone) ?? undefined} className="hover:underline">
                               {address.phone}
                             </a>
                           </p>
