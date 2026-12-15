@@ -40,6 +40,7 @@ import {
   Stars,
   UserCircle,
   Package,
+  Settings,
 } from "lucide-react";
 import {
   GiNewspaper,
@@ -106,6 +107,9 @@ const groupedNavigation = [
         url: "/notifications",
         icon: <BellIcon />,
       },
+      // Admins have no customer profile, so theirs opens /admin/settings
+      // instead (see settingsUrl below).
+      { id: "4-5", title: "Settings", url: "/profile/settings", icon: <Settings /> },
     ],
   },
 ];
@@ -123,6 +127,8 @@ export function AppSidebar() {
   // for accounts actually in that table, regardless of which profile
   // context they're otherwise using.
   const { isAdmin } = useIsAdmin(user?.id);
+  const linkUrl = (link: { id: string; url: string }) =>
+    link.id === "4-5" && isAdmin ? "/admin/settings" : link.url;
 
   const handleSignout = async () => {
     // Only this device. signOut() with no scope ends every session the
@@ -161,7 +167,8 @@ export function AppSidebar() {
             <SidebarGroupContent>
               <SidebarMenu className="gap-1">
                 {group.links.map((link) => {
-                  const active = pathname === link.url;
+                  const url = linkUrl(link);
+                  const active = pathname === url;
                   return (
                     <SidebarMenuItem key={link.title}>
                       <SidebarMenuButton
@@ -170,10 +177,10 @@ export function AppSidebar() {
                         size={"default"}
                         onClick={() => {
                           toggleSidebar();
-                          router.push(`${link.url}`);
+                          router.push(url);
                         }}
                       >
-                        <Link href={link.url}>
+                        <Link href={url}>
                           <span
                             className={`shrink-0 ${
                               active
