@@ -21,7 +21,7 @@ export default function ButlerLayout({
         {customerProfile && (
           <SidebarTrigger
             aria-label="Your chats"
-            className="absolute top-3.5 right-3 z-50 inline-flex size-9 items-center justify-center rounded-full bg-lightBackground transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-200/70 active:scale-[0.94] md:right-4 dark:bg-darkBackground dark:hover:bg-neutral-900"
+            className="absolute top-3.5 right-3 z-50 inline-flex size-9 items-center justify-center rounded-full bg-lightBackground transition-[background-color,transform,scale] duration-150 ease-out hover:bg-neutral-200/70 active:scale-[0.94] md:right-4 dark:bg-darkBackground dark:hover:bg-neutral-900"
           >
             <PanelRight className="size-5" />
           </SidebarTrigger>

@@ -87,7 +87,7 @@ export default function ArticleCard({
           <span className="line-clamp-2 decoration-1 underline-offset-4 group-hover:underline">
             {item.title}
           </span>
-          <ArrowUpRight className="mt-1 size-4 shrink-0 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+          <ArrowUpRight className="mt-1 size-4 shrink-0 opacity-0 transition-[opacity,transform,translate] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
         </p>
         {item.description && (
           <p className="line-clamp-2 text-sm text-neutral-600 dark:text-neutral-400">

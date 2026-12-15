@@ -156,7 +156,7 @@ function AttachmentAction({
       data-slot="attachment-action"
       type={type}
       className={cn(
-        "inline-flex size-6 items-center justify-center rounded-full bg-neutral-900/80 text-white transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-900 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 [&_svg]:size-3.5",
+        "inline-flex size-6 items-center justify-center rounded-full bg-neutral-900/80 text-white transition-[background-color,transform,scale] duration-150 ease-out hover:bg-neutral-900 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 [&_svg]:size-3.5",
         className,
       )}
       {...props}

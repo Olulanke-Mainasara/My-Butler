@@ -79,7 +79,7 @@ const BrandCard = ({
       <div className="mt-2 space-y-1 px-1">
         <p className="flex items-center gap-1.5 font-display text-xl font-semibold tracking-tight">
           <span className="truncate">{item.name}</span>
-          <ArrowUpRight className="size-4 shrink-0 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+          <ArrowUpRight className="size-4 shrink-0 opacity-0 transition-[opacity,transform,translate] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
         </p>
         {item.location && (
           <p className="flex items-center gap-1 text-sm text-neutral-500">

@@ -271,7 +271,7 @@ const BrandPage = () => {
         <div className="flex items-center gap-4 px-4 py-3 md:px-10">
           <div
             aria-hidden={!compact}
-            className={`hidden min-w-0 items-center gap-3 transition-[opacity,transform,max-width] duration-300 ease-out md:flex ${
+            className={`hidden min-w-0 items-center gap-3 transition-[opacity,transform,translate,max-width] duration-300 ease-out md:flex ${
               compact
                 ? "max-w-md translate-y-0 opacity-100"
                 : "pointer-events-none max-w-0 -translate-y-1 opacity-0"

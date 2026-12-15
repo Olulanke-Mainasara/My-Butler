@@ -94,7 +94,7 @@ function ProductTypeCard({ name, slug, image }: ProductType) {
       <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
       <p className="absolute bottom-4 left-4 flex items-center gap-1.5 font-display text-xl font-medium text-white md:text-2xl">
         {name}
-        <ArrowUpRight className="size-5 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+        <ArrowUpRight className="size-5 opacity-0 transition-[opacity,transform,translate] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
       </p>
     </Link>
   );

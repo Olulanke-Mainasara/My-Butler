@@ -68,7 +68,7 @@ function HeroSlide({ slide, first }: { slide: Slide; first: boolean }) {
 }
 
 const ROUND =
-  "flex size-10 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white transition-[background-color,transform] duration-150 ease-out hover:bg-black/70 active:scale-90 disabled:opacity-40";
+  "flex size-10 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white transition-[background-color,transform,scale] duration-150 ease-out hover:bg-black/70 active:scale-90 disabled:opacity-40";
 
 const HeroSection = ({
   collections,

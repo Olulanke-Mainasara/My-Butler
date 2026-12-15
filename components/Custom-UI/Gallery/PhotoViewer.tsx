@@ -85,7 +85,7 @@ function ViewerButton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 active:scale-[0.97] disabled:opacity-50 [&_svg]:size-4",
+        "inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-medium text-white transition-[background-color,transform,scale] duration-150 ease-out hover:bg-white/15 active:scale-[0.97] disabled:opacity-50 [&_svg]:size-4",
         tone === "danger" && "hover:bg-red-500/25 hover:text-red-100",
       )}
       {...props}
@@ -204,7 +204,7 @@ export function PhotoViewer({
               </div>
               <DialogClose
                 aria-label="Close"
-                className="inline-flex size-10 items-center justify-center rounded-full bg-white/10 transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 active:scale-90"
+                className="inline-flex size-10 items-center justify-center rounded-full bg-white/10 transition-[background-color,transform,scale] duration-150 ease-out hover:bg-white/15 active:scale-90"
               >
                 <X className="size-5" />
               </DialogClose>
@@ -252,7 +252,7 @@ export function PhotoViewer({
                       onClick={() => go(step)}
                       tabIndex={hidden ? -1 : 0}
                       className={cn(
-                        "absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-[background-color,opacity,transform] duration-200 ease-out hover:bg-white/20 active:scale-90",
+                        "absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-[background-color,opacity,transform,translate,scale] duration-200 ease-out hover:bg-white/20 active:scale-90",
                         step === -1 ? "left-4" : "right-4",
                         hidden && "pointer-events-none opacity-0",
                       )}

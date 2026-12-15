@@ -29,7 +29,7 @@ import { ProductSkeleton } from "@/components/Custom-UI/Skeletons/ProductSkeleto
 import { ProductReviews } from "./product-reviews";
 
 const STEP =
-  "flex size-9 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-100 active:scale-90 disabled:opacity-30 dark:hover:bg-neutral-800";
+  "flex size-9 items-center justify-center rounded-full transition-[background-color,transform,scale] duration-150 ease-out hover:bg-neutral-100 active:scale-90 disabled:opacity-30 dark:hover:bg-neutral-800";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -139,7 +139,7 @@ export default function ProductPage() {
                   type="button"
                   aria-label="Previous photo"
                   onClick={() => step(-1)}
-                  className="absolute left-4 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black opacity-100 shadow-sm transition-[opacity,transform] duration-200 ease-out active:scale-90 lg:opacity-0 lg:group-hover:opacity-100"
+                  className="absolute left-4 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black opacity-100 shadow-sm transition-[opacity,transform,translate,scale] duration-200 ease-out active:scale-90 lg:opacity-0 lg:group-hover:opacity-100"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
@@ -147,7 +147,7 @@ export default function ProductPage() {
                   type="button"
                   aria-label="Next photo"
                   onClick={() => step(1)}
-                  className="absolute right-4 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black opacity-100 shadow-sm transition-[opacity,transform] duration-200 ease-out active:scale-90 lg:opacity-0 lg:group-hover:opacity-100"
+                  className="absolute right-4 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black opacity-100 shadow-sm transition-[opacity,transform,translate,scale] duration-200 ease-out active:scale-90 lg:opacity-0 lg:group-hover:opacity-100"
                 >
                   <ChevronRight className="size-5" />
                 </button>

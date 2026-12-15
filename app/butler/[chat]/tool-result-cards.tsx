@@ -97,7 +97,7 @@ function ResultRow({ children }: { children: React.ReactNode }) {
           onClick={() => scrollBy(side === "start" ? -1 : 1)}
           tabIndex={edges[side] ? 0 : -1}
           className={cn(
-            "absolute top-[calc(50%-1.5rem)] hidden size-8 -translate-y-1/2 items-center justify-center rounded-full border border-lightLine bg-lightSurface text-neutral-900 shadow-sm transition-[opacity,scale] duration-200 ease-out active:scale-90 dark:border-darkLine dark:bg-darkSurface dark:text-neutral-100 [@media(hover:hover)_and_(pointer:fine)]:flex",
+            "absolute top-[calc(50%-1.5rem)] hidden size-8 -translate-y-1/2 items-center justify-center rounded-full border border-lightLine bg-lightSurface text-neutral-900 shadow-sm transition-[opacity,scale,translate] duration-200 ease-out active:scale-90 dark:border-darkLine dark:bg-darkSurface dark:text-neutral-100 [@media(hover:hover)_and_(pointer:fine)]:flex",
             side === "start" ? "-left-3" : "-right-3",
             edges[side]
               ? "opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"
@@ -138,7 +138,7 @@ function ResultCard({
       prefetch={false}
       style={animate ? { animationDelay: `${index * STAGGER_MS}ms` } : undefined}
       className={cn(
-        "group/card flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-lightLine bg-lightSurface transition-[transform,border-color] duration-150 ease-out hover:border-neutral-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 sm:w-44 dark:border-darkLine dark:bg-darkSurface dark:hover:border-neutral-700",
+        "group/card flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-lightLine bg-lightSurface transition-[transform,scale,border-color] duration-150 ease-out hover:border-neutral-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 sm:w-44 dark:border-darkLine dark:bg-darkSurface dark:hover:border-neutral-700",
         animate && "animate-card-in",
       )}
     >
@@ -173,7 +173,7 @@ function ResultCard({
             </div>
           )}
         </div>
-        <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-neutral-400 transition-[transform,color] duration-200 ease-out group-hover/card:-translate-y-0.5 group-hover/card:translate-x-0.5 group-hover/card:text-neutral-900 dark:group-hover/card:text-white" />
+        <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-neutral-400 transition-[transform,translate,color] duration-200 ease-out group-hover/card:-translate-y-0.5 group-hover/card:translate-x-0.5 group-hover/card:text-neutral-900 dark:group-hover/card:text-white" />
       </div>
     </Link>
   );

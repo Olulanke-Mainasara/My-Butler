@@ -73,7 +73,7 @@ function ToolButton({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-full px-2.5 text-xs font-semibold tabular-nums transition-[background-color,color,transform] duration-150 ease-out active:scale-90 [&_svg]:size-[18px]",
+        "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-full px-2.5 text-xs font-semibold tabular-nums transition-[background-color,color,transform,scale] duration-150 ease-out active:scale-90 [&_svg]:size-[18px]",
         pressed
           ? "bg-white text-black"
           : "text-white hover:bg-white/15",
@@ -236,7 +236,7 @@ export function Viewfinder({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="h-11 rounded-full px-5 text-sm font-medium text-white ring-1 ring-white/30 transition-[background-color,transform] duration-150 ease-out hover:bg-white/10 active:scale-[0.97]"
+              className="h-11 rounded-full px-5 text-sm font-medium text-white ring-1 ring-white/30 transition-[background-color,transform,scale] duration-150 ease-out hover:bg-white/10 active:scale-[0.97]"
             >
               Choose a photo
             </button>
@@ -283,7 +283,7 @@ export function Viewfinder({
           onClick={pressShutter}
           disabled={!ready}
           aria-label={countdown !== null ? "Cancel timer" : "Take photo"}
-          className="group flex size-20 items-center justify-center rounded-full border-4 border-white transition-[transform,opacity] duration-150 ease-out active:scale-95 disabled:opacity-40"
+          className="group flex size-20 items-center justify-center rounded-full border-4 border-white transition-[transform,scale,opacity] duration-150 ease-out active:scale-95 disabled:opacity-40"
         >
           {/* A white disc that, during a countdown, becomes a red stop square. */}
           <span
@@ -305,7 +305,7 @@ export function Viewfinder({
               setFacingMode((mode) => (mode === "user" ? "environment" : "user"));
               setSwitchTurns((turns) => turns + 1);
             }}
-            className="flex size-12 items-center justify-center rounded-full bg-black/45 transition-[transform,opacity] duration-150 ease-out active:scale-95 disabled:opacity-40"
+            className="flex size-12 items-center justify-center rounded-full bg-black/45 transition-[transform,scale,opacity] duration-150 ease-out active:scale-95 disabled:opacity-40"
           >
             <motion.span
               animate={{ rotate: switchTurns * 180 }}

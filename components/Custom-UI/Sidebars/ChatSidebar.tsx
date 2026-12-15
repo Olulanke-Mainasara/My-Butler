@@ -92,7 +92,7 @@ export function ChatSidebar() {
         <Link
           href="/butler"
           onClick={closeSidebar}
-          className="flex h-10 w-full items-center gap-2.5 rounded-full border border-lightLine px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-100 active:scale-[0.98] dark:border-darkLine dark:hover:bg-neutral-900"
+          className="flex h-10 w-full items-center gap-2.5 rounded-full border border-lightLine px-4 text-sm font-medium transition-[background-color,transform,scale] duration-150 ease-out hover:bg-neutral-100 active:scale-[0.98] dark:border-darkLine dark:hover:bg-neutral-900"
         >
           <SquarePen className="size-4" />
           New chat

@@ -75,7 +75,7 @@ const AddToBookmarks = ({
       aria-pressed={!!isBookmarked}
       aria-label={isBookmarked ? "Remove bookmark" : "Bookmark"}
       className={cn(
-        "size-12 shrink-0 rounded-full bg-transparent transition-[background-color,transform] duration-150 ease-out active:scale-90 dark:bg-transparent",
+        "size-12 shrink-0 rounded-full bg-transparent transition-[background-color,transform,scale] duration-150 ease-out active:scale-90 dark:bg-transparent",
         isBookmarked &&
           "border-brandLight text-brandLight dark:border-brandDark dark:text-brandDark",
         isPending && "opacity-50",
