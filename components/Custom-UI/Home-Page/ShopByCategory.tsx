@@ -30,35 +30,40 @@ import SwimwearImage from "@/public/Photos/categories/swimwear.jpg";
 
 type ProductType = {
   name: string;
+  /** The category's slug in the database; the tile opens /shop?category=<slug>. */
+  slug: string;
   image: StaticImageData;
 };
 
-// Pages of four. A phone shows one page as a 2×2 grid; md and up lays each
-// page out as a row of four and shows two pages at once (a 4×2 grid).
+// Pages of four, in the categories table's sort_order. Each slug must match
+// a category in the database (see the match_categories_to_shop_tiles
+// migration), or its tile opens an empty shop. A phone shows one page as a
+// 2×2 grid; md and up lays each page out as a row of four and shows two
+// pages at once (a 4×2 grid).
 const pages: ProductType[][] = [
   [
-    { name: "Dresses", image: DressesImage },
-    { name: "Tops", image: TopsImage },
-    { name: "Bottoms", image: BottomsImage },
-    { name: "Outerwear", image: OuterwearImage },
+    { name: "Dresses", slug: "dresses", image: DressesImage },
+    { name: "Tops", slug: "tops", image: TopsImage },
+    { name: "Bottoms", slug: "bottoms", image: BottomsImage },
+    { name: "Outerwear", slug: "outerwear", image: OuterwearImage },
   ],
   [
-    { name: "Shoes", image: ShoesImage },
-    { name: "Bags", image: BagsImage },
-    { name: "Jewelry", image: JewelryImage },
-    { name: "Accessories", image: AccessoriesImage },
+    { name: "Shoes", slug: "shoes", image: ShoesImage },
+    { name: "Bags", slug: "bags", image: BagsImage },
+    { name: "Jewellery", slug: "jewellery", image: JewelryImage },
+    { name: "Accessories", slug: "accessories", image: AccessoriesImage },
   ],
   [
-    { name: "Scarves", image: ScarvesImage },
-    { name: "Hats", image: HatsImage },
-    { name: "Belts", image: BeltsImage },
-    { name: "Sunglasses", image: SunglassesImage },
+    { name: "Scarves", slug: "scarves", image: ScarvesImage },
+    { name: "Hats", slug: "hats", image: HatsImage },
+    { name: "Belts", slug: "belts", image: BeltsImage },
+    { name: "Sunglasses", slug: "sunglasses", image: SunglassesImage },
   ],
   [
-    { name: "Watches", image: WatchesImage },
-    { name: "Sets", image: SetsImage },
-    { name: "Loungewear", image: LoungewearImage },
-    { name: "Swimwear", image: SwimwearImage },
+    { name: "Watches", slug: "watches", image: WatchesImage },
+    { name: "Sets", slug: "sets", image: SetsImage },
+    { name: "Loungewear", slug: "loungewear", image: LoungewearImage },
+    { name: "Swimwear", slug: "swimwear", image: SwimwearImage },
   ],
 ];
 
@@ -73,10 +78,10 @@ const CAROUSEL_OPTIONS = {
   },
 } as const;
 
-function ProductTypeCard({ name, image }: ProductType) {
+function ProductTypeCard({ name, slug, image }: ProductType) {
   return (
     <Link
-      href="/shop"
+      href={`/shop?category=${slug}`}
       className="group relative block h-full w-full overflow-hidden rounded-xl"
     >
       <Image

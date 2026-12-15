@@ -278,6 +278,7 @@ export type Database = {
           id: number
           name: string
           slug: string
+          sort_order: number
           updated_at: string | null
         }
         Insert: {
@@ -286,6 +287,7 @@ export type Database = {
           id?: number
           name: string
           slug: string
+          sort_order?: number
           updated_at?: string | null
         }
         Update: {
@@ -294,6 +296,7 @@ export type Database = {
           id?: number
           name?: string
           slug?: string
+          sort_order?: number
           updated_at?: string | null
         }
         Relationships: []

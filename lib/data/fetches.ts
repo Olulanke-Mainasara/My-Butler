@@ -141,9 +141,13 @@ export const getBrand = (brandId: string) => {
   return supabase.from("brands").select("*").eq("id", brandId).single();
 };
 
-// Categories
+// Categories, in the order the homepage's "Shop by category" tiles show them.
 export const getCategories = () => {
-  return supabase.from("categories").select("*");
+  return supabase
+    .from("categories")
+    .select("id, name, slug, description, sort_order, created_at, updated_at")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
 };
 
 // Collections
