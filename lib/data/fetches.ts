@@ -16,12 +16,6 @@ export const getAllCustomers = (params: PageParams = {}) => {
   return paginate(supabase.from("customers").select("*"), params);
 };
 
-export const getCustomersCount = () => {
-  return supabase
-    .from("customers")
-    .select("*", { count: "estimated", head: true });
-};
-
 // Brand Profile
 export const getBrandProfile = (userId: string) => {
   return supabase
@@ -125,12 +119,6 @@ export const getBrands = (params: PageParams = {}) => {
   return paginate(supabase.from("brands").select("*"), params);
 };
 
-export const getBrandsCount = () => {
-  return supabase
-    .from("brands")
-    .select("*", { count: "estimated", head: true });
-};
-
 // Exact (not estimated): an estimate comes from table statistics, which
 // ignore RLS and would count brands still waiting for approval.
 export const getPublicBrandsCount = () => {
@@ -164,12 +152,6 @@ export const getCollections = (params: PageParams = {}) => {
   return paginate(supabase.from("collections").select("*"), params);
 };
 
-export const getCollectionsCount = () => {
-  return supabase
-    .from("collections")
-    .select("*", { count: "estimated", head: true });
-};
-
 export const getCollection = (collectionId: string) => {
   return supabase
     .from("collections")
@@ -192,12 +174,6 @@ export const getCollectionForEdit = (collectionId: string) => {
 // Products
 export const getProducts = (params: PageParams = {}) => {
   return paginate(supabase.from("products").select("*"), params);
-};
-
-export const getProductsCount = () => {
-  return supabase
-    .from("products")
-    .select("*", { head: true, count: "estimated" });
 };
 
 export const getProduct = (productId: string) => {
@@ -240,10 +216,6 @@ export const getArticles = (params: PageParams = {}) => {
   return paginate(supabase.from("news").select("*"), params);
 };
 
-export const getArticlesCount = () => {
-  return supabase.from("news").select("*", { count: "estimated", head: true });
-};
-
 export const getArticle = (articleId: string) => {
   return supabase.from("news").select("*").eq("id", articleId).single();
 };
@@ -257,12 +229,6 @@ export const getEvents = (params: PageParams = {}) => {
       .order("start_date", { ascending: true }),
     params,
   );
-};
-
-export const getEventsCount = () => {
-  return supabase
-    .from("events")
-    .select("*", { count: "estimated", head: true });
 };
 
 export const getEvent = (eventId: string) => {
@@ -288,23 +254,6 @@ export const getCustomerOrders = (customerId: string) => {
     .eq("customer_id", customerId)
     .eq("status", "paid")
     .order("created_at", { ascending: false });
-};
-
-// All orders (admin), with the buying customer's name/email attached.
-export const getAllOrders = (params: PageParams = {}) => {
-  return paginate(
-    supabase
-      .from("orders")
-      .select("*, customers(display_name, email)")
-      .order("created_at", { ascending: false }),
-    params,
-  );
-};
-
-export const getOrdersCount = () => {
-  return supabase
-    .from("orders")
-    .select("*", { count: "estimated", head: true });
 };
 
 // Order line items belonging to a brand, across all customers' orders.
@@ -343,6 +292,46 @@ export const getMyReviewForProduct = (productId: string, userId: string) => {
 // Admin
 export const getIsAdmin = (userId: string) => {
   return supabase.from("admins").select("id").eq("id", userId).maybeSingle();
+};
+
+// The signed-in admin's row: a row at all means they're an admin, and its
+// name and picture fill the dashboard's sidebar.
+export const getAdminProfile = (userId: string) => {
+  return supabase
+    .from("admins")
+    .select("id, full_name, email, profile_picture, created_at, updated_at")
+    .eq("id", userId)
+    .maybeSingle();
+};
+
+// Admin: every order, newest first, with its buyer and its lines.
+export const getAdminOrders = () => {
+  return supabase
+    .from("orders")
+    .select(
+      "id, created_at, paid_at, status, subtotal_amount, delivery_amount, total_amount, amount_paid, review_reason, reviewed_at, customer_id, customers(display_name, email, profile_picture), order_items(id, brand_id, product_id, product_name, variant_label, quantity, unit_price, status, commission_amount, vendor_amount)",
+    )
+    .order("created_at", { ascending: false });
+};
+
+// Admin: what each paid order sent each brand, and what Drape kept.
+export const getPaymentSplits = () => {
+  return supabase
+    .from("payment_splits")
+    .select("id, order_id, brand_id, gross_amount, commission_amount, net_amount, delivery_amount, created_at")
+    .order("created_at", { ascending: false });
+};
+
+// Admin: every brand's payout details and commission rate.
+export const getAllBrandPayouts = () => {
+  return supabase
+    .from("brand_payouts")
+    .select("brand_id, bank_name, account_number, account_name, commission_rate, updated_at");
+};
+
+// Admin: which brand each product belongs to, for per-brand counts.
+export const getProductBrandIds = () => {
+  return supabase.from("products").select("id, brand_id");
 };
 
 export const getPendingBrands = () => {

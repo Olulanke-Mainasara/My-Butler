@@ -196,3 +196,15 @@ export const deliveryFeeSchema = z.object({
     .max(100_000, { message: "The fee can be at most ₦100,000." }),
 });
 
+// The share of a brand's item sales Drape keeps, in percent. Matches the
+// brand_payouts.commission_rate check (0 <= rate < 100, two decimals).
+export const commissionRateSchema = z.object({
+  rate: z.coerce
+    .number({ message: "Enter a percentage." })
+    .min(0, { message: "The rate can't be negative." })
+    .max(99.99, { message: "The rate must be under 100%." })
+    // A tolerance, since 10.1 * 100 is 1010.0000000000001 in floating point.
+    .refine((n) => Math.abs(Math.round(n * 100) - n * 100) < 1e-6, {
+      message: "Use at most two decimal places.",
+    }),
+});
