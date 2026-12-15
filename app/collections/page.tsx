@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense, useEffect, useRef } from "react";
 import LaunchPage from "@/components/Custom-UI/Launch/LaunchPage";
 import { LAUNCH_PAGES } from "@/components/Custom-UI/Launch/launch-pages";
 import { LAUNCH_MODE } from "@/lib/launch/mode";
@@ -15,12 +16,50 @@ import { getCatalogLead } from "@/lib/data/catalog";
 import { useQuery } from "@supabase-cache-helpers/postgrest-react-query";
 import LoadingSkeleton from "@/components/Custom-UI/Skeletons/LoadingSkeleton";
 import { ListPlaceholder } from "@/components/Custom-UI/Placeholders/ListPlaceholder";
-import CatalogGrid from "@/components/Custom-UI/Catalog/CatalogGrid";
+import { CatalogBrowser, CatalogFilterHeader } from "@/components/Custom-UI/Catalog/CatalogBrowser";
+import { useCatalogFilters, type CatalogFilterState } from "@/hooks/use-catalog-filters";
 import { Link } from "next-view-transitions";
 import { ArrowRight } from "lucide-react";
 import { buildItemSlugId } from "@/lib/utils";
 
+const COLLECTION_GRID = "grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 xl:gap-8";
+
 function CollectionsLive() {
+  const state = useCatalogFilters();
+
+  // Turning a filter on swaps the editorial page for the results, and
+  // clearing swaps it back: start each at its top.
+  const wasActive = useRef(state.active);
+  useEffect(() => {
+    if (wasActive.current !== state.active) window.scrollTo({ top: 0 });
+    wasActive.current = state.active;
+  }, [state.active]);
+
+  return state.active ? (
+    <CollectionsResults state={state} />
+  ) : (
+    <CollectionsEditorial state={state} />
+  );
+}
+
+/** Collections narrowed by category, brand or search. */
+function CollectionsResults({ state }: { state: CatalogFilterState }) {
+  return (
+    <main className="mt-19 space-y-6 px-4 pb-5 md:px-5">
+      <CatalogFilterHeader state={state} title="Collections" />
+      <CatalogBrowser
+        table="collections"
+        state={state}
+        itemLabel="collections"
+        gridClassName={COLLECTION_GRID}
+        renderItem={(collection) => <CollectionCard item={collection} />}
+        skeleton={<LoadingSkeleton />}
+      />
+    </main>
+  );
+}
+
+function CollectionsEditorial({ state }: { state: CatalogFilterState }) {
   // The newest collections feed the featured slot and the grid under it;
   // the full catalog loads in batches in the grid at the end of the page.
   const {
@@ -163,11 +202,12 @@ function CollectionsLive() {
       </section>
 
       <section className="px-4 md:px-5">
-        <CatalogGrid
+        <CatalogBrowser
           table="collections"
+          state={state}
           heading="All collections"
           itemLabel="collections"
-          gridClassName="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 xl:gap-8"
+          gridClassName={COLLECTION_GRID}
           renderItem={(collection) => <CollectionCard item={collection} />}
           skeleton={<LoadingSkeleton />}
         />
@@ -178,5 +218,19 @@ function CollectionsLive() {
 
 export default function Collections() {
   // Launch mode: no catalog queries, just the collections launch page.
-  return LAUNCH_MODE ? <LaunchPage {...LAUNCH_PAGES.collections} /> : <CollectionsLive />;
+  // The live page reads its filters from the URL, which needs a Suspense
+  // boundary for the build to prerender the page around it.
+  return LAUNCH_MODE ? (
+    <LaunchPage {...LAUNCH_PAGES.collections} />
+  ) : (
+    <Suspense
+      fallback={
+        <main className="mt-19 px-4 md:px-5">
+          <HeroSkeleton />
+        </main>
+      }
+    >
+      <CollectionsLive />
+    </Suspense>
+  );
 }

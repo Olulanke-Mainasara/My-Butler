@@ -137,6 +137,15 @@ export const getPublicBrandsCount = () => {
   return supabase.from("brands").select("*", { count: "exact", head: true });
 };
 
+// Brands a shopper can filter the shop by: names and pictures only, A to Z.
+// RLS already limits this to approved brands for everyone but admins.
+export const getBrandOptions = () => {
+  return supabase
+    .from("brands")
+    .select("id, name, profile_picture")
+    .order("name", { ascending: true });
+};
+
 export const getBrand = (brandId: string) => {
   return supabase.from("brands").select("*").eq("id", brandId).single();
 };
