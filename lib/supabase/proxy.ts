@@ -54,6 +54,13 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  // The PWA's manifest and offline page are the same for everyone. Sending a
+  // brand account to /brand-dashboard here would break installing the app and
+  // make the service worker save the dashboard as its offline page.
+  if (url.pathname === "/manifest.webmanifest" || url.pathname === "/offline") {
+    return supabaseResponse;
+  }
+
   if (!user) {
     if (
       url.pathname.startsWith("/profile") ||
