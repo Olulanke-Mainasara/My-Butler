@@ -1,5 +1,24 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    // Names this build's service-worker cache (see public/sw.js). Vercel's
+    // commit hash when deployed there, otherwise the build time.
+    SW_VERSION:
+      process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? Date.now().toString(36),
+  },
+  headers() {
+    return [
+      {
+        // Browsers always check for a new service worker instead of using a cached copy
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
   // Settings moved under the profile; old links and bookmarks still land there.
   redirects() {
     return [

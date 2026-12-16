@@ -125,6 +125,21 @@ Then open [http://localhost:3000](http://localhost:3000).
 | `npm run start` | Serve the production build           |
 | `npm run lint`  | Run ESLint                           |
 
+## Installing as an app
+
+Drape is a PWA: it can be installed from the browser (Add to Home Screen on
+iPhone, Install on Android and desktop). Long-pressing the installed icon offers
+shortcuts to Butler, the shop and the cart.
+
+- `app/manifest.ts` is the manifest; the icons are in `public/icons/`.
+- `public/sw.js` is the service worker. It never caches pages, because they
+  depend on who is signed in. With no connection it shows `/offline`.
+- `proxy.ts` lets `/manifest.webmanifest` and `/offline` through for everyone.
+  Without that, brand accounts would be redirected to `/brand-dashboard`, which
+  breaks installing the app.
+- The worker only runs in production builds (`npm run build && npm start`).
+  `npm run dev` removes it so it can't serve stale files while you work.
+
 ## Project structure
 
 ```text
